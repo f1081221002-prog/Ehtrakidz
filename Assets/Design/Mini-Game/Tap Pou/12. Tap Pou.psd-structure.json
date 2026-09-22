@@ -1,0 +1,201 @@
+{"type":"root","options":{
+
+},"size":{"width":2400,"height":1080},"children":[{"name":"Skor","type":"group","options":{
+
+},"offset":{"left":603,"top":118},"size":{"width":1194,"height":877},"relativePath":"Skor","children":[{"name":"Angka","type":"group","options":{
+
+},"offset":{"left":846,"top":516},"size":{"width":708,"height":299},"relativePath":"Skor/Angka","children":[{"name":"nilaiskor_final","type":"text","options":{"opacity":100,"textContents":"59","textFont":"OptimaLTStd-DemiBold","textSize":139.68,"textColor":{"red":0,"green":0,"blue":0}},"offset":{"left":1108,"top":651},"size":{"width":184,"height":145},"relativePath":"Skor/Angka/nilaiskor_final","children":[
+
+]},{"name":"nilaiskor_bg","type":"png","options":{
+
+},"offset":{"left":846,"top":516},"size":{"width":708,"height":299},"relativePath":"Skor/Angka/nilaiskor_bg","children":[
+
+]}]},{"name":"Menang","type":"group","options":{
+
+},"offset":{"left":854,"top":180},"size":{"width":693,"height":811},"relativePath":"Skor/Menang","children":[{"name":"KonfirmasiMenang","type":"png","options":{
+
+},"offset":{"left":941,"top":887},"size":{"width":517,"height":104},"relativePath":"Skor/Menang/KonfirmasiMenang","children":[
+
+]},{"name":"Kamu Berhasil!","type":"png","options":{
+
+},"offset":{"left":994,"top":358},"size":{"width":412,"height":44},"relativePath":"Skor/Menang/Kamu Berhasil!","children":[
+
+]},{"name":"Group 11","type":"group","options":{
+
+},"offset":{"left":854,"top":218},"size":{"width":693,"height":88},"relativePath":"Skor/Menang/Group 11","children":[{"name":"menang_star1","type":"png","options":{
+
+},"offset":{"left":1465,"top":218},"size":{"width":82,"height":82},"relativePath":"Skor/Menang/Group 11/menang_star1","children":[
+
+]},{"name":"menang_star2","type":"png","options":{
+
+},"offset":{"left":854,"top":224},"size":{"width":82,"height":82},"relativePath":"Skor/Menang/Group 11/menang_star2","children":[
+
+]}]},{"name":"Selamat!","type":"png","options":{
+
+},"offset":{"left":912,"top":180},"size":{"width":577,"height":155},"relativePath":"Skor/Menang/Selamat!","children":[
+
+]}]},{"name":"Kalah","type":"group","options":{
+
+},"offset":{"left":603,"top":180},"size":{"width":1194,"height":815},"relativePath":"Skor/Kalah","children":[{"name":"Konfirmasi","type":"group","options":{
+
+},"offset":{"left":603,"top":887},"size":{"width":1194,"height":108},"relativePath":"Skor/Kalah/Konfirmasi","children":[{"name":"Konfirmasikalah","type":"png","options":{
+
+},"offset":{"left":1280,"top":887},"size":{"width":517,"height":104},"relativePath":"Skor/Kalah/Konfirmasi/Konfirmasikalah","children":[
+
+]},{"name":"Batal","type":"png","options":{
+
+},"offset":{"left":603,"top":891},"size":{"width":517,"height":104},"relativePath":"Skor/Kalah/Konfirmasi/Batal","children":[
+
+]}]},{"name":"etc","type":"group","options":{
+
+},"offset":{"left":757,"top":371},"size":{"width":885,"height":38},"relativePath":"Skor/Kalah/etc","children":[{"name":"deskripsikalah","type":"text","options":{"opacity":100,"textContents":"Skor minimal untuk berhasil adalah 70","textFont":"DidotLTPro-Roman","textSize":50.49,"textColor":{"red":242,"green":242,"blue":243}},"offset":{"left":757,"top":371},"size":{"width":885,"height":38},"relativePath":"Skor/Kalah/etc/deskripsikalah","children":[
+
+]}]},{"name":"kalah_star1","type":"png","options":{
+
+},"offset":{"left":1578,"top":224},"size":{"width":82,"height":82},"relativePath":"Skor/Kalah/kalah_star1","children":[
+
+]},{"name":"kalah_star2","type":"png","options":{
+
+},"offset":{"left":762,"top":224},"size":{"width":82,"height":82},"relativePath":"Skor/Kalah/kalah_star2","children":[
+
+]},{"name":"KamuGagal","type":"png","options":{
+
+},"offset":{"left":811,"top":180},"size":{"width":803,"height":190},"relativePath":"Skor/Kalah/KamuGagal","children":[
+
+]}]},{"name":"Base","type":"group","options":{
+
+},"offset":{"left":708,"top":118},"size":{"width":984,"height":423},"relativePath":"Skor/Base","children":[{"name":"baseskor_1","type":"png","options":{
+
+},"offset":{"left":899,"top":407},"size":{"width":604,"height":71},"relativePath":"Skor/Base/baseskor_1","children":[
+
+]},{"name":"Group 10","type":"group","options":{
+
+},"offset":{"left":708,"top":118},"size":{"width":984,"height":423},"relativePath":"Skor/Base/Group 10","children":[{"name":"baseskor_effect1","type":"png","options":{
+
+},"offset":{"left":708,"top":186},"size":{"width":394,"height":355},"relativePath":"Skor/Base/Group 10/baseskor_effect1","children":[
+
+]},{"name":"baseskor_effect2","type":"png","options":{
+
+},"offset":{"left":1287,"top":118},"size":{"width":405,"height":329},"relativePath":"Skor/Base/Group 10/baseskor_effect2","children":[
+
+]}]}]}]},{"name":"Group 16","type":"group","options":{
+
+},"offset":{"left":467,"top":245},"size":{"width":1666,"height":803},"relativePath":"Group 16","children":[{"name":"Rounded Rectangle 6","type":"png","options":{
+
+},"offset":{"left":467,"top":245},"size":{"width":1666,"height":803},"relativePath":"Group 16/Rounded Rectangle 6","children":[
+
+]}]},{"name":"Skor Pop Up","type":"group","options":{
+
+},"offset":{"left":1934,"top":33},"size":{"width":191,"height":192},"relativePath":"Skor Pop Up","children":[{"name":"nilaiskor_temporary","type":"text","options":{"opacity":100,"textContents":"100","textFont":"OptimaLTStd-DemiBold","textSize":72.01,"textColor":{"red":0,"green":0,"blue":0}},"offset":{"left":1957,"top":97},"size":{"width":149,"height":97},"relativePath":"Skor Pop Up/nilaiskor_temporary","children":[
+
+]},{"name":"Skor","type":"png","options":{
+
+},"offset":{"left":1934,"top":33},"size":{"width":191,"height":192},"relativePath":"Skor Pop Up/Skor","children":[
+
+]}]},{"name":"Group 17","type":"group","options":{
+
+},"offset":{"left":260,"top":246},"size":{"width":191,"height":802},"relativePath":"Group 17","children":[{"name":"energiicon","type":"png","options":{
+
+},"offset":{"left":260,"top":246},"size":{"width":191,"height":192},"relativePath":"Group 17/energiicon","children":[
+
+]},{"name":"Group 18","type":"group","options":{
+
+},"offset":{"left":281,"top":454},"size":{"width":149,"height":594},"relativePath":"Group 17/Group 18","children":[{"name":"fillenergy_colour","type":"png","options":{
+
+},"offset":{"left":289,"top":461},"size":{"width":133,"height":579},"relativePath":"Group 17/Group 18/fillenergy_colour","children":[
+
+]},{"name":"filenergy_bar","type":"png","options":{
+
+},"offset":{"left":281,"top":454},"size":{"width":149,"height":594},"relativePath":"Group 17/Group 18/filenergy_bar","children":[
+
+]}]}]},{"name":"Keterangan Jawaban","type":"group","options":{
+
+},"offset":{"left":427,"top":290},"size":{"width":1501,"height":472},"relativePath":"Keterangan Jawaban","children":[{"name":"Text Wrong","type":"group","options":{
+
+},"offset":{"left":613,"top":364},"size":{"width":1187,"height":241},"relativePath":"Keterangan Jawaban/Text Wrong","children":[{"name":"X","type":"png","options":{
+
+},"offset":{"left":1592,"top":364},"size":{"width":208,"height":241},"relativePath":"Keterangan Jawaban/Text Wrong/X","children":[
+
+]},{"name":"Jawaban Salah","type":"png","options":{
+
+},"offset":{"left":613,"top":422},"size":{"width":940,"height":173},"relativePath":"Keterangan Jawaban/Text Wrong/Jawaban Salah","children":[
+
+]}]},{"name":"Text Right","type":"group","options":{
+
+},"offset":{"left":613,"top":348},"size":{"width":1223,"height":259},"relativePath":"Keterangan Jawaban/Text Right","children":[{"name":"✔","type":"png","options":{
+
+},"offset":{"left":1592,"top":348},"size":{"width":244,"height":259},"relativePath":"Keterangan Jawaban/Text Right/✔","children":[
+
+]},{"name":"Jawaban Benar","type":"png","options":{
+
+},"offset":{"left":613,"top":422},"size":{"width":978,"height":173},"relativePath":"Keterangan Jawaban/Text Right/Jawaban Benar","children":[
+
+]}]},{"name":"Group 2","type":"group","options":{
+
+},"offset":{"left":1035,"top":653},"size":{"width":677,"height":109},"relativePath":"Keterangan Jawaban/Group 2","children":[{"name":"energygain_value","type":"text","options":{"opacity":100,"textContents":"Perolehan Energi +99","textFont":"DidotLTPro-Roman","textSize":56.09,"textColor":{"red":231,"green":219,"blue":195}},"offset":{"left":1076,"top":656},"size":{"width":631,"height":106},"relativePath":"Keterangan Jawaban/Group 2/energygain_value","children":[
+
+]},{"name":"energybg","type":"png","options":{
+
+},"offset":{"left":1035,"top":653},"size":{"width":677,"height":99},"relativePath":"Keterangan Jawaban/Group 2/energybg","children":[
+
+]}]},{"name":"Group 1","type":"group","options":{
+
+},"offset":{"left":956,"top":322},"size":{"width":620,"height":343},"relativePath":"Keterangan Jawaban/Group 1","children":[{"name":"jawaban_polygon1","type":"png","options":{
+
+},"offset":{"left":1037,"top":325},"size":{"width":539,"height":34},"relativePath":"Keterangan Jawaban/Group 1/jawaban_polygon1","children":[
+
+]},{"name":"jawaban_polygon2","type":"png","options":{
+
+},"offset":{"left":956,"top":562},"size":{"width":42,"height":103},"relativePath":"Keterangan Jawaban/Group 1/jawaban_polygon2","children":[
+
+]},{"name":"PEMINDAIAN","type":"png","options":{
+
+},"offset":{"left":1093,"top":322},"size":{"width":426,"height":44},"relativePath":"Keterangan Jawaban/Group 1/PEMINDAIAN","children":[
+
+]}]},{"name":"jawaban_polygon3","type":"png","options":{
+
+},"offset":{"left":552,"top":498},"size":{"width":155,"height":163},"relativePath":"Keterangan Jawaban/jawaban_polygon3","children":[
+
+]},{"name":"jawaban_polygon4","type":"png","options":{
+
+},"offset":{"left":676,"top":312},"size":{"width":912,"height":410},"relativePath":"Keterangan Jawaban/jawaban_polygon4","children":[
+
+]},{"name":"jawaban_polygon5","type":"png","options":{
+
+},"offset":{"left":427,"top":290},"size":{"width":1501,"height":459},"relativePath":"Keterangan Jawaban/jawaban_polygon5","children":[
+
+]}]},{"name":"Group 8","type":"group","options":{
+
+},"offset":{"left":455,"top":162},"size":{"width":1453,"height":824},"relativePath":"Group 8","children":[{"name":"soalprogress_value","type":"text","options":{"opacity":100,"textContents":"Soal 1/10","textFont":"OptimaLTStd-DemiBold","textSize":55,"textColor":{"red":6,"green":12,"blue":41}},"offset":{"left":698,"top":225},"size":{"width":220,"height":42},"relativePath":"Group 8/soalprogress_value","children":[
+
+]},{"name":"Group 6","type":"group","options":{
+
+},"offset":{"left":1193,"top":743},"size":{"width":662,"height":215},"relativePath":"Group 8/Group 6","children":[{"name":"4","type":"group","options":{
+
+},"offset":{"left":1193,"top":743},"size":{"width":662,"height":215},"relativePath":"Group 8/Group 6/4","children":[{"name":"answer_value","type":"text","options":{"opacity":100,"textContents":"Miss Grand Universe Supranational Global International 2026\rMiss Grand Universe 2027\rMiss Grand Universe Vietnam 2027\rMiss Grand Cosmo Hai Noi 2027 ","textFont":"Philosopher-Italic","textSize":35.1787796020508,"textColor":{"red":0,"green":0,"blue":0}},"offset":{"left":1229,"top":766},"size":{"width":537,"height":153},"relativePath":"Group 8/Group 6/4/answer_value","children":[
+
+]},{"name":"jawabankotak","type":"png","options":{
+
+},"offset":{"left":1193,"top":743},"size":{"width":662,"height":215},"relativePath":"Group 8/Group 6/4/jawabankotak","children":[
+
+]}]}]},{"name":"Group 7","type":"group","options":{
+
+},"offset":{"left":501,"top":306},"size":{"width":1362,"height":190},"relativePath":"Group 8/Group 7","children":[{"name":"question_value","type":"text","options":{"opacity":100,"textContents":"Miss Grand Universe Supranational Global International 2026\rMiss Grand Universe 2027\rMiss Grand Universe Vietnam 2027\rMiss Grand Cosmo Hai Noi 2027 ","textFont":"Philosopher-Italic","textSize":35.1787796020508,"textColor":{"red":0,"green":0,"blue":0}},"offset":{"left":538,"top":324},"size":{"width":935,"height":154},"relativePath":"Group 8/Group 7/question_value","children":[
+
+]},{"name":"soal_kotak","type":"png","options":{
+
+},"offset":{"left":501,"top":306},"size":{"width":1362,"height":190},"relativePath":"Group 8/Group 7/soal_kotak","children":[
+
+]}]},{"name":"soalbg","type":"png","options":{
+
+},"offset":{"left":455,"top":162},"size":{"width":1453,"height":824},"relativePath":"Group 8/soalbg","children":[
+
+]}]},{"name":"Kembali","type":"png","options":{
+
+},"offset":{"left":240,"top":36},"size":{"width":173,"height":110},"relativePath":"Kembali","children":[
+
+]},{"name":"BG Tap Pou","type":"png","options":{
+
+},"offset":{"left":0,"top":0},"size":{"width":2400,"height":1080},"relativePath":"BG Tap Pou","children":[
+
+]}]}

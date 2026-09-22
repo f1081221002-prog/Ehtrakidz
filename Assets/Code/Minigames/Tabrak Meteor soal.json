@@ -1,0 +1,33 @@
+{
+    "_petunjuk": "options HARUS selalu berisi persis 'Dayak', 'Melayu', 'Tionghoa' (nama-nama itu = nama child gambar di dalam prefab 'Meteor Jawaban_Tabrak Meteor', jadi tidak bisa diganti sembarangan kecuali prefabnya ikut ditambah gambar baru). 'answer' = salah satu dari options itu yang jadi kunci jawaban. Urutan 'options' tidak berpengaruh, hanya dipakai untuk tahu meteor apa saja yang harus dibuat untuk soal itu.",
+    "pointPerCorrect": 20,
+    "passScore": 70,
+    "totalLives": 3,
+    "questions": [
+        {
+            "question": "Pengamatan hilal untuk menentukan awal bulan Hijriah merupakan budaya astronomi?",
+            "options": ["Dayak", "Melayu", "Tionghoa"],
+            "answer": "Melayu"
+        },
+        {
+            "question": "Bintang Banyak dan Bintang Tiga menjadi petunjuk waktu berladang bagi masyarakat?",
+            "options": ["Dayak", "Melayu", "Tionghoa"],
+            "answer": "Dayak"
+        },
+        {
+            "question": "Imlek ditentukan berdasarkan kalender lunisolar yang berkaitan dengan Matahari dan Bulan. Ini merupakan budaya?",
+            "options": ["Dayak", "Melayu", "Tionghoa"],
+            "answer": "Tionghoa"
+        },
+        {
+            "question": "Hari Tanpa Bayangan di Tugu Khatulistiwa berkaitan dengan budaya astronomi?",
+            "options": ["Dayak", "Melayu", "Tionghoa"],
+            "answer": "Melayu"
+        },
+        {
+            "question": "Bintang Peradah menjadi tanda datangnya musim kemarau bagi masyarakat?",
+            "options": ["Dayak", "Melayu", "Tionghoa"],
+            "answer": "Dayak"
+        }
+    ]
+}

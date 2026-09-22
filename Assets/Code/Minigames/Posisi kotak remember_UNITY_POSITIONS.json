@@ -1,0 +1,241 @@
+{
+    "canvasWidth": 1920,
+    "canvasHeight": 1080,
+    "origin": "center",
+    "coordinateSystem": "Unity (X right+, Y up+)",
+    "itemCount": 25,
+    "columns": 5,
+    "rowsExpected": 5,
+    "items": [
+        {
+            "column": 1,
+            "row": 1,
+            "name": "Front",
+            "x": -318,
+            "y": 282.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 2,
+            "row": 1,
+            "name": "Front",
+            "x": -124,
+            "y": 282.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 3,
+            "row": 1,
+            "name": "Front",
+            "x": 69,
+            "y": 282.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 4,
+            "row": 1,
+            "name": "Front",
+            "x": 263,
+            "y": 282.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 5,
+            "row": 1,
+            "name": "Front",
+            "x": 456,
+            "y": 282.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 1,
+            "row": 2,
+            "name": "Front",
+            "x": -318,
+            "y": 113.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 2,
+            "row": 2,
+            "name": "Front",
+            "x": -124,
+            "y": 113.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 3,
+            "row": 2,
+            "name": "Front",
+            "x": 69,
+            "y": 113.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 4,
+            "row": 2,
+            "name": "Front",
+            "x": 263,
+            "y": 113.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 5,
+            "row": 2,
+            "name": "Front",
+            "x": 456,
+            "y": 113.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 1,
+            "row": 3,
+            "name": "Front",
+            "x": -318,
+            "y": -55.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 2,
+            "row": 3,
+            "name": "Front",
+            "x": -124,
+            "y": -55.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 3,
+            "row": 3,
+            "name": "Front",
+            "x": 69,
+            "y": -55.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 4,
+            "row": 3,
+            "name": "Front",
+            "x": 263,
+            "y": -55.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 5,
+            "row": 3,
+            "name": "Front",
+            "x": 456,
+            "y": -55.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 1,
+            "row": 4,
+            "name": "Front",
+            "x": -318,
+            "y": -224.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 2,
+            "row": 4,
+            "name": "Front",
+            "x": -124,
+            "y": -224.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 3,
+            "row": 4,
+            "name": "Front",
+            "x": 69,
+            "y": -224.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 4,
+            "row": 4,
+            "name": "Front",
+            "x": 263,
+            "y": -224.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 5,
+            "row": 4,
+            "name": "Front",
+            "x": 456,
+            "y": -224.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 1,
+            "row": 5,
+            "name": "Front copy",
+            "x": -318,
+            "y": -393.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 2,
+            "row": 5,
+            "name": "Front copy",
+            "x": -124,
+            "y": -393.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 3,
+            "row": 5,
+            "name": "Front copy",
+            "x": 69,
+            "y": -393.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 4,
+            "row": 5,
+            "name": "Front copy",
+            "x": 263,
+            "y": -393.5,
+            "width": 186,
+            "height": 165
+        },
+        {
+            "column": 5,
+            "row": 5,
+            "name": "Front copy",
+            "x": 456,
+            "y": -393.5,
+            "width": 186,
+            "height": 165
+        }
+    ],
+    "rowOrder": [
+        "top",
+        "bottom"
+    ],
+    "note": "Row is ordered visually from top to bottom based on Unity Y coordinates; column is ordered left to right."
+}

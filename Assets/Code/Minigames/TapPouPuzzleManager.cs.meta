@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: e9ff67ec98c9b43418764d2f3c86a24b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - puzzlePrefab: {instanceID: 0}
+  - puzzleParent: {instanceID: 0}
+  - puzzleLayout: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

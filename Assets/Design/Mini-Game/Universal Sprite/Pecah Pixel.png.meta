@@ -1,0 +1,957 @@
+fileFormatVersion: 2
+guid: 50d7f1949b0807d40ab956d98497ec9a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 121510486110385572
+    second: Pecah Pixel_0
+  - first:
+      213: 7075489477167574406
+    second: Pecah Pixel_1
+  - first:
+      213: -8923881769124518833
+    second: Pecah Pixel_2
+  - first:
+      213: 1125323768272010661
+    second: Pecah Pixel_3
+  - first:
+      213: -5880588957499016250
+    second: Pecah Pixel_4
+  - first:
+      213: -2142782421944443221
+    second: Pecah Pixel_5
+  - first:
+      213: -5702553132803486092
+    second: Pecah Pixel_6
+  - first:
+      213: 4320380100678158119
+    second: Pecah Pixel_7
+  - first:
+      213: 5744287762559089312
+    second: Pecah Pixel_8
+  - first:
+      213: 8142691964433432862
+    second: Pecah Pixel_9
+  - first:
+      213: -8035551419934173916
+    second: Pecah Pixel_10
+  - first:
+      213: -8975352206668543805
+    second: Pecah Pixel_11
+  - first:
+      213: -1072829458063407192
+    second: Pecah Pixel_12
+  - first:
+      213: -3564152646983700775
+    second: Pecah Pixel_13
+  - first:
+      213: -7415725050608761839
+    second: Pecah Pixel_14
+  - first:
+      213: -6990215679457640772
+    second: Pecah Pixel_15
+  - first:
+      213: -2136095346785550551
+    second: Pecah Pixel_16
+  - first:
+      213: 5001920118820524703
+    second: Pecah Pixel_17
+  - first:
+      213: 6486414802453393498
+    second: Pecah Pixel_18
+  - first:
+      213: 240977989650834427
+    second: Pecah Pixel_19
+  - first:
+      213: 1282374495084173477
+    second: Pecah Pixel_20
+  - first:
+      213: -2314671679753013347
+    second: Pecah Pixel_21
+  - first:
+      213: 3443743284715039165
+    second: Pecah Pixel_22
+  - first:
+      213: 352937695719302564
+    second: Pecah Pixel_23
+  - first:
+      213: 6771529972118276474
+    second: Pecah Pixel_24
+  - first:
+      213: 8918169374654262926
+    second: Pecah Pixel_25
+  - first:
+      213: 1436542406199074382
+    second: Pecah Pixel_26
+  - first:
+      213: 2726238937112861445
+    second: Pecah Pixel_27
+  - first:
+      213: 4042798951211914580
+    second: Pecah Pixel_28
+  - first:
+      213: -7488721989709535455
+    second: Pecah Pixel_29
+  - first:
+      213: -4004011280332604214
+    second: Pecah Pixel_30
+  - first:
+      213: -161952442973038407
+    second: Pecah Pixel_31
+  - first:
+      213: 8910984785430374231
+    second: Pecah Pixel_32
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Pecah Pixel_0
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 570
+        width: 102
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a53811b421bfa100800000000000000
+      internalID: 121510486110385572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_1
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 611
+        width: 48
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68d66922130313260800000000000000
+      internalID: 7075489477167574406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_2
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 665
+        width: 47
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f44afbdcfc0082480800000000000000
+      internalID: -8923881769124518833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_3
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 510
+        width: 135
+        height: 175
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ad38294104fd9f00800000000000000
+      internalID: 1125323768272010661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_4
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 631
+        width: 71
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cbbf26ff73f36ea0800000000000000
+      internalID: -5880588957499016250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_5
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 429
+        width: 170
+        height: 187
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: baedc0d7dbe4342e0800000000000000
+      internalID: -2142782421944443221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_6
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 593
+        width: 58
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47e057e93267cd0b0800000000000000
+      internalID: -5702553132803486092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_7
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 587
+        width: 31
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 727869bafc215fb30800000000000000
+      internalID: 4320380100678158119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_8
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 586
+        width: 44
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0aa35f6194fc7bf40800000000000000
+      internalID: 5744287762559089312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_9
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 535
+        width: 26
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e118b772337a00170800000000000000
+      internalID: 8142691964433432862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_10
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 186
+        width: 361
+        height: 364
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4251078ce8cfb7090800000000000000
+      internalID: -8035551419934173916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_11
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 528
+        width: 57
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c8c083b8b4217380800000000000000
+      internalID: -8975352206668543805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_12
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 388
+        width: 161
+        height: 192
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a74e8fba4b8c11f0800000000000000
+      internalID: -1072829458063407192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_13
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 528
+        width: 37
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9dea44f1d06998ec0800000000000000
+      internalID: -3564152646983700775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_14
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 450
+        width: 32
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 114cf7e4b5d061990800000000000000
+      internalID: -7415725050608761839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_15
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 342
+        width: 51
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbebf8210e3cdfe90800000000000000
+      internalID: -6990215679457640772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_16
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 348
+        width: 26
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92f7b7089901b52e0800000000000000
+      internalID: -2136095346785550551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_17
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 341
+        width: 41
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f925d25c8d36a6540800000000000000
+      internalID: 5001920118820524703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_18
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 359
+        width: 46
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a50f11675ef540a50800000000000000
+      internalID: 6486414802453393498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_19
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 247
+        width: 101
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf363df6430285300800000000000000
+      internalID: 240977989650834427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_20
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 141
+        width: 89
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a853881fc8ebc110800000000000000
+      internalID: 1282374495084173477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_21
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 140
+        width: 170
+        height: 179
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d973aa4fe52a0efd0800000000000000
+      internalID: -2314671679753013347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_22
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 180
+        width: 43
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db9a31f8542aacf20800000000000000
+      internalID: 3443743284715039165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_23
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 35
+        width: 167
+        height: 168
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a5a13dd6f2e5e400800000000000000
+      internalID: 352937695719302564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_24
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 203
+        width: 36
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a79450ee1ae49fd50800000000000000
+      internalID: 6771529972118276474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_25
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 153
+        width: 31
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8ee807bbc3b3cb70800000000000000
+      internalID: 8918169374654262926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_26
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 108
+        width: 102
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4ed74215bf9fe310800000000000000
+      internalID: 1436542406199074382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_27
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 108
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50b537b7edb85d520800000000000000
+      internalID: 2726238937112861445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_28
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 102
+        width: 41
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 455de49f938ea1830800000000000000
+      internalID: 4042798951211914580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_29
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 83
+        width: 41
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 127e4bdf607b21890800000000000000
+      internalID: -7488721989709535455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_30
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 33
+        width: 92
+        height: 101
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acc3e1764f4ee68c0800000000000000
+      internalID: -4004011280332604214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_31
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 57
+        width: 25
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b8d5167c11a0cdf0800000000000000
+      internalID: -161952442973038407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pecah Pixel_32
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 33
+        width: 42
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 757ec7e237d2aab70800000000000000
+      internalID: 8910984785430374231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

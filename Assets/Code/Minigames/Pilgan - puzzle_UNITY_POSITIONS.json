@@ -1,0 +1,29 @@
+{
+    "canvasWidth": 2400,
+    "canvasHeight": 1080,
+    "origin": "center",
+    "coordinateSystem": "Unity (X right+, Y up+)",
+    "itemCount": 1,
+    "columns": 1,
+    "rowsExpected": 1,
+    "groups": [
+    ],
+    "items": [
+        {
+            "column": 1,
+            "row": 1,
+            "name": "Hijau",
+            "group": null,
+            "rotation": 0,
+            "x": 101.5,
+            "y": 138.5,
+            "width": 203,
+            "height": 203
+        }
+    ],
+    "rowOrder": [
+        "top",
+        "bottom"
+    ],
+    "note": "Rotation is calculated from the actual transform corner points of the layer, normalized to the visible card tilt."
+}

@@ -1,0 +1,27 @@
+{
+    "_petunjuk": "Ganti bagian rumpang dengan garis bawah (minimal 2 karakter '_', contoh: ______). Tiap soal punya TEPAT SATU rumpang. 'answer' = kunci jawaban (kata yang harus ditaruh di rumpang). Jumlah soal = jumlah kotak jawaban = jumlah 'N' di file 'Rumpang lokasi kotak jawaban_UNITY_POSITIONS.json' (sekarang 5). Kata yang sama boleh dipakai lebih dari satu soal (mis. Matahari).",
+    "pointPerCorrect": 20,
+    "passScore": 70,
+    "questions": [
+        {
+            "text": "______ adalah pusat tata surya.",
+            "answer": "Matahari"
+        },
+        {
+            "text": "Planet ______ adalah Planet Merah.",
+            "answer": "Mars"
+        },
+        {
+            "text": "Bumi mengelilingi ______.",
+            "answer": "Matahari"
+        },
+        {
+            "text": "______ adalah planet terbesar.",
+            "answer": "Jupiter"
+        },
+        {
+            "text": "Planet bercincin adalah ______.",
+            "answer": "Saturnus"
+        }
+    ]
+}

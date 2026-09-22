@@ -1,0 +1,511 @@
+{
+    "canvasWidth": 1920,
+    "canvasHeight": 1080,
+    "origin": "center",
+    "coordinateSystem": "Unity (X right+, Y up+)",
+    "itemCount": 55,
+    "columns": 11,
+    "rowsExpected": 5,
+    "items": [
+        {
+            "column": 1,
+            "row": 1,
+            "color": "Hijau",
+            "x": -644.5,
+            "y": 204.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 2,
+            "row": 1,
+            "color": "Hijau",
+            "x": -494.5,
+            "y": 204.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 3,
+            "row": 1,
+            "color": "Hijau",
+            "x": -346.5,
+            "y": 204.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 4,
+            "row": 1,
+            "color": "Hijau",
+            "x": -197.5,
+            "y": 204.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 5,
+            "row": 1,
+            "color": "Hijau",
+            "x": -47.5,
+            "y": 204.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 6,
+            "row": 1,
+            "color": "Hijau",
+            "x": 99.5,
+            "y": 204.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 7,
+            "row": 1,
+            "color": "Hijau",
+            "x": 249.5,
+            "y": 204.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 8,
+            "row": 1,
+            "color": "Hijau",
+            "x": 397.5,
+            "y": 204.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 9,
+            "row": 1,
+            "color": "Hijau",
+            "x": 546.5,
+            "y": 204.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 10,
+            "row": 1,
+            "color": "Hijau",
+            "x": 695.5,
+            "y": 204.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 11,
+            "row": 1,
+            "color": "Hijau",
+            "x": 844.5,
+            "y": 204.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 1,
+            "row": 2,
+            "color": "Jingga",
+            "x": -644.5,
+            "y": 49.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 2,
+            "row": 2,
+            "color": "Jingga",
+            "x": -494.5,
+            "y": 49.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 3,
+            "row": 2,
+            "color": "Jingga",
+            "x": -346.5,
+            "y": 49.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 4,
+            "row": 2,
+            "color": "Jingga",
+            "x": -197.5,
+            "y": 49.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 5,
+            "row": 2,
+            "color": "Jingga",
+            "x": -47.5,
+            "y": 49.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 6,
+            "row": 2,
+            "color": "Jingga",
+            "x": 99.5,
+            "y": 49.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 7,
+            "row": 2,
+            "color": "Jingga",
+            "x": 249.5,
+            "y": 49.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 8,
+            "row": 2,
+            "color": "Jingga",
+            "x": 397.5,
+            "y": 49.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 9,
+            "row": 2,
+            "color": "Jingga",
+            "x": 546.5,
+            "y": 49.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 10,
+            "row": 2,
+            "color": "Jingga",
+            "x": 695.5,
+            "y": 49.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 11,
+            "row": 2,
+            "color": "Jingga",
+            "x": 844.5,
+            "y": 49.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 1,
+            "row": 3,
+            "color": "Merah",
+            "x": -644.5,
+            "y": -106.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 2,
+            "row": 3,
+            "color": "Merah",
+            "x": -494.5,
+            "y": -106.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 3,
+            "row": 3,
+            "color": "Merah",
+            "x": -346.5,
+            "y": -106.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 4,
+            "row": 3,
+            "color": "Merah",
+            "x": -197.5,
+            "y": -106.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 5,
+            "row": 3,
+            "color": "Merah",
+            "x": -47.5,
+            "y": -106.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 6,
+            "row": 3,
+            "color": "Merah",
+            "x": 99.5,
+            "y": -106.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 7,
+            "row": 3,
+            "color": "Merah",
+            "x": 249.5,
+            "y": -106.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 8,
+            "row": 3,
+            "color": "Merah",
+            "x": 397.5,
+            "y": -106.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 9,
+            "row": 3,
+            "color": "Merah",
+            "x": 546.5,
+            "y": -106.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 10,
+            "row": 3,
+            "color": "Merah",
+            "x": 695.5,
+            "y": -106.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 11,
+            "row": 3,
+            "color": "Merah",
+            "x": 844.5,
+            "y": -106.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 1,
+            "row": 4,
+            "color": "Biru",
+            "x": -644.5,
+            "y": -262.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 2,
+            "row": 4,
+            "color": "Biru",
+            "x": -494.5,
+            "y": -262.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 3,
+            "row": 4,
+            "color": "Biru",
+            "x": -346.5,
+            "y": -262.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 4,
+            "row": 4,
+            "color": "Biru",
+            "x": -197.5,
+            "y": -262.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 5,
+            "row": 4,
+            "color": "Biru",
+            "x": -47.5,
+            "y": -262.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 6,
+            "row": 4,
+            "color": "Biru",
+            "x": 99.5,
+            "y": -262.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 7,
+            "row": 4,
+            "color": "Biru",
+            "x": 249.5,
+            "y": -262.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 8,
+            "row": 4,
+            "color": "Biru",
+            "x": 397.5,
+            "y": -262.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 9,
+            "row": 4,
+            "color": "Biru",
+            "x": 546.5,
+            "y": -262.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 10,
+            "row": 4,
+            "color": "Biru",
+            "x": 695.5,
+            "y": -262.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 11,
+            "row": 4,
+            "color": "Biru",
+            "x": 844.5,
+            "y": -262.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 1,
+            "row": 5,
+            "color": "Abu-abu",
+            "x": -644.5,
+            "y": -419.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 2,
+            "row": 5,
+            "color": "Abu-abu",
+            "x": -494.5,
+            "y": -419.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 3,
+            "row": 5,
+            "color": "Abu-abu",
+            "x": -346.5,
+            "y": -419.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 4,
+            "row": 5,
+            "color": "Abu-abu",
+            "x": -197.5,
+            "y": -419.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 5,
+            "row": 5,
+            "color": "Abu-abu",
+            "x": -47.5,
+            "y": -419.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 6,
+            "row": 5,
+            "color": "Abu-abu",
+            "x": 99.5,
+            "y": -419.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 7,
+            "row": 5,
+            "color": "Abu-abu",
+            "x": 249.5,
+            "y": -419.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 8,
+            "row": 5,
+            "color": "Abu-abu",
+            "x": 397.5,
+            "y": -419.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 9,
+            "row": 5,
+            "color": "Abu-abu",
+            "x": 546.5,
+            "y": -419.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 10,
+            "row": 5,
+            "color": "Abu-abu",
+            "x": 695.5,
+            "y": -419.5,
+            "width": 135,
+            "height": 135
+        },
+        {
+            "column": 11,
+            "row": 5,
+            "color": "Abu-abu",
+            "x": 844.5,
+            "y": -419.5,
+            "width": 135,
+            "height": 135
+        }
+    ],
+    "rowOrder": [
+        "top",
+        "bottom"
+    ],
+    "note": "Row is ordered visually from top to bottom based on Unity Y coordinates; column is ordered left to right."
+}

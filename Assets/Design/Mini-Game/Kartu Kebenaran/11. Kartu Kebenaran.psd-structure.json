@@ -1,0 +1,95 @@
+{"type":"root","options":{
+
+},"size":{"width":2400,"height":1080},"children":[{"name":"Keterangan Jawaban","type":"group","options":{
+
+},"offset":{"left":427,"top":328},"size":{"width":1501,"height":462},"relativePath":"Keterangan Jawaban","children":[{"name":"Text Wrong","type":"group","options":{
+
+},"offset":{"left":616,"top":404},"size":{"width":1181,"height":237},"relativePath":"Keterangan Jawaban/Text Wrong","children":[{"name":"X","type":"png","options":{
+
+},"offset":{"left":1595,"top":404},"size":{"width":202,"height":237},"relativePath":"Keterangan Jawaban/Text Wrong/X","children":[
+
+]},{"name":"Jawaban Salah","type":"png","options":{
+
+},"offset":{"left":616,"top":462},"size":{"width":935,"height":169},"relativePath":"Keterangan Jawaban/Text Wrong/Jawaban Salah","children":[
+
+]}]},{"name":"Text Right","type":"group","options":{
+
+},"offset":{"left":616,"top":388},"size":{"width":1217,"height":255},"relativePath":"Keterangan Jawaban/Text Right","children":[{"name":"logo benar","type":"png","options":{
+
+},"offset":{"left":1594,"top":388},"size":{"width":239,"height":255},"relativePath":"Keterangan Jawaban/Text Right/logo benar","children":[
+
+]},{"name":"Jawaban Benar","type":"png","options":{
+
+},"offset":{"left":616,"top":462},"size":{"width":973,"height":169},"relativePath":"Keterangan Jawaban/Text Right/Jawaban Benar","children":[
+
+]}]},{"name":"Group 2","type":"group","options":{
+
+},"offset":{"left":1035,"top":691},"size":{"width":677,"height":99},"relativePath":"Keterangan Jawaban/Group 2","children":[{"name":"Perolehan Energi +99","type":"text","options":{"opacity":100,"textContents":"Perolehan Energi +99","textFont":"DidotLTPro-Roman","textSize":56.09,"textColor":{"red":231,"green":219,"blue":195}},"offset":{"left":1097,"top":718},"size":{"width":586,"height":58},"relativePath":"Keterangan Jawaban/Group 2/Perolehan Energi +99","children":[
+
+]},{"name":"energybg","type":"png","options":{
+
+},"offset":{"left":1035,"top":691},"size":{"width":677,"height":99},"relativePath":"Keterangan Jawaban/Group 2/energybg","children":[
+
+]}]},{"name":"Group 1","type":"group","options":{
+
+},"offset":{"left":427,"top":328},"size":{"width":1501,"height":459},"relativePath":"Keterangan Jawaban/Group 1","children":[{"name":"jawaban_polygon1","type":"png","options":{
+
+},"offset":{"left":1037,"top":363},"size":{"width":539,"height":34},"relativePath":"Keterangan Jawaban/Group 1/jawaban_polygon1","children":[
+
+]},{"name":"jawaban_polygon2","type":"png","options":{
+
+},"offset":{"left":956,"top":600},"size":{"width":42,"height":103},"relativePath":"Keterangan Jawaban/Group 1/jawaban_polygon2","children":[
+
+]},{"name":"PEMINDAIAN","type":"png","options":{
+
+},"offset":{"left":1093,"top":360},"size":{"width":426,"height":44},"relativePath":"Keterangan Jawaban/Group 1/PEMINDAIAN","children":[
+
+]},{"name":"jawaban_polygon3","type":"png","options":{
+
+},"offset":{"left":552,"top":536},"size":{"width":155,"height":163},"relativePath":"Keterangan Jawaban/Group 1/jawaban_polygon3","children":[
+
+]},{"name":"jawaban_polygon4","type":"png","options":{
+
+},"offset":{"left":676,"top":350},"size":{"width":912,"height":410},"relativePath":"Keterangan Jawaban/Group 1/jawaban_polygon4","children":[
+
+]},{"name":"jawaban_polygon5","type":"png","options":{
+
+},"offset":{"left":427,"top":328},"size":{"width":1501,"height":459},"relativePath":"Keterangan Jawaban/Group 1/jawaban_polygon5","children":[
+
+]}]}]},{"name":"Pilihan","type":"group","options":{
+
+},"offset":{"left":315,"top":270},"size":{"width":1781,"height":702},"relativePath":"Pilihan","children":[{"name":"Benar","type":"group","options":{
+
+},"offset":{"left":1517,"top":270},"size":{"width":579,"height":701},"relativePath":"Pilihan/Benar","children":[{"name":"Melayu","type":"png","options":{
+
+},"offset":{"left":1517,"top":270},"size":{"width":579,"height":701},"relativePath":"Pilihan/Benar/Melayu","children":[
+
+]},{"name":"Chinese","type":"png","options":{
+
+},"offset":{"left":1520,"top":274},"size":{"width":574,"height":695},"relativePath":"Pilihan/Benar/Chinese","children":[
+
+]},{"name":"Dayak","type":"png","options":{
+
+},"offset":{"left":1517,"top":270},"size":{"width":578,"height":701},"relativePath":"Pilihan/Benar/Dayak","children":[
+
+]}]},{"name":"Salah","type":"group","options":{
+
+},"offset":{"left":315,"top":270},"size":{"width":579,"height":702},"relativePath":"Pilihan/Salah","children":[{"name":"Melayu","type":"png","options":{
+
+},"offset":{"left":315,"top":271},"size":{"width":578,"height":701},"relativePath":"Pilihan/Salah/Melayu","children":[
+
+]},{"name":"Dayak","type":"png","options":{
+
+},"offset":{"left":315,"top":270},"size":{"width":579,"height":701},"relativePath":"Pilihan/Salah/Dayak","children":[
+
+]},{"name":"Chinese","type":"png","options":{
+
+},"offset":{"left":315,"top":270},"size":{"width":579,"height":701},"relativePath":"Pilihan/Salah/Chinese","children":[
+
+]}]}]},{"name":"Teks_Soal","type":"text","options":{"opacity":100,"textContents":"Bintang hanya dapat dilihat pada malam hari","textFont":"OptimaLTStd-Bold","textSize":48.72,"textColor":{"red":56,"green":49,"blue":46}},"offset":{"left":841,"top":413},"size":{"width":711,"height":87},"relativePath":"Teks_Soal","children":[
+
+]},{"name":"BG","type":"png","options":{
+
+},"offset":{"left":0,"top":0},"size":{"width":2400,"height":1080},"relativePath":"BG","children":[
+
+]}]}

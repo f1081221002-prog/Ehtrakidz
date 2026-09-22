@@ -1,0 +1,29 @@
+{"type":"root","options":{
+
+},"size":{"width":2400,"height":1080},"children":[{"name":"Energi","type":"png","options":{
+
+},"offset":{"left":1947,"top":283},"size":{"width":151,"height":633},"relativePath":"Energi","children":[
+
+]},{"name":"Puzzle","type":"png","options":{
+
+},"offset":{"left":1200,"top":300},"size":{"width":203,"height":203},"relativePath":"Puzzle","children":[
+
+]},{"name":"Penangkap","type":"png","options":{
+
+},"offset":{"left":1104,"top":877},"size":{"width":353,"height":167},"relativePath":"Penangkap","children":[
+
+]},{"name":"Jalur Penangkap","type":"png","options":{
+
+},"offset":{"left":304,"top":967},"size":{"width":1827,"height":99},"relativePath":"Jalur Penangkap","children":[
+
+]},{"name":"BG","type":"group","options":{
+
+},"relativePath":"BG","children":[{"name":"Layer 7","type":"png","options":{
+
+},"offset":{"left":0,"top":739},"size":{"width":2400,"height":341},"relativePath":"BG/Layer 7","children":[
+
+]},{"name":"Layer 6","type":"png","options":{
+
+},"offset":{"left":0,"top":0},"size":{"width":2400,"height":1080},"relativePath":"BG/Layer 6","children":[
+
+]}]}]}
