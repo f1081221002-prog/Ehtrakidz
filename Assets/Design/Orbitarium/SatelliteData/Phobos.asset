@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4b53a13cec2be34f9e76f9bfdd43792, type: 3}
+  m_Name: Phobos
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.SatelliteData
+  satelliteId: Phobos
+  displayName: Phobos
+  parentId: Mars
+  order: 1
+  meanRadiusKm: 11.08
+  triaxialRadiiKm: {x: 13, y: 11.4, z: 9.1}
+  tidallyLocked: 1
+  rotationHours: 0
+  semiMajorAxisKm: 9376
+  eccentricity: 0.0151
+  inclinationDeg: 1.075
+  ascendingNodeDeg: 0
+  argumentOfPeriapsisDeg: 150
+  meanAnomalyJ2000Deg: 20
+  orbitalPeriodDays: 0.31891023
+  referencePlane: 0
+  surfaceMaterial: {fileID: 2100000, guid: 119bcf86256ad7a4fb4e40e4481598cb, type: 2}
+  atmosphereMaterial: {fileID: 0}
+  atmosphereScale: 1.06
+  orbitColor: {r: 1, g: 0.75, b: 0.62, a: 1}
+  sourceNotes: 'Ukuran/periode: dokumen profil planet (Archinal dkk. 2018, dkk.). Elemen orbit rata-rata: JPL SSD. Fase awal: ilustrasi.'

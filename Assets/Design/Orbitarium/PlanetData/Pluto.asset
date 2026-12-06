@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe2f548f1a1007e49be22feb3bbbe6c1, type: 3}
+  m_Name: Pluto
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.PlanetData
+  bodyId: Pluto
+  displayName: Pluto
+  kind: 1
+  subtitle: planet katai
+  orderFromSun: 10
+  meanRadiusKm: 1188.3
+  flattening: 0
+  siderealRotationHours: -153.2928
+  axialTiltDeg: 122.53
+  poleEclipticLongitudeDeg: 130.35
+  primeMeridianAtJ2000Deg: 0
+  semiMajorAxisAU: 39.48211675
+  eccentricity: 0.2488273
+  inclinationDeg: 17.14001206
+  longitudeAscendingNodeDeg: 110.30393684
+  longitudePerihelionDeg: 224.06891629
+  meanLongitudeJ2000Deg: 238.92903833
+  orbitalPeriodDays: 90560
+  distanceMode: 1
+  displayRadiusOverride: 0
+  orbitColor: {r: 0.86, g: 0.74, b: 0.6, a: 1}
+  surfaceMaterial: {fileID: 2100000, guid: fcce3bee18d44644fa4e3729dad3b6e6, type: 2}
+  hasRing: 0
+  ringInnerRadius: 1.24
+  ringOuterRadius: 2.27
+  ringMaterial: {fileID: 0}
+  ringLayers: 1
+  ringThickness:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 10
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  atmosphereMaterial: {fileID: 2100000, guid: 4bcd1a4d46cb0824baad9060a631e44e, type: 2}
+  atmosphereScale: 1.05
+  sourceNotes: 'NASA Planetary Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet); JPL Approximate Positions of the Planets (ssd.jpl.nasa.gov/planets/approx_pos.html); Kutub: IAU WGCCRE 2015.'

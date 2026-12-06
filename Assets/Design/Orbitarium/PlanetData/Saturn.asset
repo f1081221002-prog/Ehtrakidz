@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe2f548f1a1007e49be22feb3bbbe6c1, type: 3}
+  m_Name: Saturn
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.PlanetData
+  bodyId: Saturn
+  displayName: Saturnus
+  kind: 0
+  subtitle: 
+  orderFromSun: 6
+  meanRadiusKm: 58232
+  flattening: 0.09796
+  triaxialRadiiKm: {x: 0, y: 0, z: 0}
+  siderealRotationHours: 10.656
+  axialTiltDeg: 26.73
+  poleEclipticLongitudeDeg: 83.55
+  primeMeridianAtJ2000Deg: 0
+  semiMajorAxisAU: 9.53667594
+  eccentricity: 0.05386179
+  inclinationDeg: 2.48599187
+  longitudeAscendingNodeDeg: 113.66242448
+  longitudePerihelionDeg: 92.59887831
+  meanLongitudeJ2000Deg: 49.95424423
+  orbitalPeriodDays: 10759.22
+  distanceMode: 0
+  displayRadiusOverride: 0
+  orbitColor: {r: 0.95, g: 0.85, b: 0.55, a: 1}
+  surfaceMaterial: {fileID: 2100000, guid: 7b7335941c4cd51408fcb3d926d3f683, type: 2}
+  hasRing: 1
+  ringInnerRadius: 1.24
+  ringOuterRadius: 2.27
+  ringMaterial: {fileID: 2100000, guid: f7758f72b8db92540bcd25f6fac51e2c, type: 2}
+  ringLayers: 1
+  ringThickness:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 10
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  atmosphereMaterial: {fileID: 0}
+  atmosphereScale: 1.05
+  sourceNotes: 'NASA Planetary Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet); JPL Approximate Positions of the Planets (ssd.jpl.nasa.gov/planets/approx_pos.html); Kutub: IAU WGCCRE 2015.'

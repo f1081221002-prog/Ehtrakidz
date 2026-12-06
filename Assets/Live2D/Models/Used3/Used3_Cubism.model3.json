@@ -1,0 +1,11 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "Used3_Cubism.moc3",
+		"Textures": [
+			"Used3_Cubism.4096/texture_00.png"
+		],
+		"Physics": "Used3_Cubism.physics3.json",
+		"DisplayInfo": "Used3_Cubism.cdi3.json"
+	}
+}

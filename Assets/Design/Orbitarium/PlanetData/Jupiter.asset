@@ -1,0 +1,123 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe2f548f1a1007e49be22feb3bbbe6c1, type: 3}
+  m_Name: Jupiter
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.PlanetData
+  bodyId: Jupiter
+  displayName: Jupiter
+  kind: 0
+  subtitle: 
+  orderFromSun: 5
+  meanRadiusKm: 69911
+  flattening: 0.06487
+  triaxialRadiiKm: {x: 0, y: 0, z: 0}
+  siderealRotationHours: 9.925
+  axialTiltDeg: 3.13
+  poleEclipticLongitudeDeg: 226.86
+  primeMeridianAtJ2000Deg: 0
+  semiMajorAxisAU: 5.202887
+  eccentricity: 0.04838624
+  inclinationDeg: 1.30439695
+  longitudeAscendingNodeDeg: 100.47390909
+  longitudePerihelionDeg: 14.72847983
+  meanLongitudeJ2000Deg: 34.39644051
+  orbitalPeriodDays: 4332.589
+  distanceMode: 0
+  displayRadiusOverride: 0
+  orbitColor: {r: 1, g: 0.7, b: 0.45, a: 1}
+  surfaceMaterial: {fileID: 2100000, guid: 087e3fb86ba6bd54e8664cc7eb9f0fb7, type: 2}
+  hasRing: 1
+  ringInnerRadius: 1.29
+  ringOuterRadius: 3.16
+  ringMaterial: {fileID: 2100000, guid: 6ee46d38a5832ee43afdc9281f544c60, type: 2}
+  ringLayers: 5
+  ringThickness:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 1.29
+      value: 0.175
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1.7
+      value: 0.175
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1.72
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1.806
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1.82
+      value: 0.032
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 2.54
+      value: 0.032
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 2.56
+      value: 0.117
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 3.16
+      value: 0.117
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  atmosphereMaterial: {fileID: 0}
+  atmosphereScale: 1.05
+  sourceNotes: 'NASA Planetary Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet); JPL Approximate Positions of the Planets (ssd.jpl.nasa.gov/planets/approx_pos.html); Kutub: IAU WGCCRE 2015.'

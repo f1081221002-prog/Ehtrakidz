@@ -42,3 +42,8 @@ sysinfo.txt
 
 # Crashlytics generated file
 crashlytics-build.properties
+
+# Folder kerja pipeline Live2D (hasil antara & cadangan PSD, bisa dibuat ulang)
+Tools/Live2DCubism/out/
+Tools/Live2DCubism/work/
+__pycache__/

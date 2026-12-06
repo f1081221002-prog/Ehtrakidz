@@ -1,0 +1,57 @@
+{
+ "armR": [
+  "ArtMeshHandwearR",
+  "ArtMeshHandwearR2",
+  "ArtMeshHandwearR3",
+  "ArtMeshHandwearR4",
+  "ArtMeshHandwearR5"
+ ],
+ "armL": [
+  "ArtMeshHandwearL",
+  "ArtMeshHandwearL2",
+  "ArtMeshHandwearL3",
+  "ArtMeshHandwearL4",
+  "ArtMeshHandwearL5"
+ ],
+ "noGestureR": true,
+ "armElbow": 0.43,
+ "armWrist": 0.77,
+ "armFinger": 0.89,
+ "ribbon": [
+  "ArtMeshFaceDetail7"
+ ],
+ "hair": [
+  "ArtMeshFaceDetail3",
+  "ArtMeshFaceDetailL",
+  "ArtMeshFaceDetailR",
+  "ArtMeshFaceDetailL2"
+ ],
+ "hairUp": [
+  "ArtMeshFaceDetail2"
+ ],
+ "mouth": [
+  "ArtMeshMouthOpen",
+  "ArtMeshMouthOpen_lip_0",
+  "ArtMeshMouthOpen_lip_1"
+ ],
+ "mouthFollow": [
+  "ArtMeshFaceDetail6"
+ ],
+ "iris": [
+  "ArtMeshIridesR",
+  "ArtMeshIridesL"
+ ],
+ "eyeWhite": [
+  "ArtMeshEyewhiteR",
+  "ArtMeshEyewhiteL"
+ ],
+ "lid": [
+  "ArtMeshFaceDetailR2",
+  "ArtMeshFaceDetailL3"
+ ],
+ "face": "ArtMeshFace",
+ "neck": "ArtMeshFaceDetail8",
+ "neckPin": "ArtMeshTopwear",
+ "neckFaceRow": 600.0,
+ "neckFreeRow": 700.0
+}

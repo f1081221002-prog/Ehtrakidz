@@ -1,0 +1,50 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "MCM3_Cubism.moc3",
+		"Textures": [
+			"MCM3_Cubism.4096/texture_00.png"
+		],
+		"Physics": "MCM3_Cubism.physics3.json",
+		"DisplayInfo": "MCM3_Cubism.cdi3.json",
+		"Motions": {
+			"Idle": [
+				{
+					"File": "MCM3_Cubism.idle.motion3.json"
+				}
+			],
+			"Blink": [
+				{
+					"File": "MCM3_Cubism.blink.motion3.json"
+				}
+			],
+			"Nod": [
+				{
+					"File": "MCM3_Cubism.nod.motion3.json"
+				}
+			],
+			"Shake": [
+				{
+					"File": "MCM3_Cubism.shake.motion3.json"
+				}
+			]
+		}
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": [
+				"ParamEyeLOpen",
+				"ParamEyeROpen"
+			]
+		},
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": [
+				"ParamMouthOpenY"
+			]
+		}
+	]
+}

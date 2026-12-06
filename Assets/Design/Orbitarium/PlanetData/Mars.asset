@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe2f548f1a1007e49be22feb3bbbe6c1, type: 3}
+  m_Name: Mars
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.PlanetData
+  bodyId: Mars
+  displayName: Mars
+  kind: 0
+  subtitle: 
+  orderFromSun: 4
+  meanRadiusKm: 3389.5
+  flattening: 0.00589
+  siderealRotationHours: 24.6229
+  axialTiltDeg: 25.19
+  poleEclipticLongitudeDeg: 357.24
+  primeMeridianAtJ2000Deg: 0
+  semiMajorAxisAU: 1.52371034
+  eccentricity: 0.0933941
+  inclinationDeg: 1.84969142
+  longitudeAscendingNodeDeg: 49.55953891
+  longitudePerihelionDeg: -23.94362959
+  meanLongitudeJ2000Deg: -4.55343205
+  orbitalPeriodDays: 686.98
+  distanceMode: 0
+  displayRadiusOverride: 0
+  orbitColor: {r: 1, g: 0.45, b: 0.3, a: 1}
+  surfaceMaterial: {fileID: 2100000, guid: 61b95eb0b2c71ef488c870eb5dfc8365, type: 2}
+  hasRing: 0
+  ringInnerRadius: 1.24
+  ringOuterRadius: 2.27
+  ringMaterial: {fileID: 0}
+  ringLayers: 1
+  ringThickness:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 10
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  atmosphereMaterial: {fileID: 2100000, guid: f1f7b2a0cb85f944cbf3811d807aaa02, type: 2}
+  atmosphereScale: 1.03
+  sourceNotes: 'NASA Planetary Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet); JPL Approximate Positions of the Planets (ssd.jpl.nasa.gov/planets/approx_pos.html); Kutub: IAU WGCCRE 2015.'

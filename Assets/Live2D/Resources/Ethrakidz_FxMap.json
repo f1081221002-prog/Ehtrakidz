@@ -1,0 +1,39 @@
+{
+ "armR": [
+  "ArtMeshHandwearR3",
+  "ArtMeshHandwearR2",
+  "ArtMeshHandwearR"
+ ],
+ "armL": [
+  "ArtMeshHandwearL3",
+  "ArtMeshHandwearL2",
+  "ArtMeshHandwearL"
+ ],
+ "ribbon": [
+  "ArtMeshObjects"
+ ],
+ "hair": [
+  "ArtMeshFaceDetail3",
+  "ArtMeshFaceDetail2"
+ ],
+ "mouth": [
+  "ArtMeshMouthOpen",
+  "ArtMeshMouthOpen_lip_0",
+  "ArtMeshMouthOpen_lip_1"
+ ],
+ "iris": [
+  "ArtMeshIridesR",
+  "ArtMeshIridesL"
+ ],
+ "eyeWhite": [
+  "ArtMeshEyewhiteR",
+  "ArtMeshEyewhiteL"
+ ],
+ "lid": [
+  "ArtMeshFaceDetailR",
+  "ArtMeshFaceDetailL"
+ ],
+ "face": "ArtMeshFace",
+ "neck": "ArtMeshFaceDetail5",
+ "neckTail": "ArtMeshNeckwear2"
+}

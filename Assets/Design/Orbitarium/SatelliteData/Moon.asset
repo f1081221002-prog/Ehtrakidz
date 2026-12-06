@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4b53a13cec2be34f9e76f9bfdd43792, type: 3}
+  m_Name: Moon
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.SatelliteData
+  satelliteId: Moon
+  displayName: Bulan
+  parentId: Earth
+  order: 1
+  meanRadiusKm: 1737.4
+  triaxialRadiiKm: {x: 0, y: 0, z: 0}
+  tidallyLocked: 1
+  rotationHours: 0
+  semiMajorAxisKm: 384400
+  eccentricity: 0.0549
+  inclinationDeg: 5.145
+  ascendingNodeDeg: 125.0445
+  argumentOfPeriapsisDeg: 318.3087
+  meanAnomalyJ2000Deg: 134.9633
+  orbitalPeriodDays: 27.321661
+  referencePlane: 1
+  surfaceMaterial: {fileID: 2100000, guid: 6ff4a63c3c818f64099e53e9e27abc54, type: 2}
+  atmosphereMaterial: {fileID: 0}
+  atmosphereScale: 1.06
+  orbitColor: {r: 0.85, g: 0.88, b: 0.95, a: 1}
+  sourceNotes: 'Ukuran/periode: dokumen profil planet (Archinal dkk. 2018, dkk.). Elemen orbit rata-rata: JPL SSD. Fase: elemen rata-rata J2000 (Meeus).'

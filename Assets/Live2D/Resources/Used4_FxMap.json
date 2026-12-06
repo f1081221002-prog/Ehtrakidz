@@ -1,0 +1,88 @@
+{
+ "armR": [
+  "ArtMeshHandwearR3",
+  "ArtMeshHandwearR2",
+  "ArtMeshHandwearR"
+ ],
+ "armJointR": [
+  523.1,
+  1177.0,
+  358.1,
+  1804.0,
+  206.8,
+  2266.0,
+  173.8,
+  2596.0,
+  74
+ ],
+ "mouthCavity": [
+  "ArtMeshFaceDetail7"
+ ],
+ "mouthLower": [
+  "ArtMeshFaceDetail8"
+ ],
+ "mouthDropK": 0.82,
+ "mouthRef": "ArtMeshFaceDetail5",
+ "mouthCurve": true,
+ "mouthTeeth": [
+  "ArtMeshFaceDetail6"
+ ],
+ "mouthUpper": 0.36,
+ "mouthLowerK": 0.64,
+ "mouthDepth": 1.6,
+ "mouthTeethAt": [
+  0.24,
+  0.44
+ ],
+ "mouthGate": [
+  0.1,
+  0.34
+ ],
+ "iris": [
+  "ArtMeshIridesR",
+  "ArtMeshIridesL"
+ ],
+ "eyeWhite": [
+  "ArtMeshEyewhiteR",
+  "ArtMeshEyewhiteL"
+ ],
+ "fxBlink": true,
+ "blinkR": [
+  "ArtMeshFaceDetailR7",
+  "ArtMeshFaceDetailR6",
+  "ArtMeshFaceDetailR5",
+  "ArtMeshFaceDetailR4",
+  "ArtMeshFaceDetailR3"
+ ],
+ "blinkL": [
+  "ArtMeshFaceDetailL7",
+  "ArtMeshFaceDetailL6",
+  "ArtMeshFaceDetailL5",
+  "ArtMeshFaceDetailL4",
+  "ArtMeshFaceDetailL3"
+ ],
+ "blinkAt": [
+  0.2,
+  0.42,
+  0.64,
+  0.83,
+  1.0
+ ],
+ "face": "ArtMeshFace",
+ "neckBend": [
+  "ArtMeshTopwear2"
+ ],
+ "neckBendRows": [
+  948.8,
+  1058.8
+ ],
+ "neckFollow": 0.5,
+ "hair": [
+  "ArtMeshFaceDetail4",
+  "ArtMeshFaceDetailR",
+  "ArtMeshFaceDetailL"
+ ],
+ "hairUp": [
+  "ArtMeshFaceDetail2"
+ ]
+}

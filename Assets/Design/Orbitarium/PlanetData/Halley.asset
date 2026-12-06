@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe2f548f1a1007e49be22feb3bbbe6c1, type: 3}
+  m_Name: Halley
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.PlanetData
+  bodyId: Halley
+  displayName: Komet Halley
+  kind: 2
+  subtitle: 
+  orderFromSun: 11
+  meanRadiusKm: 5.5
+  flattening: 0
+  triaxialRadiiKm: {x: 8, y: 4, z: 3.75}
+  siderealRotationHours: 52.8
+  axialTiltDeg: 30
+  poleEclipticLongitudeDeg: 0
+  primeMeridianAtJ2000Deg: 0
+  semiMajorAxisAU: 17.92863504856923
+  eccentricity: 0.9679359956953211
+  inclinationDeg: 162.1905300439129
+  longitudeAscendingNodeDeg: 59.09894720612437
+  longitudePerihelionDeg: 171.34037866990076
+  meanLongitudeJ2000Deg: 237.623969
+  orbitalPeriodDays: 27563.526
+  distanceMode: 2
+  displayRadiusOverride: 0
+  orbitColor: {r: 0.55, g: 0.9, b: 1, a: 1}
+  surfaceMaterial: {fileID: 2100000, guid: 9daaa400abaeec34b8d67e6af133ab7f, type: 2}
+  hasRing: 0
+  ringInnerRadius: 1.24
+  ringOuterRadius: 2.27
+  ringMaterial: {fileID: 0}
+  ringLayers: 1
+  ringThickness:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 10
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  atmosphereMaterial: {fileID: 0}
+  atmosphereScale: 1.05
+  sourceNotes: 'NASA Planetary Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet); JPL Approximate Positions of the Planets (ssd.jpl.nasa.gov/planets/approx_pos.html); Kutub: IAU WGCCRE 2015.'

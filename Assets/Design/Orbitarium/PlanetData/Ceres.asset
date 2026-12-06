@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe2f548f1a1007e49be22feb3bbbe6c1, type: 3}
+  m_Name: Ceres
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.PlanetData
+  bodyId: Ceres
+  displayName: Ceres
+  kind: 1
+  subtitle: Sabuk Asteroid
+  orderFromSun: 5
+  meanRadiusKm: 469.7
+  flattening: 0.075
+  siderealRotationHours: 9.07417
+  axialTiltDeg: 4
+  poleEclipticLongitudeDeg: 122.25
+  primeMeridianAtJ2000Deg: 0
+  semiMajorAxisAU: 2.765552595
+  eccentricity: 0.0796922951
+  inclinationDeg: 10.5880278
+  longitudeAscendingNodeDeg: 80.2486268
+  longitudePerihelionDeg: 153.5428414
+  meanLongitudeJ2000Deg: 158.745564
+  orbitalPeriodDays: 1679.853
+  distanceMode: 0
+  displayRadiusOverride: 0
+  orbitColor: {r: 0.75, g: 0.72, b: 0.68, a: 1}
+  surfaceMaterial: {fileID: 2100000, guid: e663cbce292d5044cba522cdf427793f, type: 2}
+  hasRing: 0
+  ringInnerRadius: 1.24
+  ringOuterRadius: 2.27
+  ringMaterial: {fileID: 0}
+  ringLayers: 1
+  ringThickness:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 10
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  atmosphereMaterial: {fileID: 0}
+  atmosphereScale: 1.05
+  sourceNotes: 'NASA Planetary Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet); JPL Approximate Positions of the Planets (ssd.jpl.nasa.gov/planets/approx_pos.html); Kutub: IAU WGCCRE 2015.'

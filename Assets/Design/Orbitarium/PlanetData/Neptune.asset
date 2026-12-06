@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe2f548f1a1007e49be22feb3bbbe6c1, type: 3}
+  m_Name: Neptune
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.PlanetData
+  bodyId: Neptune
+  displayName: Neptunus
+  kind: 0
+  subtitle: 
+  orderFromSun: 8
+  meanRadiusKm: 24622
+  flattening: 0.01708
+  triaxialRadiiKm: {x: 0, y: 0, z: 0}
+  siderealRotationHours: 16.11
+  axialTiltDeg: 28.32
+  poleEclipticLongitudeDeg: 315.9
+  primeMeridianAtJ2000Deg: 0
+  semiMajorAxisAU: 30.06992276
+  eccentricity: 0.00859048
+  inclinationDeg: 1.77004347
+  longitudeAscendingNodeDeg: 131.78422574
+  longitudePerihelionDeg: 44.96476227
+  meanLongitudeJ2000Deg: -55.12002969
+  orbitalPeriodDays: 60189
+  distanceMode: 0
+  displayRadiusOverride: 0
+  orbitColor: {r: 0.45, g: 0.6, b: 1, a: 1}
+  surfaceMaterial: {fileID: 2100000, guid: c574f04c59757a44c9e3096451bd4b4e, type: 2}
+  hasRing: 1
+  ringInnerRadius: 1.65
+  ringOuterRadius: 2.6
+  ringMaterial: {fileID: 2100000, guid: e95560d19f4eeab4f8effcba5f05d613, type: 2}
+  ringLayers: 1
+  ringThickness:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 10
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  atmosphereMaterial: {fileID: 2100000, guid: d4bfdbed01d34ad499602529cb6d6ff8, type: 2}
+  atmosphereScale: 1.04
+  sourceNotes: 'NASA Planetary Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet); JPL Approximate Positions of the Planets (ssd.jpl.nasa.gov/planets/approx_pos.html); Kutub: IAU WGCCRE 2015.'

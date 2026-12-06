@@ -1,0 +1,265 @@
+{
+	"Version": 3,
+	"Parameters": [
+		{
+			"Id": "ParamAngleX",
+			"GroupId": "ParamGroupFace",
+			"Name": "Angle X"
+		},
+		{
+			"Id": "ParamAngleY",
+			"GroupId": "ParamGroupFace",
+			"Name": "Angle Y"
+		},
+		{
+			"Id": "ParamAngleZ",
+			"GroupId": "ParamGroupFace",
+			"Name": "Angle Z"
+		},
+		{
+			"Id": "ParamBodyAngleX",
+			"GroupId": "ParamGroupBody",
+			"Name": "Body Angle X"
+		},
+		{
+			"Id": "ParamBodyAngleY",
+			"GroupId": "ParamGroupBody",
+			"Name": "Body Angle Y"
+		},
+		{
+			"Id": "ParamBodyAngleZ",
+			"GroupId": "ParamGroupBody",
+			"Name": "Body Angle Z"
+		},
+		{
+			"Id": "ParamEyeLOpen",
+			"GroupId": "ParamGroupEyes",
+			"Name": "Left Eye Open"
+		},
+		{
+			"Id": "ParamEyeROpen",
+			"GroupId": "ParamGroupEyes",
+			"Name": "Right Eye Open"
+		},
+		{
+			"Id": "ParamEyeBallX",
+			"GroupId": "ParamGroupEyes",
+			"Name": "EyeBall X"
+		},
+		{
+			"Id": "ParamEyeBallY",
+			"GroupId": "ParamGroupEyes",
+			"Name": "EyeBall Y"
+		},
+		{
+			"Id": "ParamEyeBallForm",
+			"GroupId": "ParamGroupEyes",
+			"Name": "Eye Jelly"
+		},
+		{
+			"Id": "ParamBrowLY",
+			"GroupId": "ParamGroupBrows",
+			"Name": "Left Brow Y"
+		},
+		{
+			"Id": "ParamBrowRY",
+			"GroupId": "ParamGroupBrows",
+			"Name": "Right Brow Y"
+		},
+		{
+			"Id": "ParamMouthForm",
+			"GroupId": "ParamGroupMouth",
+			"Name": "Mouth Form"
+		},
+		{
+			"Id": "ParamMouthOpenY",
+			"GroupId": "ParamGroupMouth",
+			"Name": "Mouth Open"
+		},
+		{
+			"Id": "ParamBreath",
+			"GroupId": "ParamGroupBody",
+			"Name": "Breath"
+		},
+		{
+			"Id": "ParamHairFront",
+			"GroupId": "ParamGroupPhysics",
+			"Name": "Front Hair Sway"
+		},
+		{
+			"Id": "ParamHairBack",
+			"GroupId": "ParamGroupPhysics",
+			"Name": "Back Hair Sway"
+		}
+	],
+	"ParameterGroups": [
+		{
+			"Id": "ParamGroupFace",
+			"GroupId": "",
+			"Name": "Face"
+		},
+		{
+			"Id": "ParamGroupEyes",
+			"GroupId": "",
+			"Name": "Eyes"
+		},
+		{
+			"Id": "ParamGroupBrows",
+			"GroupId": "",
+			"Name": "Brows"
+		},
+		{
+			"Id": "ParamGroupMouth",
+			"GroupId": "",
+			"Name": "Mouth"
+		},
+		{
+			"Id": "ParamGroupBody",
+			"GroupId": "",
+			"Name": "Body"
+		},
+		{
+			"Id": "ParamGroupPhysics",
+			"GroupId": "",
+			"Name": "Physics"
+		}
+	],
+	"Parts": [
+		{
+			"Id": "PartHead",
+			"Name": "Head"
+		},
+		{
+			"Id": "PartHairBack",
+			"Name": "Back Hair"
+		},
+		{
+			"Id": "PartFace",
+			"Name": "Face"
+		},
+		{
+			"Id": "PartHairFront",
+			"Name": "Front Hair"
+		},
+		{
+			"Id": "PartHeadAccessories",
+			"Name": "Head Accessories"
+		},
+		{
+			"Id": "PartExtra",
+			"Name": "Extra"
+		},
+		{
+			"Id": "PartBody",
+			"Name": "Body"
+		}
+	],
+	"CombinedParameters": [
+		[
+			"ParamAngleX",
+			"ParamAngleY"
+		],
+		[
+			"ParamBodyAngleX",
+			"ParamBodyAngleY"
+		],
+		[
+			"ParamEyeBallX",
+			"ParamEyeBallY"
+		]
+	],
+	"Drawables": [
+		{
+			"Id": "ArtMeshHandwearL",
+			"Name": "handwear-l 3"
+		},
+		{
+			"Id": "ArtMeshHandwearL2",
+			"Name": "handwear-l 2"
+		},
+		{
+			"Id": "ArtMeshHandwearL3",
+			"Name": "handwear-l 1"
+		},
+		{
+			"Id": "ArtMeshFaceDetail",
+			"Name": "facedetail 32"
+		},
+		{
+			"Id": "ArtMeshFaceDetail2",
+			"Name": "facedetail 31"
+		},
+		{
+			"Id": "ArtMeshFaceDetail3",
+			"Name": "facedetail 30"
+		},
+		{
+			"Id": "ArtMeshTopwear",
+			"Name": "topwear 6"
+		},
+		{
+			"Id": "ArtMeshTopwear2",
+			"Name": "topwear 5"
+		},
+		{
+			"Id": "ArtMeshHandwearR",
+			"Name": "handwear-r 3"
+		},
+		{
+			"Id": "ArtMeshHandwearR2",
+			"Name": "handwear-r 2"
+		},
+		{
+			"Id": "ArtMeshHandwearR3",
+			"Name": "handwear-r 1"
+		},
+		{
+			"Id": "ArtMeshFaceDetail4",
+			"Name": "facedetail 22"
+		},
+		{
+			"Id": "ArtMeshFaceDetail5",
+			"Name": "facedetail 21"
+		},
+		{
+			"Id": "ArtMeshFaceDetail6",
+			"Name": "facedetail 18"
+		},
+		{
+			"Id": "ArtMeshFaceDetail7",
+			"Name": "facedetail 16"
+		},
+		{
+			"Id": "ArtMeshFaceDetail8",
+			"Name": "facedetail 14"
+		},
+		{
+			"Id": "ArtMeshFaceDetail9",
+			"Name": "facedetail 11"
+		},
+		{
+			"Id": "ArtMeshFaceDetail10",
+			"Name": "facedetail 10"
+		},
+		{
+			"Id": "ArtMeshFace",
+			"Name": "face"
+		},
+		{
+			"Id": "ArtMeshTopwear3",
+			"Name": "topwear 1"
+		},
+		{
+			"Id": "ArtMeshTopwear4",
+			"Name": "topwear 3"
+		},
+		{
+			"Id": "ArtMeshTopwear5",
+			"Name": "topwear 4"
+		},
+		{
+			"Id": "ArtMeshTopwear6",
+			"Name": "topwear 9"
+		}
+	]
+}

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4b53a13cec2be34f9e76f9bfdd43792, type: 3}
+  m_Name: Proteus
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.SatelliteData
+  satelliteId: Proteus
+  displayName: Proteus
+  parentId: Neptune
+  order: 1
+  meanRadiusKm: 210
+  triaxialRadiiKm: {x: 218, y: 208, z: 201}
+  tidallyLocked: 1
+  rotationHours: 0
+  semiMajorAxisKm: 117647
+  eccentricity: 0.0005
+  inclinationDeg: 0.075
+  ascendingNodeDeg: 0
+  argumentOfPeriapsisDeg: 0
+  meanAnomalyJ2000Deg: 90
+  orbitalPeriodDays: 1.122315
+  referencePlane: 0
+  surfaceMaterial: {fileID: 2100000, guid: 610e9e44d923d5d489fbd693c26e0d52, type: 2}
+  atmosphereMaterial: {fileID: 0}
+  atmosphereScale: 1.06
+  orbitColor: {r: 0.78, g: 0.8, b: 0.86, a: 1}
+  sourceNotes: 'Ukuran/periode: dokumen profil planet (Archinal dkk. 2018, dkk.). Elemen orbit rata-rata: JPL SSD. Fase awal: ilustrasi.'

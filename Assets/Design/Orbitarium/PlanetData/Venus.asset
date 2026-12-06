@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe2f548f1a1007e49be22feb3bbbe6c1, type: 3}
+  m_Name: Venus
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.PlanetData
+  bodyId: Venus
+  displayName: Venus
+  kind: 0
+  subtitle: 
+  orderFromSun: 2
+  meanRadiusKm: 6051.8
+  flattening: 0
+  siderealRotationHours: -5832.5
+  axialTiltDeg: 177.36
+  poleEclipticLongitudeDeg: 327.59
+  primeMeridianAtJ2000Deg: 0
+  semiMajorAxisAU: 0.72333566
+  eccentricity: 0.00677672
+  inclinationDeg: 3.39467605
+  longitudeAscendingNodeDeg: 76.67984255
+  longitudePerihelionDeg: 131.60246718
+  meanLongitudeJ2000Deg: 181.9790995
+  orbitalPeriodDays: 224.701
+  distanceMode: 0
+  displayRadiusOverride: 0
+  orbitColor: {r: 1, g: 0.85, b: 0.45, a: 1}
+  surfaceMaterial: {fileID: 2100000, guid: 59d13fa2adc5d7440ace99733bcd0f76, type: 2}
+  hasRing: 0
+  ringInnerRadius: 1.24
+  ringOuterRadius: 2.27
+  ringMaterial: {fileID: 0}
+  ringLayers: 1
+  ringThickness:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 10
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  atmosphereMaterial: {fileID: 2100000, guid: ecc30d2f179605445886101999216b3d, type: 2}
+  atmosphereScale: 1.05
+  sourceNotes: 'NASA Planetary Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet); JPL Approximate Positions of the Planets (ssd.jpl.nasa.gov/planets/approx_pos.html); Kutub: IAU WGCCRE 2015.'

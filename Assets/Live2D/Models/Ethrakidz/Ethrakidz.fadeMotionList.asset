@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 403ae2dd693bb1d4b924f6b8d206b053, type: 3}
+  m_Name: Ethrakidz.fadeMotionList
+  m_EditorClassIdentifier: Live2D.Cubism::Live2D.Cubism.Framework.MotionFade.CubismFadeMotionList
+  MotionInstanceIds: 06700000fa6f0000f16f000000700000i
+  CubismFadeMotionObjects:
+  - {fileID: 11400000, guid: ea5d6dfe627af5d4d9050d814168a917, type: 2}
+  - {fileID: 11400000, guid: 4b977adea0a83814bb41d4c8cc85dafc, type: 2}
+  - {fileID: 11400000, guid: edd6b4e9c709bd647b95c6c49c80ce4c, type: 2}
+  - {fileID: 11400000, guid: a043c7f532269f146b4842f3b7dfa8d4, type: 2}
