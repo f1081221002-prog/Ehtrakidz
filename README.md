@@ -199,7 +199,7 @@ Gambar kamera hanya diolah di memori HP; tidak disimpan dan tidak dikirim.
 ### Membuat APK lewat GitHub
 
 `.github/workflows/orbitarium-android.yml` membuat APK berisi scene Orbitarium saja (ARMv7 + ARM64). Perlu secret
-`UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`. Build jalan saat ada push ke branch `build/...`, atau lewat tombol
+`UNITY_EMAIL` dan `UNITY_PASSWORD` (tanpa `UNITY_LICENSE`: berkas .ulf akun Personal ditolak Unity 6). Build jalan saat ada push ke branch `build/...`, atau lewat tombol
 **Run workflow** setelah berkas itu ada di `main`. Ringkasan hasil ditulis ke branch `hasil-build`.
 
 ### Catatan AI

@@ -1,6 +1,7 @@
 # Membuat APK berisi HANYA scene "Orbitarium (testing)".
 # Cara pakai: tab Actions > "APK Orbitarium" > Run workflow. APK ada di bagian Artifacts setelah selesai.
-# Perlu 3 secret (Settings > Secrets and variables > Actions): UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD.
+# Perlu 2 secret (Settings > Secrets and variables > Actions): UNITY_EMAIL dan UNITY_PASSWORD (akun Unity Personal).
+# Jangan kirim UNITY_LICENSE: berkas .ulf akun Personal ditolak Unity 6 ("TimeStamp validation failed").
 name: APK Orbitarium
 
 on:
@@ -27,12 +28,11 @@ jobs:
       - name: Cek lisensi Unity
         id: lisensi
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
           kurang=""
-          for n in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do [ -n "${!n}" ] || kurang="$kurang $n"; done
+          for n in UNITY_EMAIL UNITY_PASSWORD; do [ -n "${!n}" ] || kurang="$kurang $n"; done
           if [ -n "$kurang" ]; then
             echo "sebab=$kurang" >> "$GITHUB_OUTPUT"
             echo "::error::Secret belum dipasang:$kurang (Settings > Secrets and variables > Actions)"
@@ -76,7 +76,6 @@ jobs:
         id: build
         uses: game-ci/unity-builder@v6.0.1
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
@@ -121,7 +120,7 @@ jobs:
           mkdir hasil && cd hasil
           run="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           job=$(gh api "$run/jobs" --jq '.jobs[] | select(.name=="Build APK") | .id')
-          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" > ../log.txt || true
+          gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" > ../log.txt || true
           {
             echo "# APK Orbitarium, build ke-$GITHUB_RUN_NUMBER: $HASIL"
             echo
@@ -132,7 +131,7 @@ jobs:
             echo; echo "## Langkah"; echo
             gh api "$run/jobs" --jq '.jobs[] | select(.name=="Build APK") | .steps[] | "- \(.name): \(.conclusion) (\(((.completed_at|fromdate)-(.started_at|fromdate))) detik)"'
             echo; echo "## Pesan penting"; echo; echo '```'
-            grep -E '\[BUILD\]|error CS[0-9]+|##\[error\]|Exception:|Shader error|No valid Unity|license' ../log.txt | cut -c30-330 | awk '!ada[$0]++' | head -60 || true
+            sed -E 's/\x1b\[[0-9;]*m//g' ../log.txt | grep -a -E '\[BUILD\]|error CS[0-9]+|##\[error\]|Exception:|Shader error|No valid Unity|Licensing method|Activation|Exit code|seat|No space' | cut -c30-330 | awk '!ada[$0]++' | head -60 || true
             echo '```'
           } > ringkasan.md
           cat ringkasan.md >> "$GITHUB_STEP_SUMMARY"
