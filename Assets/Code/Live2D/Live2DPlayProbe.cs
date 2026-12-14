@@ -40,7 +40,7 @@ namespace Ethrakidz.Live2D
 
         IEnumerator Start()
         {
-            var anim = FindFirstObjectByType<Live2DAnimator>();
+            var anim = FindAnyObjectByType<Live2DAnimator>();
             if (anim == null) { Debug.Log("[L2DProbe] FAIL: Live2DAnimator tidak ada di scene"); UnityEditor.EditorApplication.Exit(2); yield break; }
             var rig = anim.rig;
             Debug.Log("[L2DProbe] mulai. rig.initialized=" + rig.IsInitialized + " canvasPixelRect=" + anim.GetComponentInParent<Canvas>().pixelRect);

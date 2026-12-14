@@ -182,10 +182,6 @@
 			"Name": "facedetail 21"
 		},
 		{
-			"Id": "ArtMeshFaceDetail2",
-			"Name": "facedetail 20"
-		},
-		{
 			"Id": "ArtMeshFaceDetailR2",
 			"Name": "facedetail-r 3"
 		},
@@ -206,19 +202,19 @@
 			"Name": "eyebrow-l"
 		},
 		{
-			"Id": "ArtMeshFaceDetail3",
+			"Id": "ArtMeshFaceDetail2",
 			"Name": "facedetail 16"
 		},
 		{
-			"Id": "ArtMeshFaceDetail4",
+			"Id": "ArtMeshFaceDetail3",
 			"Name": "facedetail 14"
 		},
 		{
-			"Id": "ArtMeshFaceDetail5",
+			"Id": "ArtMeshFaceDetail4",
 			"Name": "facedetail 11"
 		},
 		{
-			"Id": "ArtMeshFaceDetail6",
+			"Id": "ArtMeshFaceDetail5",
 			"Name": "facedetail 10"
 		},
 		{
@@ -338,7 +334,7 @@
 			"Name": "handwear-l 1"
 		},
 		{
-			"Id": "ArtMeshFaceDetail7",
+			"Id": "ArtMeshFaceDetail6",
 			"Name": "facedetail 2"
 		}
 	]

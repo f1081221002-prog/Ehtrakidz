@@ -134,9 +134,32 @@ namespace Ethrakidz.Orbitarium.Tests
             yield return null; yield return null;
             Assert.AreEqual("Orbitarium_URP_High", QualitySettings.renderPipeline.name);
             Assert.IsTrue(applier.EarthHighResLoaded, "tekstur Bumi 4K dimuat di High");
+            Assert.AreEqual(2, applier.ExtraHighResLoaded, "Jupiter & Saturnus 4K dimuat di High");
             manager.SetTier(GraphicsTier.Medium);
             yield return null;
             Assert.IsFalse(applier.EarthHighResLoaded, "tekstur 4K dilepas saat turun tingkat");
+            Assert.AreEqual(0, applier.ExtraHighResLoaded, "Jupiter & Saturnus 4K dilepas saat turun tingkat");
+        }
+
+        [UnityTest]
+        public IEnumerator ShapeMeshes_LowPolyOnLowAndFar_FullWhenFocused()
+        {
+            var phobos = Object.FindObjectsByType<SatelliteBody>().First(s => s.Data.satelliteId == "Phobos");
+            var mf = phobos.GetComponentsInChildren<MeshFilter>(true).First(f => f.sharedMesh != null && f.sharedMesh.name.StartsWith("Shape_Phobos"));
+            manager.SetTier(GraphicsTier.Low);
+            yield return null; yield return null;
+            Assert.AreEqual("Shape_Phobos_Low", mf.sharedMesh.name, "tingkat Low: bentuk tak beraturan versi ringan");
+
+            manager.SetTier(GraphicsTier.High);
+            var controller = Object.FindAnyObjectByType<OrbitCameraController>();
+            controller.FocusOn(phobos);
+            controller.SnapImmediately();
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.AreEqual("Shape_Phobos", mf.sharedMesh.name, "Phobos yang difokus memakai mesh bentuk penuh");
+
+            controller.ShowOverview(); controller.SnapImmediately();
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.AreEqual("Shape_Phobos_Low", mf.sharedMesh.name, "tampilan penuh: Phobos kecil di layar → low-poly");
         }
 
         [UnityTest]

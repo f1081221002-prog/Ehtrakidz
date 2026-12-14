@@ -51,6 +51,7 @@ using UnityEngine.UI;
 ///    mengacak ulang posisi Ufo/Lubang Hitam (supaya tidak trivial untuk
 ///    terus mengacak ulang sampai dapat tata letak mudah).
 /// </summary>
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Unity 7 siap: statis di sini aman/di-reset sendiri (lihat README)
 public class DrawLineGameManager : MonoBehaviour
 {
     private enum GameState

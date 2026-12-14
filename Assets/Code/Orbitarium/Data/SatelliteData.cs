@@ -48,6 +48,9 @@ namespace Ethrakidz.Orbitarium
         [Tooltip("Periode revolusi sideris (hari).")]
         public double orbitalPeriodDays = 27.3217;
         public OrbitReferencePlane referencePlane = OrbitReferencePlane.Ecliptic;
+        [Tooltip("Khusus Bulan: posisi dari teori Bulan Meeus (simpul mundur, perigee maju, gangguan Matahari) " +
+                 "agar gerhana Matahari/Bulan terjadi pada tanggal yang benar. Elemen di atas tetap dipakai untuk bentuk garis orbit.")]
+        public bool lunarEphemeris = false;
 
         [Header("Tampilan")]
         public Material surfaceMaterial;

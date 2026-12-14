@@ -1,3 +1,4 @@
+import os
 """
 Merakit PSD khusus Cubism/PSD2Live untuk karakter "Used#4" (Assets/Design/Live2D/Used#4/Used#4.psd) - standar sama dengan Used#2:
  - Layer dibaca langsung dari PSD user (TIDAK diubah) dan di-cache sebagai PNG di Tools/Live2DCubism/work/used4.
@@ -34,6 +35,7 @@ COLLAR_TIP = ((1259, 1640), (1296, 1640), (1296, 1668), (1268, 1668), (1259, 166
 MOUTH_EDGE = (86.0, 36.0, 38.0); MOUTH_EDGE_W = 2.8          # warna & tebal garis tepi bawah rongga
 JAW_STUBS = ((1264, 1286), (1546, 1566))        # rentang kolom juluran garis leher di bawah rahang
 LIP_SAMPLE = 8                               # baris (di bawah tengah garis) sumber warna terusan bibir bawah
+USER_LASH_OVERLAP = 5.0; LOWER_PALE = 212.0; WHITE_UP = 6.0; WHITE_DOWN = 1.0; WHITE_SHADE = 0.55
 LID_LUM = 135.0                                    # bulu mata karakter ini bergradasi terang: apa pun di bawah kecerahan ini = tinta kelopak
 
 # sendi lengan yang bergestur (layar kiri): bahu, siku, pergelangan, ujung jari (px PSD), lalu tekukan siku terbesar (derajat).
@@ -126,8 +128,27 @@ def keep_components(a, min_frac=1.0, near=0):
 def lum(a): return 0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2]
 
 
+def _clean_face_eyes():
+    """Face: sisa garis mata putus-putus di rongga mata (bekas garis kelopak pada gambar dasar) dihapus. Garis itu muncul sebagai cincin
+    samar di sekeliling mata saat terpejam (tertawa/kedip), karena kulit kelopak penutup diambil dari piksel Face ini."""
+    img = Image.open(lay["Face"]["path"]).convert("RGBA"); fx, fy = lay["Face"]["x"], lay["Face"]["y"]
+    a = np.array(img); rgb = a[..., :3].copy(); lm = lum(rgb.astype(np.float32)); mask = np.zeros(lm.shape, np.uint8)
+    hard = cv2.dilate(((lm < 150) | (a[..., 3] < 250)).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0       # garis tepi wajah/hidung tetap
+    for side in ("L", "R"):
+        ns = [f"Eyelid_Upper_{side}", f"Eyelid_Lower_{side}", f"Eyelid_Crease_{side}", f"Eye_Closed_{side}", f"Eye_White_{side}"]
+        x0 = max(0, min(lay[n]["x"] for n in ns) - 30 - fx); y0 = max(0, min(lay[n]["y"] for n in ns) - 30 - fy)
+        x1 = min(lm.shape[1], max(lay[n]["x"] + META[n]["w"] for n in ns) + 30 - fx); y1 = min(lm.shape[0], max(lay[n]["y"] + META[n]["h"] for n in ns) + 46 - fy)
+        sub = lm[y0:y1, x0:x1]; ref = cv2.GaussianBlur(sub, (0, 0), 9.0)
+        thin = ((np.abs(ref - sub) > 3.0) & ~hard[y0:y1, x0:x1]).astype(np.uint8)
+        mask[y0:y1, x0:x1] = cv2.dilate(thin, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    a[..., :3] = cv2.inpaint(rgb, mask, 5, cv2.INPAINT_TELEA)
+    return Image.fromarray(a, "RGBA")
+
+FIXED["Face"] = _clean_face_eyes()
+
+
 # ----------------------------------------------------------------------------------------------- mata
-def eye_white(side):
+def eye_white_old(side):
     """Putih mata: buang kait/garis tipis di tepi (menyembul saat kelopak bergerak), tutup lubang kecil, lalu tambahkan
     Eye_Shadow di atasnya (di PSD user bayangan ini DI BAWAH iris dan di-clip ke putih mata)."""
     img, x, y = L(f"Eye_White_{side}")
@@ -153,6 +174,13 @@ def eye_white(side):
                           (max(0, sx - x), max(0, sy - y)))
     # putih mata HANYA di bukaan: dari sedikit di balik goresan kelopak atas sampai tengah garis kelopak bawah (tak ada putih menyembul)
     w_ = np.array(white).astype(np.float32); cols = np.arange(w_.shape[1]) + x; rows = np.arange(w_.shape[0])[:, None] + y
+    # bayangan pucat kelopak atas (dibuang dari lapis bulu mata agar tak jadi serpihan saat berkedip) dipanggang ke putih mata: tanpa itu
+    # sudut luar mata berupa putih terang bertepi tegak -> bulu mata atas & bawah tampak terputus di sudut
+    ur = on_grid(np.array(load(f"Eyelid_Upper_{side}")).astype(np.float32), lay[f"Eyelid_Upper_{side}"]["x"], lay[f"Eyelid_Upper_{side}"]["y"], w_.shape[1], w_.shape[0], x, y)
+    pa = (ur[..., 3] / 255.0 * np.clip((lum(ur) - 182.0) / 30.0, 0, 1))[..., None]
+    w_[..., :3] = w_[..., :3] * (1 - pa) + ur[..., :3] * pa
+    wc = np.where((w_[..., 3] > 128).any(axis=0))[0]; ci = np.arange(w_.shape[1])
+    w_[..., 3] *= (np.clip((ci - wc.min() + 1) / 6.0, 0, 1) * np.clip((wc.max() - ci + 1) / 6.0, 0, 1))[None, :]
     up, ux = upper_bottom(side); lo, lx = lid_curve(f"Eyelid_Lower_{side}", lambda r: np.median(r), 110.0)
     top = up[np.clip(cols - ux, 0, len(up) - 1)] - 9.0
     li = np.clip(cols - lx, 0, len(lo) - 1); bot = lo[li] + 5.0
@@ -185,22 +213,136 @@ def upper_bottom(side):
     return cv2.GaussianBlur(out.astype(np.float32).reshape(1, -1), (0, 0), 1.0).ravel(), x
 
 
-def eye_upper(side):
+def eye_upper_auto(side):
     """Bulu mata + kelopak ATAS. Pinggiran pucat semi-transparan dan sisa tinta tepi iris yang menjulur turun dari goresan
     (jadi serpihan saat mata melirik/berkedip) dibuang."""
     img, x, y = L(f"Eyelid_Upper_{side}")
     a = np.array(img).astype(np.float32)
+    PAD = 12
+    a = np.concatenate([a, np.zeros((PAD,) + a.shape[1:], np.float32)], axis=0)
     a[..., 3] *= np.clip((212.0 - lum(a)) / 30.0, 0, 1)
     bottom, bx = upper_bottom(side)
     rows = np.arange(a.shape[0])[:, None] + y
     cols = np.arange(a.shape[1]) + x
     a[..., 3] *= np.clip(bottom[np.clip(cols - bx, 0, len(bottom) - 1)][None, :] + 2.5 - rows, 0, 1)
+    # di PSD sayap bulu mata di sudut mata terbelah MENDATAR di batas lapis kelopak atas/bawah: di antara keduanya ada 1-3 baris yang
+    # tak padat (garis terang mendatar). Di kolom tempat kelopak bawah mulai tepat di bawah tepi lapis ini, warna baris padat terakhir
+    # diteruskan turun sampai menumpang 3 px di atas kelopak bawah -> sayap menyatu, juga saat kedua lapis bergerak sedikit berbeda.
+    lo = on_grid(np.array(load(f"Eyelid_Lower_{side}")).astype(np.float32), lay[f"Eyelid_Lower_{side}"]["x"], lay[f"Eyelid_Lower_{side}"]["y"], a.shape[1], a.shape[0], x, y)
+    for c in range(a.shape[1]):
+        ru = np.where(a[:, c, 3] > 200)[0]
+        if not len(ru): continue
+        ru = ru[-1]; rl = np.where(lo[ru + 1:ru + 9, c, 3] > 200)[0]
+        if not len(rl) or lum(lo[ru + 1 + rl[0]:ru + 2 + rl[0], c:c + 1])[0, 0] > 150: continue
+        e = min(ru + 1 + rl[0] + 3, a.shape[0])
+        rs = max(ru - 3, 0)                                            # baris terbawah lapis ini sendiri lebih terang (tepi potongan) -> ikut ditimpa
+        if a[rs, c, 3] < 200: continue
+        a[rs + 1:e, c, :3] = a[rs, c, :3]; a[rs + 1:e, c, 3] = 255
     return crop_visible(a, x, y)
 
 
-def eye_lower(side):
-    """Kelopak BAWAH (diam; melebur di akhir kedip)."""
-    return L(f"Eyelid_Lower_{side}")
+def eye_lower_auto(side):
+    """Kelopak BAWAH (diam; melebur di akhir kedip). Piksel putih mata yang ikut menempel di lapis ini dibuang: kalau tidak,
+    pita putih itu menutupi iris saat mata melirik ke bawah."""
+    img, x, y = L(f"Eyelid_Lower_{side}")
+    a = np.array(img).astype(np.float32)
+    lm = lum(a); sat = a[..., :3].max(axis=2) - a[..., :3].min(axis=2)
+    a[..., 3] *= np.clip((LOWER_PALE - lm) / 30.0, 0, 1)
+    # abu-abu/putih tak berwarna (putih mata & bayangannya) juga dibuang; tinta bulu mata (gelap) dan rona kulit merah muda tetap
+    # ... hanya di rentang gerak iris; di sudut luar garis tepi pucat itu justru batas rapi putih mata dengan kulit
+    ix, iw = lay[f"Iris_{side}"]["x"], load(f"Iris_{side}").width; cols = np.arange(a.shape[1]) + x
+    reach = (np.clip((cols - (ix - 0.3 * iw)) / 10.0, 0, 1) * np.clip((ix + 1.3 * iw - cols) / 10.0, 0, 1))[None, :]
+    keep = np.maximum(np.clip((125.0 - lm) / 25.0, 0, 1), np.clip((sat - 22.0) / 14.0, 0, 1))
+    a[..., 3] *= 1.0 - reach * (1.0 - keep)
+    return crop_visible(a, x, y)
+
+
+def eye_white(side):
+    """Putih mata utuh & polos. (1) BENTUK: seluruh bukaan mata di antara goresan kelopak atas dan bawah terisi (putih asli tak mengisi
+    sudut-sudutnya -> kulit terlihat di dalam mata saat iris/kelopak bergerak). (2) WARNA: gambar asli punya tiga nada bertepi keras
+    (putih terang di sudut, abu-abu 'bayangan iris' di tengah) yang DIAM ketika iris bergerak, sehingga iris, abu-abu dan putih tampak
+    sebagai tiga potongan. Diganti satu gradasi halus: bayangan kelopak di atas -> putih di bawah, dari warna gambar aslinya."""
+    img, ox, oy = eye_white_old(side); o = np.array(img).astype(np.float32)
+    up, ux = upper_bottom(side); lo, lx = lid_curve(f"Eyelid_Lower_{side}", lambda r: np.median(r), 110.0)
+    lo = cv2.GaussianBlur(lo.reshape(1, -1), (0, 0), 3.0).ravel()
+    oc = np.where((o[..., 3] > 128).any(axis=0))[0] + ox
+    c0, c1 = max(ux, lx), min(ux + len(up), lx + len(lo))
+    if side == "L": c1 = min(c1, oc.max() + 3)                       # sudut DALAM mata terbuka (tak ada goresan penutup) -> tak diperluas ke sana
+    else: c0 = max(c0, oc.min() - 3)
+    x = min(ox, c0) - 4; y = int(min(oy, up.min() - 12)); w = max(ox + o.shape[1], c1) + 4 - x; h = int(max(oy + o.shape[0], lo.max() + 10)) - y
+    a = on_grid(o, ox, oy, w, h, x, y)
+    cols = np.arange(w) + x; rows = (np.arange(h) + y)[:, None].astype(np.float32)
+    upc = up[np.clip(cols - ux, 0, len(up) - 1)][None, :]; loc = lo[np.clip(cols - lx, 0, len(lo) - 1)][None, :]
+    colf = (np.clip((cols - c0 - 1) / 4.0, 0, 1) * np.clip((c1 - 2 - cols) / 4.0, 0, 1))[None, :]
+    inside = np.clip(rows - (upc - WHITE_UP) + 0.5, 0, 1) * np.clip((loc + WHITE_DOWN) - rows + 0.5, 0, 1) * colf
+    op = o[o[..., 3] > 240]; lv = lum(op)
+    W = np.median(op[lv >= np.percentile(lv, 80)][:, :3], axis=0); S = np.median(op[lv <= np.percentile(lv, 30)][:, :3], axis=0)
+    depth = np.maximum((loc - upc) * WHITE_SHADE, 10.0)
+    t = np.clip((rows - upc) / depth, 0, 1); t = t * t * (3 - 2 * t)
+    a[..., :3] = S[None, None, :] + (W - S)[None, None, :] * t[..., None]
+    near = cv2.dilate((a[..., 3] > 128).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))).astype(np.float32)
+    near = cv2.GaussianBlur(near, (0, 0), 3.0)
+    inner = np.clip((oc.max() - 8 - cols) / 45.0, 0, 1) if side == "L" else np.clip((cols - oc.min() - 8) / 45.0, 0, 1)
+    add = cv2.GaussianBlur(inside * near * inner[None, :], (0, 0), 0.8)     # ke arah sudut dalam, bentuk asli (meruncing lembut) dipertahankan
+    a[..., 3] = np.maximum(a[..., 3], 255.0 * add)
+    # tepi bawah: putih berhenti di TENGAH goresan kelopak bawah (bukan melewatinya) -> tak ada putih menyembul di bawah bulu mata tipis
+    inlo = ((cols >= lx) & (cols < lx + len(lo)))[None, :]
+    a[..., 3] *= np.where(inlo, np.clip(loc - 1.0 - rows + 0.5, 0, 1), 1.0)
+    return crop_visible(a, x, y)
+
+
+# ---- bulu mata hasil SUNTINGAN TANGAN pengguna (user_edits/used4_lash_{L,R}.png: kelopak atas+bawah di atas hijau, skala 3x).
+# Pengguna menyatukan sayap bulu mata atas & bawah di sudut mata dan membuang sisa putih. Gambar itu dipakai apa adanya, lalu dibagi
+# lagi jadi lapis atas (ikut berkedip) dan bawah (diam) menurut lapis otomatis terdekat; lapis atas menumpang beberapa px di atas
+# lapis bawah dengan piksel yang SAMA, jadi tak ada sambungan saat diam.
+_USER_LASH = {}
+
+
+def user_lash(side):
+    if side in _USER_LASH: return _USER_LASH[side]
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "user_edits", f"used4_lash_{side}.png")
+    ns = [f"Eye_White_{side}", f"Eye_Shadow_{side}", f"Iris_{side}", f"Eyelid_Lower_{side}", f"Eyelid_Upper_{side}", f"Eyelid_Crease_{side}"]
+    ps = [L(n) for n in ns]
+    x0 = min(q[1] for q in ps) - 30; y0 = min(q[2] for q in ps) - 30
+    w = max(q[1] + q[0].width for q in ps) + 30 - x0; h = max(q[2] + q[0].height for q in ps) + 50 - y0
+    u = np.array(Image.open(path).convert("RGB")).astype(np.float32)
+    assert u.shape[1] == w * 3 and u.shape[0] == h * 3, (u.shape, w, h)
+    al = 1.0 - np.clip((u[..., 1] - np.maximum(u[..., 0], u[..., 2])) / 255.0, 0, 1)        # lepas kunci hijau (0,255,0)
+    al = np.where(al < 0.08, 0.0, al)
+    col = (u - (1.0 - al)[..., None] * np.array([0, 255, 0], np.float32)) / np.maximum(al, 1e-3)[..., None]
+    pm = np.dstack([np.clip(col, 0, 255) * al[..., None], al * 255.0])
+    pm = cv2.resize(pm, (w, h), interpolation=cv2.INTER_AREA)
+    a = pm.copy(); a[..., :3] = pm[..., :3] / np.maximum(pm[..., 3:4] / 255.0, 1e-3)
+    a = np.clip(a, 0, 255)
+    a[..., 1] = np.minimum(a[..., 1], (a[..., 0] + a[..., 2]) / 2.0)                         # buang sisa rona hijau di tepi
+    # Hanya piksel yang BENAR-BENAR diubah pengguna yang diambil dari gambar itu; sisanya memakai lapis otomatis apa adanya
+    # (warna & transparansi persis - bagian merah muda tembus pandang tak bisa dipulihkan utuh dari gambar berlatar hijau).
+    cv = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    for im_, lx_, ly_ in (L(f"Eyelid_Lower_{side}"), eye_upper_auto(side)): cv.alpha_composite(im_, (lx_ - x0, ly_ - y0))
+    ref = Image.new("RGBA", (w, h), (0, 255, 0, 255)); ref.alpha_composite(cv)
+    ref = np.array(ref.convert("RGB").resize((w * 3, h * 3), Image.LANCZOS)).astype(np.float32)
+    ch = (np.abs(ref - u).sum(axis=2) > 40).astype(np.float32)
+    ch = cv2.resize(cv2.dilate(ch, np.ones((5, 5), np.uint8)), (w, h), interpolation=cv2.INTER_AREA)
+    k = np.clip(cv2.GaussianBlur(ch, (0, 0), 0.8) * 3.0, 0, 1)[..., None]
+    au = np.array(cv).astype(np.float32)
+    pa, pu = au[..., 3:4] / 255.0, a[..., 3:4] / 255.0
+    rgb = au[..., :3] * pa * (1 - k) + a[..., :3] * pu * k; al2 = pa * (1 - k) + pu * k
+    a = np.dstack([rgb / np.maximum(al2, 1e-3), al2 * 255.0]); a = np.clip(a, 0, 255)
+    # pembagian atas/bawah: jarak ke lapis otomatis masing-masing
+    um = on_grid(np.array(eye_upper_auto(side)[0]).astype(np.float32), *eye_upper_auto(side)[1:], w, h, x0, y0)[..., 3] > 128
+    lm = on_grid(np.array(eye_lower_auto(side)[0]).astype(np.float32), *eye_lower_auto(side)[1:], w, h, x0, y0)[..., 3] > 128
+    du = cv2.distanceTransform((~um).astype(np.uint8), cv2.DIST_L2, 5); dl = cv2.distanceTransform((~lm).astype(np.uint8), cv2.DIST_L2, 5)
+    wu = np.clip((dl - du + USER_LASH_OVERLAP) / 2.0, 0, 1)                                 # 1 = milik lapis atas (menumpang ke bawah)
+    wl = np.clip((du - dl + 1.0) / 2.0, 0, 1)
+    up = a.copy(); up[..., 3] *= wu; lo = a.copy(); lo[..., 3] *= wl
+    _USER_LASH[side] = (crop_visible(up, x0, y0), crop_visible(lo, x0, y0))
+    return _USER_LASH[side]
+
+
+def eye_upper(side): return user_lash(side)[0]
+
+
+def eye_lower(side): return user_lash(side)[1]
 
 
 # ---- kedip bergambar: tiap tahap = "kulit kelopak" (piksel Face asli, menutupi bola mata di atas garis kelopak) + bulu mata yang
@@ -397,6 +539,25 @@ def outline_bottom(img, x, y):
     solid = a[..., 3] > 128
     bottom = np.array([np.where(solid[:, c])[0].max() if solid[:, c].any() else -100 for c in range(w)], np.float32)
     rows = np.arange(h, dtype=np.float32)[:, None]
+    # tepi bawah MULUS: selubung bawah yang dihaluskan (tepi aslinya bergerigi; saat mulut terbuka lebar geriginya membesar)
+    okc = bottom > -50
+    if okc.sum() > 12:
+        env = cv2.erode(np.where(okc, bottom, 1e4).reshape(1, -1).astype(np.float32), np.ones((1, 9), np.uint8)).ravel()
+        env = np.minimum(cv2.GaussianBlur(np.where(okc, env, env[okc].min()).reshape(1, -1), (0, 0), 3.0).ravel(), bottom)
+        bottom = np.where(okc, env, bottom)
+        a[..., 3] *= np.clip(bottom[None, :] + 0.5 - rows, 0, 1)
+        # bentuk akhir: SATU lengkung (parabola) dari sudut ke sudut - tepi aslinya berlekuk V runcing di tengah & bergelombang.
+        # Kolom yang lebih pendek dari lengkung diteruskan ke bawah dengan warna dasarnya; yang lebih panjang dipotong.
+        cc = np.where(okc)[0]; xa, xb = cc.min(), cc.max(); u = (np.arange(w) - 0.5 * (xa + xb)) / max(1.0, 0.5 * (xb - xa))
+        topc = np.array([np.where(solid[:, c])[0].min() if solid[:, c].any() else 0 for c in range(w)], np.float32)
+        ends = 0.5 * (bottom[xa] + bottom[xb]); depth = float(np.percentile(bottom[cc], 88)) - ends
+        tgt = ends + depth * np.clip(1.0 - u * u, 0, 1)
+        for c in cc:
+            b0 = int(bottom[c]); t1 = int(np.ceil(tgt[c]))
+            if t1 > b0 and b0 - 2 >= 0:
+                t1 = min(t1, h - 1); a[b0 - 1:t1 + 1, c, :3] = a[max(b0 - 3, 0), c, :3]; a[b0 - 1:t1 + 1, c, 3] = 255.0
+        a[..., 3] *= np.clip(tgt[None, :] + 0.5 - rows, 0, 1) * okc[None, :] * (rows >= topc[None, :] - 0.5)
+        bottom = np.where(okc, np.maximum(tgt, topc + 1.0), bottom)
     line = np.clip((MOUTH_EDGE_W - (bottom[None, :] - rows)) / 1.5, 0, 1) * (a[..., 3] > 0)
     a[..., :3] = a[..., :3] * (1 - line[..., None]) + np.array(MOUTH_EDGE, np.float32) * line[..., None]
     return crop_visible(a, x, y)
@@ -605,6 +766,22 @@ def hat_base():
     return crop_visible(a, x, y)
 
 
+def strand_blend(name, under):
+    """Helai rambut yang menumpang di atas potongan rambut lain: tepi kiri/kanannya dipotong lurus tanpa garis, jadi terlihat sebagai garis
+    tegak di sambungan. Di daerah yang di bawahnya memang ada rambut, tepi itu dilebur lembut; bagian yang menggantung bebas tetap tegas."""
+    img, x, y = L(name); a = np.array(img).astype(np.float32); h, w = a.shape[:2]
+    cov = np.zeros((h, w), np.float32)
+    for n in under:
+        cov = np.maximum(cov, on_grid(np.array(load(n))[..., 3].astype(np.float32), lay[n]["x"], lay[n]["y"], w, h, x, y) / 255.0)
+    cov = cv2.erode((cov > 0.9).astype(np.uint8), np.ones((15, 15), np.uint8)).astype(np.float32)       # hanya bila rambut di bawahnya penuh
+    cov = cv2.GaussianBlur(cov, (0, 0), 8.0)
+    solid = np.pad((a[..., 3] > 128).astype(np.uint8), 2)
+    dist = cv2.distanceTransform(solid, cv2.DIST_L2, 5)[2:-2, 2:-2]
+    feather = np.clip(dist / 12.0, 0, 1) ** 1.3
+    a[..., 3] *= 1.0 - cov * (1.0 - feather)
+    return crop_visible(a, x, y)
+
+
 def cleaned(name):
     img, x, y = L(name)
     return crop_visible(keep_components(np.array(img).astype(np.float32), min_frac=0.03), x, y)
@@ -617,7 +794,50 @@ def iris_cap_weight(a):
     return np.clip((r.min() + 0.38 * (r.max() - r.min()) - rows) / (0.10 * (r.max() - r.min())), 0, 1)
 
 
+IRIS_BASE, IRIS_TOP = 0.66, 0.45
+
+
+def iris_synced(side):
+    """Iris dengan gradasi yang MENYATU dengan pupil (prinsip sama seperti Used1/Used2). Di gambar asli bayangan kelopak dilukis pada iris
+    (pita gelap di atas, berlekuk mengitari pupil): saat mata melirik / iris mengecil, tepi bayangan itu ikut bergerak dan iris tampak terpotong.
+    Warna iris disusun ulang KONSENTRIS terhadap pusat pupil dari dua profil radial gambar aslinya - sisi (cokelat + cincin tepi gelap) dan
+    bawah (kuning terang) - yang dibaur halus dari atas ke bawah, lalu digelapkan lembut ke atas. Tak ada tepi bayangan yang keras."""
+    img, x, y = L(f"Iris_{side}"); a = np.array(img).astype(np.float32); h, w = a.shape[:2]
+    pim, px, py = L(f"Pupil_{side}")
+    pcx, pcy = px + pim.width / 2.0 - x, py + pim.height / 2.0 - y
+    cx, cy, R = w / 2.0, h / 2.0, min(w, h) / 2.0
+    NP = 72
+    def profile(angles, rmax):
+        prof = np.zeros((NP, 3), np.float32); th = np.deg2rad(np.asarray(angles, np.float32))
+        for i in range(NP):
+            r = rmax * i / (NP - 1.0); xf = pcx + r * np.sin(th); yf = pcy + r * np.cos(th)
+            inb = (xf >= 0) & (xf < w) & (yf >= 0) & (yf < h)
+            xs = np.clip(np.round(xf).astype(int), 0, w - 1); ys = np.clip(np.round(yf).astype(int), 0, h - 1)
+            ok = inb & (a[ys, xs, 3] > 200)
+            prof[i] = np.median(a[ys, xs, :3][ok], axis=0) if ok.any() else prof[i - 1]
+        return cv2.GaussianBlur(prof.reshape(-1, 1, 3), (1, 0), 1.6, sigmaY=1.6).reshape(-1, 3)
+    side_p = profile(np.concatenate([np.linspace(72, 104, 17), np.linspace(-104, -72, 17)]), max(pcx, w - pcx))
+    low_p = profile(np.linspace(-22, 22, 23), h - pcy)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); dx, dy = xx + 0.5 - pcx, yy + 0.5 - pcy
+    d = np.sqrt(dx * dx + dy * dy) + 1e-6; ux, uy = dx / d, dy / d
+    ox, oy = pcx - cx, pcy - cy; bq = ox * ux + oy * uy
+    edge = -bq + np.sqrt(np.maximum(bq * bq - (ox * ox + oy * oy - R * R), 0))
+    t01 = np.clip(d / np.maximum(edge, 1e-3), 0, 1); t = t01 * (NP - 1)
+    i0 = np.floor(t).astype(int); i1 = np.minimum(i0 + 1, NP - 1); f = (t - i0)[..., None]
+    cs = side_p[i0] * (1 - f) + side_p[i1] * f; cl = low_p[i0] * (1 - f) + low_p[i1] * f
+    v = (yy + 0.5 - pcy) / R                                         # -1 atas .. +1 bawah
+    g = np.clip((v + 0.10) / 0.85, 0, 1) ** 1.15 * (1.0 - np.clip((t01 - 0.80) / 0.14, 0, 1))      # cincin tepi selalu dari profil sisi
+    rgb = cs * (1 - g[..., None]) + cl * g[..., None]
+    rgb *= (1.0 - 0.28 * np.clip(-v, 0, 1) ** 0.8)[..., None]
+    out = np.dstack([rgb, a[..., 3]])
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA"), x, y
+
+
 def iris(side):
+    return paste_at([iris_synced(side), L(f"Pupil_{side}"), L(f"Eye_Highlight_{side}")])
+
+
+def iris_old(side):
     """Iris + pupil + kilap. Kubah atas (baru terlihat saat melirik ke bawah) diberi warna yang sama untuk kedua mata dan cincin
     tepi gelap seperti sisi iris, supaya tidak tampak sebagai tudung polos yang berbeda kiri-kanan."""
     img, x, y = paste_at([L(f"Iris_{side}"), L(f"Pupil_{side}"), L(f"Eye_Highlight_{side}")])
@@ -674,7 +894,7 @@ STACK = (
        S("facedetail 20", "Hair_Front", "hair"),
        S("facedetail 21", "Hair_Top"),
        S("facedetail-r 7", "Hair_Strand_L", "hair"),
-       S("facedetail-l 7", "Hair_Strand_R", "hair"),
+       ("facedetail-l 7", (lambda: strand_blend("Hair_Strand_R", ["Hair_Side_R", "Hair_Front", "Hair_Top"])), "hair"),
        ("facedetail 30", hat_feathers, "hairUp"),
        ("facedetail 31", hat_base, None)]
 )

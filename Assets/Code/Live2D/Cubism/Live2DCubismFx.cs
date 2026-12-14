@@ -28,6 +28,7 @@ namespace Ethrakidz.Live2D
         public float mouthExtra = -1f;               // >= 0: menggantikan pembesaran bukaan mulut dari Live2DCubismView (seni mulut acuan sudah lebar)
         public bool noGestureR, noGestureL;
         // ---- kedip, mulut & gantungan yang dikerjakan seluruhnya di sini (bukan oleh bentuk PSD2Live)
+        public bool closeHide;                     // true: saat mata terpejam penuh (gambar mata tertutup tampil) putih mata, iris & cincin tinta diciutkan ke satu titik - tanpa ini sisa 1 px-nya tampak sebagai bintik putih/merah di bawah garis mata
         public bool fxBlink;                       // true: kelopak dihitung di sini; ParamEyeOpen model dipegang 1 (view)
         public string[] eyeLash;                   // cincin tinta mata [kanan-karakter, kiri-karakter]
         public string[] mouthCavity, mouthLower, mouthChin;
@@ -50,6 +51,26 @@ namespace Ethrakidz.Live2D
         public float[] blinkAt;                    // kadar tutup (0..1) tiap tahap; putih mata & iris TIDAK diubah bentuknya
         public string[] glow, glowDim;             // lapis "menyala terang" & "redup" (mis. lampu visor) yang bergantian; diam = keduanya tak tampak
         public float gazeK;                        // > 0: jangkauan lirikan iris terhadap putih mata dikalikan sebesar ini (mata sempit / 3-4)
+        public float browGain;                     // > 0: pengali gerak alis ekspresi (alis yang dekat poni: kecilkan agar tidak melayang ke dahi)
+        public float browUpGain;                   // > 0: pengali khusus alis NAIK (terkejut/bahagia); 0 = sama dengan browGain. Naik tidak menimpa mata, jadi boleh lebih besar
+        public float browDownGain;                 // > 0: pengali khusus alis TURUN (marah); 0 = sama dengan browGain. Alis yang sudah dekat mata: kecilkan agar tak menimpa kelopak
+        public bool browLock;                      // alis karakter ini tersembunyi di balik hiasan kepala -> tidak digerakkan sama sekali (kalau turun, menimpa kelopak mata)
+        public string[] browCrease;                // lapis lipatan kelopak: memudar saat alis di atasnya turun (kalau tidak, garisnya tertimpa/menyembul dari alis)
+        public bool mouthTopPin;                   // true (perlu mouthCurve): tepi atas rongga tetap menempel di garis bibir saat bukaan > 1
+        public float mouthNarrowGain = 1f;         // pengali mulut "O" (mouthNarrow) per karakter. 0 = mati: mulut yang miring (wajah 3/4) tampak lonjong condong bila disempitkan
+        public float lookX = 1f, lookY = 1f;               // pengali lirikan tetap emosi (Kikuk: atas-samping) per karakter; bentuk mata tiap karakter berbeda
+        public float sweatGain = 1f, blushGain = 1f;       // kadar tetes keringat / rona pipi emosi kikuk per karakter (0 = mati; mis. wajah tertutup visor)
+        public float sweatSide, sweatX, sweatY, sweatSize = 1f;   // sisi tetes (-1 kiri layar, +1 kanan, 0 otomatis), geseran (satuan lebar mata), pengali ukuran
+        public float lookGazeMul = 1f;                     // > 1: saat lirikan tetap aktif, gazeK dikalikan sebesar ini (mata 3/4 yang gazeK-nya kecil tetap terlihat melirik)
+        public float irisCenterX = 1f, irisCenterY = 1f;   // kadar pemusatan iris mendatar/tegak per karakter. X = 0: tidak digeser ke samping (mencegah juling), Y saja = iris turun dari balik kelopak atas
+        public bool irisCenterOff;                 // true: iris hanya mengecil saat terkejut, tidak dipusatkan (putih mata tak simetris -> tampak juling)
+        public float mouthLowerSmooth;             // > 0: saat terbuka, lekuk 'busur cupid' pada tepi bibir bawah (warisan garis bibir tertutup) diratakan jadi lengkung mulus
+        public float mouthLineFit;                 // > 0: saat mulut terbuka, ujung garis bibir yang menjulur melewati sudut rongga dirapatkan ke sudut (0..1)
+        public float mouthWideMax;                 // > 1: batas pengali bukaan 'tertawa lebar' (mouthWide) untuk karakter ini; 0 = tanpa batas khusus. Mulut kecil yang diregang 1,6x tampak tertarik
+        public float mouthSmallGain;               // > 1: bukaan mulut KECIL diperbesar sebesar ini (bukaan besar tak berubah) - gigi tak sekadar mengintip
+        public float frownGain, frownLimit;        // > 0: pengali & batas cemberut (mouthForm negatif). Gambar mulut realistis: lengkung besar tampak kartun
+        public float hairRootRow;                  // > 0: baris kanvas (px); rambut di atas baris ini diam (menyatu dengan rambut atas yang tak bergoyang)
+        public float exprGain;                     // > 0: pengali senyum untuk karakter bermulut kecil (0 = 1). Bukaan tawa tidak ikut: peregangan >1,6x membuat mulut runcing (TERUJI di MCM1)
         public float lidStick;                     // > 0: bagian putih mata sampai sekian px kanvas di atas garis kelopak bawah tak boleh terangkat darinya
         public string glowBase;                    // lapis asli di bawahnya: lapis cahaya mengikuti mesh ini persis (kalau tidak, tampak bergeser saat berganti)
         public float glowPeriod, glowMax, glowDimMax; // detik per denyut (0 = 1.5), opasitas tertinggi lapis terang & redup (0 = 1 dan 0.9)
@@ -69,6 +90,7 @@ namespace Ethrakidz.Live2D
     ///  - Leher: bawahnya dikunci ke badan, atas (rahang besi) ikut wajah.  - Mulut dibuka lebih lebar.  - Iris bergeser lebih terlihat.
     /// Semua dihitung dalam satuan model (1 unit = lebar kanvas), sumbu y ke atas.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Unity 7 siap: statis di sini aman/di-reset sendiri (lihat README)
     public class Live2DCubismFx : ICubismVertexModifier
     {
         public struct Input
@@ -78,6 +100,14 @@ namespace Ethrakidz.Live2D
             public float mouth;           // nilai parameter MouthOpenY akhir
             public bool animate;          // false = diam total (pose uji)
             public float eyeOpenR, eyeOpenL;   // buka mata (0..1) mata kanan/kiri KARAKTER (hanya dipakai bila fxBlink)
+            public float mouthForm;            // -1 = cemberut (sudut turun) .. +1 = senyum (sudut naik). ParamMouthForm model tidak berefek -> dikerjakan di sini
+            public float mouthWide;            // >1 = bukaan mulut melebihi batas MouthOpenY=1 (tertawa lepas); 0/1 = normal
+            public float irisScale;            // 1 = normal, <1 = iris/pupil mengecil (melotot/terkejut); 0 = tidak dipakai
+            public float irisCenter;           // 0..1: saat iris mengecil, geser ke TENGAH putih mata (tatapan lurus ke depan, putih terlihat di sekeliling = kaget)
+            public float lookAmt;              // 0..1: lirikan tetap emosi aktif (Kikuk)
+            public float mouthNarrow;          // 0..1: mulut disempitkan mendatar (bentuk "O" saat menganga)
+            public float browYL, browYR;       // naik/turun alis tambahan (param model hanya menggeser sedikit)
+            public float browAngL, browAngR;   // kemiringan alis ArtMeshEyebrowL/R: +1 = ujung dalam naik (sedih/cemas), -1 = ujung dalam turun (marah)
         }
 
         // ---- penyetelan
@@ -87,13 +117,22 @@ namespace Ethrakidz.Live2D
         public bool neckLock = true;
         public bool lidClamp = true;             // batas bawah putih mata (= mask iris) tidak boleh melewati garis kelopak bawah
         public float neckFaceRow = 900f, neckFreeRow = 1010f, neckLockPower = 2.2f;   // baris di PSD asli 2170x4606 (sama dengan rig C#)
+        public bool mouthFormFallback = false;     // model tanpa mouthRef (Used8, Ethrakidz)
+        public float browLift = 0.018f;           // geser alis tambahan pada browY=±1 (unit model)
+        public float mouthFormK = 0.30f;         // naik/turun sudut mulut pada MouthForm=±1 (pecahan setengah lebar mulut)
+        public float browMaxDeg = 13f;           // kemiringan alis pada browAng=±1 (derajat); poros di ujung luar
         public float debugArm = -1f;             // >=0: paksa kedua lengan ke nilai ini (uji)
+        public bool seamPin = true;              // tepi dalam lengan atas (garis sambungan lengan-badan) tetap menempel ke badan saat lengan bergerak
+        public float seamBand = 0.45f;           // lebar pita semat, pecahan lebar lengan dari tepi dalam (bebas penuh di luar pita)
+        public float seamReach = 0.9f;           // semat memudar dari 55% ke (seamReach x) jarak bahu-siku
         public float debugGlow = -1f;            // >=0: paksa kadar denyut cahaya (0 = paling redup, 0.5 = gambar asli, 1 = paling terang) (uji)
         CubismRenderer[] glowRenderers = new CubismRenderer[0], dimRenderers = new CubismRenderer[0]; float glowT;
+        CubismRenderer[] creaseRenderers = new CubismRenderer[0]; int[] creaseGroup = new int[0];
         int glowBaseIdx = -1; Vector3[] glowBaseNow;
         readonly Vector2[] gazeRest = new Vector2[2], gazeWhite = new Vector2[2]; bool gazeInit;
+        readonly Vector2[] eyeMid = new Vector2[2], irisMid = new Vector2[2]; readonly bool[] irisMidOk = new bool[2]; float cavMinX, cavMaxX;
 
-        enum Kind { Arm, Ribbon, Hair, Mouth, Iris, Neck, EyeWhite, EyeLash, MouthCavity, MouthLower, MouthChin, Dangle, EyeClosed, Ornament, MouthUpper, Braid, BlinkFrame, NeckBend, Teeth, Glow }
+        enum Kind { Arm, Ribbon, Hair, Mouth, Iris, Neck, EyeWhite, EyeLash, MouthCavity, MouthLower, MouthChin, Dangle, EyeClosed, Ornament, MouthUpper, Braid, BlinkFrame, NeckBend, Teeth, Glow, Brow }
         class Node { public int idx; public CubismDrawable d; public Kind kind; public int group; public Vector3[] rest, outp; public float w; public float[] gap, stick, br; public bool up; public int[] mi; public Vector3[] mw; }
 
         class Rib { public Node n; public float yTop, len, x0, phase; public float[] cx = new float[121], cy = new float[121], phi = new float[121]; }
@@ -105,6 +144,7 @@ namespace Ethrakidz.Live2D
             public float[] cx, cy, phi; public float ds; public int n = 120;
             public bool joint; public Vector2 S, E, W, T; public float thS, thE, thW, elbowMax = 62f;              // lengan bersendi
             public Dictionary<Node, Vector3[]> jw;                                                  // bobot per vertex (bahu, siku, pergelangan)
+            public Dictionary<Node, float[]> pin;                                                   // bobot semat sambungan lengan-badan per vertex (0 = bebas, 1 = ikut badan)
         }
 
         readonly CubismModel model;
@@ -169,7 +209,16 @@ namespace Ethrakidz.Live2D
         }
 
         public bool IsActive { get { return inited; } }
+        /// <summary>Pengali gerak alis karakter ini (juga dipakai View untuk parameter alis model).</summary>
+        public float BrowGain { get { return map.browLock ? 0f : map.browGain > 0f ? map.browGain : 1f; } }
+        public float BrowDownGain { get { return map.browLock ? 0f : map.browDownGain > 0f ? map.browDownGain : BrowGain; } }
+        public float BrowUpGain { get { return map.browLock ? 0f : map.browUpGain > 0f ? map.browUpGain : BrowGain; } }
         public bool FxBlink { get { return map.fxBlink; } }
+        // kotak mata (putih mata) frame terakhir, koordinat lokal model; untuk efek air mata
+        readonly Rect[] eyeBox = new Rect[2]; readonly bool[] eyeBoxOk = new bool[2];
+        /// <summary>Kotak putih mata e (0/1) pada frame terakhir, koordinat lokal model. False bila model tidak punya mesh mata.</summary>
+        public bool TryGetEyeBox(int e, out Rect box) { box = eyeBox[e]; return eyeBoxOk[e]; }
+        static Rect Bounds(Vector3[] v) { float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue; for (int i = 0; i < v.Length; i++) { var p = v[i]; if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; } return Rect.MinMaxRect(x0, y0, x1, y1); }
         /// <summary>Diagnosa: centroid (x,y) hasil akhir tiap node termodifikasi, urut nodes.</summary>
         public float[] DebugCentroids() { var l = new List<float>(); foreach (var n in nodes.Values) { if (n.outp == null) { l.Add(0); l.Add(0); continue; } Vector2 c = Centroid(n.outp); l.Add(c.x); l.Add(c.y); } return l.ToArray(); }
         /// <summary>Diagnosa kinerja: total tik (ms) Tick() dan Modify() sejak reset.</summary>
@@ -213,6 +262,7 @@ namespace Ethrakidz.Live2D
                 arm.ds = (arm.len + 0.15f) / arm.n;
                 var jp = arm.side == 0 ? map.armJointR : map.armJointL;
                 if (jp != null && jp.Length >= 8) InitJointArm(arm, jp);
+                InitSeamPin(arm);
             }
             InitBraid();
             InitNeckBend();
@@ -230,6 +280,7 @@ namespace Ethrakidz.Live2D
             {
                 float top = -1e9f, bot = 1e9f, l = 1e9f, r = -1e9f;
                 foreach (var v in h.rest) { top = Mathf.Max(top, v.y); bot = Mathf.Min(bot, v.y); l = Mathf.Min(l, v.x); r = Mathf.Max(r, v.x); }
+                if (map.hairRootRow > 0f && !h.up) top = Mathf.Max(bot + 0.001f, Mathf.Min(top, (ci.CanvasOriginY - map.hairRootRow) / ci.PixelsPerUnit));
                 h.w = Mathf.Max(0.001f, top - bot);
                 hairBounds[h.idx] = new Vector4(l, r, top, bot);
             }
@@ -265,6 +316,7 @@ namespace Ethrakidz.Live2D
                 float tp = -1e9f, bt = 1e9f, sx = 0f; int cn = 0;
                 foreach (var nn in nodes.Values) if (nn.kind == Kind.MouthCavity) foreach (var v in nn.rest) { tp = Mathf.Max(tp, v.y); bt = Mathf.Min(bt, v.y); sx += v.x; cn++; }
                 cavTopRest = tp; cavBotRest = bt; cavCxRest = cn > 0 ? sx / cn : 0f;
+                cavMinX = 1e9f; cavMaxX = -1e9f; foreach (var nn in nodes.Values) if (nn.kind == Kind.MouthCavity) foreach (var v in nn.rest) { cavMinX = Mathf.Min(cavMinX, v.x); cavMaxX = Mathf.Max(cavMaxX, v.x); }
             }
             if (neckTail != null) tailIdx = Array.IndexOf(model.Drawables, neckTail);
             if (face != null) faceIdx = Array.IndexOf(model.Drawables, face);
@@ -321,6 +373,49 @@ namespace Ethrakidz.Live2D
                 a.jw[n] = w;
             }
         }
+        // ---- semat sambungan lengan-badan: garis tepi dalam lengan atas (yang menempel ke badan) tidak boleh ikut berputar bersama bahu,
+        //      kalau tidak garis itu tampak patah/terlepas dari badan yang diam. Bobot 1 di tepi dalam, memudar ke dalam lengan (seamBand)
+        //      dan ke arah siku (seamReach); siluet luar, siku, lengan bawah, dan tangan tetap bebas.
+        void InitSeamPin(Arm a)
+        {
+            Vector2 O, D; float reach;
+            if (a.joint) { O = a.S; D = (a.E - a.S).normalized; reach = (a.E - a.S).magnitude; }
+            else { O = new Vector2(a.x0, a.yTop); D = new Vector2(0f, -1f); reach = fe * a.len; }
+            if (reach < 1e-4f) return;
+            Vector2 N = new Vector2(-D.y, D.x); if (N.x * a.sigma < 0f) N = -N;      // N = arah ke badan
+            const int B = 48;
+            var inner = new float[B]; var outer = new float[B]; var has = new bool[B];
+            int Bin(float s) => Mathf.Clamp((int)(s / reach * B), 0, B - 1);
+            foreach (var n in a.parts) foreach (var v3 in n.rest)
+            {
+                Vector2 d = (Vector2)v3 - O; float s = Vector2.Dot(d, D); if (s < 0f || s > reach) continue;
+                float t = Vector2.Dot(d, N); int b = Bin(s);
+                if (!has[b]) { inner[b] = outer[b] = t; has[b] = true; } else { inner[b] = Mathf.Max(inner[b], t); outer[b] = Mathf.Min(outer[b], t); }
+            }
+            for (int b = 0; b < B; b++) if (!has[b])        // isi bin kosong dari tetangga terdekat
+                for (int k = 1; k < B; k++)
+                {
+                    if (b - k >= 0 && has[b - k]) { inner[b] = inner[b - k]; outer[b] = outer[b - k]; break; }
+                    if (b + k < B && has[b + k]) { inner[b] = inner[b + k]; outer[b] = outer[b + k]; break; }
+                }
+            a.pin = new Dictionary<Node, float[]>();
+            foreach (var n in a.parts)
+            {
+                var w = new float[n.rest.Length];
+                for (int i = 0; i < w.Length; i++)
+                {
+                    Vector2 d = (Vector2)n.rest[i] - O; float s = Vector2.Dot(d, D);
+                    if (s > reach) continue;
+                    int b = Bin(Mathf.Max(0f, s)); float width = Mathf.Max(1e-4f, inner[b] - outer[b]);
+                    float fromEdge = inner[b] - Vector2.Dot(d, N);
+                    float across = 1f - Ss(fromEdge, 0.08f * width, seamBand * width);
+                    float along = 1f - Ss(s, 0.55f * reach, seamReach * reach);
+                    w[i] = across * along;
+                }
+                a.pin[n] = w;
+            }
+        }
+
         static Vector2 Rot(Vector2 p, Vector2 c, float a) { float ca = Mathf.Cos(a), sa = Mathf.Sin(a); Vector2 d = p - c; return new Vector2(c.x + d.x * ca - d.y * sa, c.y + d.x * sa + d.y * ca); }
 
         // ---- kepang: pangkal mengikuti kepala (gerak kaku dari drawable jangkar), bawah mengikuti badan, ujung berayun
@@ -429,7 +524,21 @@ namespace Ethrakidz.Live2D
             for (int pass = 0; pass < 3; pass++)
                 for (int i = 1; i < mN - 1; i++) mTopY[i] = 0.25f * mTopY[i - 1] + 0.5f * mTopY[i] + 0.25f * mTopY[i + 1];
             mHalfW = 0.5f * ((Vector2)refRest[refR] - (Vector2)refRest[refL]).magnitude;
+            // lengkung mulus (parabola kuadrat terkecil) dari garis tepi atas rongga -> selisihnya = lekuk busur cupid
+            double s0 = mN, s1 = 0, s2 = 0, s3 = 0, s4 = 0, t0 = 0, t1 = 0, t2 = 0;
+            for (int i = 0; i < mN; i++) { double x = mTopX[i], y = mTopY[i]; s1 += x; s2 += x * x; s3 += x * x * x; s4 += x * x * x * x; t0 += y; t1 += x * y; t2 += x * x * y; }
+            double det = s4 * (s2 * s0 - s1 * s1) - s3 * (s3 * s0 - s1 * s2) + s2 * (s3 * s1 - s2 * s2);
+            bowOk = mN > 3 && System.Math.Abs(det) > 1e-18;
+            if (bowOk)
+            {
+                bowA = (float)((t2 * (s2 * s0 - s1 * s1) - s3 * (t1 * s0 - s1 * t0) + s2 * (t1 * s1 - s2 * t0)) / det);
+                bowB = (float)((s4 * (t1 * s0 - s1 * t0) - t2 * (s3 * s0 - s1 * s2) + s2 * (s3 * t0 - s2 * t1)) / det);
+                bowC = (float)((s4 * (s2 * t0 - s1 * t1) - s3 * (s3 * t0 - s2 * t1) + t2 * (s3 * s1 - s2 * s2)) / det);
+            }
         }
+        bool bowOk; float bowA, bowB, bowC;
+        /// <summary>Selisih garis bibir asli terhadap lengkung mulusnya pada posisi x (bingkai lokal mulut). Di luar rentang garis = 0.</summary>
+        float LipBow(float x) { return bowOk && x > mTopX[0] && x < mTopX[mN - 1] ? MouthTopAt(x) - (bowA * x * x + bowB * x + bowC) : 0f; }
         // ---- bibir atas bergerak: tengah naik, sudut sedikit turun & merapat. Dipakai SAMA oleh garis bibir dan tepi atas rongga.
         bool UpperOn { get { return map.mouthUpper > 0f && mN > 1 && mHalfW > 1e-5f; } }
         const float MouthPinch = 0.045f, MouthCornerDrop = 0.22f;
@@ -508,6 +617,18 @@ namespace Ethrakidz.Live2D
                 foreach (var n in nodes.Values) if (n.kind == Kind.Glow) BindToMesh(n, bv, tri);
             }
             if (map.mouthCurve && map.mouthUpper > 0f) Add(map.mouthRef, Kind.MouthUpper, 0);   // data[] tetap posisi asli, jadi tetap sah sbg acuan bingkai mulut
+            else if (!string.IsNullOrEmpty(map.mouthRef))
+            {
+                // garis bibir tetap ikut bentuk senyum/cemberut (case MouthUpper menyalin apa adanya bila bibir atas tidak aktif)
+                var rd0 = Array.Find(model.Drawables, x => x.Id == map.mouthRef);
+                if (rd0 != null && !nodes.ContainsKey(Array.IndexOf(model.Drawables, rd0))) Add(map.mouthRef, Kind.MouthUpper, 0);
+            }
+            string[] browIds = { "ArtMeshEyebrowL", "ArtMeshEyebrowR" };
+            for (int b = 0; b < 2; b++)
+            {
+                var bd = Array.Find(model.Drawables, x => x.Id == browIds[b]);          // tidak semua model punya (Used3/Used7) -> diam saja
+                if (bd != null && !nodes.ContainsKey(Array.IndexOf(model.Drawables, bd))) Add(browIds[b], Kind.Brow, b);
+            }
             braid = AddAll(map.braid, Kind.Braid, 0);
             neckBend = AddAll(map.neckBend, Kind.NeckBend, 0);
             anchor = string.IsNullOrEmpty(map.braidAnchor) ? null : Array.Find(model.Drawables, x => x.Id == map.braidAnchor);
@@ -549,10 +670,28 @@ namespace Ethrakidz.Live2D
 
         void TickInner(float dt, Input input)
         {
-            if (!inited) { if (nodes.Count == 0) return; Init(); }
+            if (!inited) { if (nodes.Count == 0) return; Init(); InitFormBrow(); }
             dt = Mathf.Clamp(dt, 0f, 0.05f);
             inp = input; t += dt;
             if (map.mouthGate != null && map.mouthGate.Length > 1) { float mo = Mathf.Clamp01(inp.mouth); inp.mouth = mo * Ss(mo, map.mouthGate[0], map.mouthGate[1]); }
+            if (map.exprGain > 0f)
+            {
+                if (inp.mouthForm > 0f) inp.mouthForm *= map.exprGain;                           // hanya senyum; cemberut tetap
+            }
+            if (inp.mouthForm < 0f)
+            {
+                if (map.frownGain > 0f) inp.mouthForm *= map.frownGain;
+                if (map.frownLimit > 0f) inp.mouthForm = Mathf.Max(inp.mouthForm, -map.frownLimit);
+            }
+            if (map.mouthSmallGain > 1f) { float mo = Mathf.Clamp01(inp.mouth); inp.mouth = mo * (1f + (map.mouthSmallGain - 1f) * (1f - Ss(mo, 0.3f, 0.8f))); }
+            if (inp.mouthWide > 1f) inp.mouth = Mathf.Clamp01(inp.mouth) * Mathf.Min(inp.mouthWide, map.mouthWideMax > 1f ? Mathf.Min(map.mouthWideMax, MouthMax) : MouthMax);
+            for (int ci = 0; ci < creaseRenderers.Length; ci++)
+            {
+                if (creaseRenderers[ci] == null) continue;
+                bool g0 = creaseGroup[ci] == 0;
+                float down = Mathf.Max(0f, -(g0 ? inp.browYL : inp.browYR)) * 0.7f + Mathf.Max(0f, -(g0 ? inp.browAngL : inp.browAngR)) * 0.6f;
+                creaseRenderers[ci].Color = new Color(1f, 1f, 1f, 1f - Ss(down, 0.1f, 0.6f));
+            }
             eClose[0] = Mathf.Clamp01(1f - input.eyeOpenR); eClose[1] = Mathf.Clamp01(1f - input.eyeOpenL);
             StepGlow(dt);
 
@@ -592,33 +731,48 @@ namespace Ethrakidz.Live2D
         /// (ekor leher, kelopak bawah, mulut, kepala) dibaca di sini agar sefase dengan vertex yang dimodifikasi (tanpa kelambatan 1 frame)
         /// dan tanpa menyalin array dari memori unmanaged (tanpa alokasi).
         /// </summary>
-        public void BeginFrame(CubismDynamicDrawableData[] data)
+        public void BeginFrame(CubismDynamicDrawableData[] data, Vector3[][] positions)
         {
             if (!inited) return;
-            if (glowBaseIdx >= 0) glowBaseNow = data[glowBaseIdx].VertexPositions;   // posisi mesh dasar frame ini
-            if (map.gazeK > 0f && gazeInit) for (int e = 0; e < 2; e++) if (e < eyeWhite.Length && eyeWhite[e] != null) gazeWhite[e] = Centroid(data[eyeWhite[e].idx].VertexPositions);
+            if (glowBaseIdx >= 0) glowBaseNow = positions[glowBaseIdx];   // posisi mesh dasar frame ini
+            for (int e = 0; e < 2; e++) if (whiteIdx[e] >= 0) { eyeBox[e] = Bounds(positions[whiteIdx[e]]); eyeBoxOk[e] = true; }
+            if (map.gazeK > 0f && gazeInit) for (int e = 0; e < 2; e++) if (e < eyeWhite.Length && eyeWhite[e] != null) gazeWhite[e] = Centroid(positions[eyeWhite[e].idx]);
+            irisMidOk[0] = irisMidOk[1] = false;
+            if (inp.irisCenter > 0f && !map.irisCenterOff && eyeWhite.Length >= 2 && eyeWhite[0] != null && eyeWhite[1] != null)
+            {
+                // titik tengah tiap mata (putih mata) & titik tengah iris terbesar di mata itu -> satu vektor geser per mata (iris, pupil, kilau ikut bersama)
+                float[] best = { 0f, 0f };
+                for (int e = 0; e < 2; e++) eyeMid[e] = Centroid(positions[eyeWhite[e].idx]);
+                foreach (var m in iris)
+                {
+                    var vp = positions[m.idx]; Vector2 c = Centroid(vp); float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f;
+                    for (int i = 0; i < vp.Length; i++) { x0 = Mathf.Min(x0, vp[i].x); x1 = Mathf.Max(x1, vp[i].x); y0 = Mathf.Min(y0, vp[i].y); y1 = Mathf.Max(y1, vp[i].y); }
+                    int e = (c - eyeMid[0]).sqrMagnitude <= (c - eyeMid[1]).sqrMagnitude ? 0 : 1; float area = (x1 - x0) * (y1 - y0);
+                    if (area > best[e]) { best[e] = area; irisMid[e] = new Vector2(0.5f * (x0 + x1), 0.5f * (y0 + y1)); irisMidOk[e] = true; }
+                }
+            }
             // leher: gerak ekor-V (terkunci badan) relatif terhadap posisi diam
             if (tailIdx >= 0 && neckTailRest != null)
             {
-                var cur = data[tailIdx].VertexPositions; float maxY = -1e9f; foreach (var v in neckTailRest) maxY = Mathf.Max(maxY, v.y);
+                var cur = positions[tailIdx]; float maxY = -1e9f; foreach (var v in neckTailRest) maxY = Mathf.Max(maxY, v.y);
                 Vector3 sum = Vector3.zero; int c = 0;
                 for (int i = 0; i < cur.Length && i < neckTailRest.Length; i++) if (neckTailRest[i].y > maxY - 0.025f) { sum += cur[i] - neckTailRest[i]; c++; }
                 tailDelta = c > 0 ? sum / c : Vector3.zero; tailDelta.z = 0;
             }
             // garis kelopak bawah
-            for (int e = 0; e < 2; e++) if (lidIdx[e] >= 0) BuildLid(e, data[lidIdx[e]].VertexPositions);
+            for (int e = 0; e < 2; e++) if (lidIdx[e] >= 0) BuildLid(e, positions[lidIdx[e]]);
             // mulut: jangkar atas bukaan
             if (mouth.Length > 0)
             {
                 float top = -1e9f; float sx = 0; int c = 0;
-                foreach (var m in mouth) { var cur = data[m.idx].VertexPositions; for (int i = 0; i < cur.Length; i++) { top = Mathf.Max(top, cur[i].y); sx += cur[i].x; c++; } }
+                foreach (var m in mouth) { var cur = positions[m.idx]; for (int i = 0; i < cur.Length; i++) { top = Mathf.Max(top, cur[i].y); sx += cur[i].x; c++; } }
                 mouthTopY = top; mouthCx = sx / Mathf.Max(1, c);
             }
             // celah mata (tepi atas/bawah putih mata, posisi saat ini) -> dasar kedip buatan sendiri
-            if (map.fxBlink) for (int e = 0; e < 2; e++) if (whiteIdx[e] >= 0) BuildAperture(e, data[whiteIdx[e]].VertexPositions);
+            if (map.fxBlink) for (int e = 0; e < 2; e++) if (whiteIdx[e] >= 0) BuildAperture(e, positions[whiteIdx[e]]);
             if (refIdx >= 0)
             {
-                var cur = data[refIdx].VertexPositions;
+                var cur = positions[refIdx];
                 Vector2 vr = (Vector2)refRest[refR] - (Vector2)refRest[refL], vc = (Vector2)cur[refR] - (Vector2)cur[refL];
                 float ang = Mathf.Atan2(vc.y, vc.x) - Mathf.Atan2(vr.y, vr.x);
                 refCos = Mathf.Cos(ang); refSin = Mathf.Sin(ang); refK = vc.magnitude / Mathf.Max(1e-5f, vr.magnitude);
@@ -627,7 +781,7 @@ namespace Ethrakidz.Live2D
             // mulut: garis bibir = tepi atas rongga; turunnya bibir bawah sebanding tinggi rongga
             if (mouthCavityNode != null && !refOk)
             {
-                var cv = data[mouthCavityNode.idx].VertexPositions; float t0 = -1e9f, b0 = 1e9f;
+                var cv = positions[mouthCavityNode.idx]; float t0 = -1e9f, b0 = 1e9f;
                 for (int i = 0; i < cv.Length; i++) { t0 = Mathf.Max(t0, cv[i].y); b0 = Mathf.Min(b0, cv[i].y); }
                 mouthLineY = t0; mouthDrop = (t0 - b0) * (map.mouthDropK > 0f ? map.mouthDropK : 0.96f);
                 float sx0 = 0f; for (int i = 0; i < cv.Length; i++) sx0 += cv[i].x; mouthCavCx = sx0 / Mathf.Max(1, cv.Length);
@@ -635,15 +789,15 @@ namespace Ethrakidz.Live2D
             // gerak kepala -> gantungan
             if (faceIdx >= 0)
             {
-                var c = Centroid(data[faceIdx].VertexPositions); float dtt = Mathf.Clamp(Time.deltaTime, 0.001f, 0.05f);
+                var c = Centroid(positions[faceIdx]); float dtt = Mathf.Clamp(Time.deltaTime, 0.001f, 0.05f);
                 if (!headInit) { headPrev = c; headInit = true; }
                 var vNew = (c - headPrev) / dtt; headAcc = Vector2.Lerp(headAcc, (vNew - headVel) / dtt, 0.35f); headVel = vNew; headPrev = c;
                 StepDangles(dtt);
             }
             // rambut: pegas kelembaman mengejar gerak kepala
-            if (faceIdx >= 0 && (hair.Length > 0 || braid.Length > 0)) StepHair(Mathf.Clamp(Time.deltaTime, 0f, 0.05f), data[faceIdx].VertexPositions);
-            if (braid.Length > 0 && braidFit != null) braidFit.Step(data[braidFit.idx].VertexPositions);
-            if (neckBend.Length > 0 && chinFit != null) chinFit.Step(data[chinFit.idx].VertexPositions);
+            if (faceIdx >= 0 && (hair.Length > 0 || braid.Length > 0)) StepHair(Mathf.Clamp(Time.deltaTime, 0f, 0.05f), positions[faceIdx]);
+            if (braid.Length > 0 && braidFit != null) braidFit.Step(positions[braidFit.idx]);
+            if (neckBend.Length > 0 && chinFit != null) chinFit.Step(positions[chinFit.idx]);
         }
 
         // Garis tengah kelopak bawah: rata-rata y per kolom x (urut x).
@@ -938,9 +1092,20 @@ namespace Ethrakidz.Live2D
                         if (map.gazeK > 0f && gazeInit)
                         {
                             int e = Array.IndexOf(iris, n);
-                            if (e >= 0 && e < 2) { Vector2 moved = Centroid(pristine) - gazeWhite[e] - gazeRest[e]; d = d * map.gazeK + (Vector3)(moved * (map.gazeK - 1f)); }
+                            if (e >= 0 && e < 2) { Vector2 moved = Centroid(pristine) - gazeWhite[e] - gazeRest[e]; float gk = map.gazeK * (1f + inp.lookAmt * (map.lookGazeMul - 1f)); d = d * gk + (Vector3)(moved * (gk - 1f)); }
                         }
-                        for (int i = 0; i < o.Length; i++) { o[i] = pristine[i] + d; if (map.fxBlink && !Frames) o[i].y = CloseY(n.group, o[i].x, o[i].y); }
+                        float isc = inp.irisScale > 0.3f ? inp.irisScale : 1f; Vector2 ic = Centroid(pristine);
+                        Vector3 cshift = Vector3.zero;
+                        if (inp.irisCenter > 0f && isc < 1f)
+                        {
+                            int ce = (ic - eyeMid[0]).sqrMagnitude <= (ic - eyeMid[1]).sqrMagnitude ? 0 : 1;
+                            if (irisMidOk[ce]) { cshift = (Vector3)((eyeMid[ce] - irisMid[ce]) * (inp.irisCenter * Mathf.Clamp01((1f - isc) / 0.25f))); cshift.x *= map.irisCenterX; cshift.y *= map.irisCenterY; }
+                        }
+                        for (int i = 0; i < o.Length; i++)
+                        {
+                            Vector3 q = pristine[i]; if (isc != 1f) { q.x = ic.x + (q.x - ic.x) * isc; q.y = ic.y + (q.y - ic.y) * isc; }
+                            o[i] = q + d + cshift; if (map.fxBlink && !Frames) o[i].y = CloseY(n.group, o[i].x, o[i].y);
+                        }
                         break;
                     }
                 case Kind.Neck: ModNeck(n, pristine, o); break;
@@ -966,7 +1131,7 @@ namespace Ethrakidz.Live2D
                     if (refOk)
                     {
                         // skala di bingkai lokal mulut (ikut miring/menoleh), bukan sumbu dunia
-                        float open = Mathf.Clamp01(inp.mouth), sxl = 0.62f + 0.38f * open;
+                        float open = MouthAmt, sxl = 0.62f + 0.38f * Mathf.Min(1f, open);
                         float topL = cavTopRest - refCrest.y, cxL = cavCxRest - refCrest.x;
                         for (int i = 0; i < o.Length; i++)
                         {
@@ -977,17 +1142,24 @@ namespace Ethrakidz.Live2D
                                 float nx = cxL + (qx - cxL) * sxl, top0 = MouthTopAt(qx), depth = top0 - qy;
                                 // 0 = tepi atas (ikut penuh bibir atas), 1 = dasar (diam). LINIER thd kedalaman supaya gigi/lidah tidak berkerut antar titik mesh.
                                 float w = Mathf.Clamp(depth / mThick, -0.5f, 1f);
-                                qy = MouthTopAt(nx) - depth * open * LowerShare + UpperRise(nx, open) * (1f - w);
-                                qx = nx * (1f - MouthPinch * open);
+                                qy = MouthTopAt(nx) - depth * open * LowerShare + UpperRise(nx, Mathf.Min(1f, open)) * (1f - w);
+                                qx = nx * (1f - MouthPinch * Mathf.Min(1f, open));
                             }
                             else if (mN > 1)
                             {
                                 float nx = cxL + (qx - cxL) * sxl;                       // rongga mengecil ke lengkung bibir, bukan ke garis datar
-                                qy = MouthTopAt(nx) + (qy - MouthTopAt(qx)) * open; qx = nx;
+                                float off = qy - MouthTopAt(qx), sc = open;
+                                // tepi atas rongga DIKUNCI ke garis bibir: bukaan > 1 hanya meregangkan bagian yang lebih dalam (kalau tidak, tepi atas
+                                // ikut melorot dan muncul celah kulit + garis ganda di bawah bibir atas)
+                                if (map.mouthTopPin && open > 1f && mThick > 1e-6f) sc = 1f + (open - 1f) * Ss(-off / mThick, 0.06f, 0.45f);
+                                qy = MouthTopAt(nx) + off * sc; qx = nx;
                             }
                             else { qy = topL + (qy - topL) * open; qx = cxL + (qx - cxL) * sxl; }
                             o[i] = new Vector3(refCcur.x + refK * (refCos * qx - refSin * qy), refCcur.y + refK * (refSin * qx + refCos * qy), pristine[i].z);
                         }
+                        // mulut rapat: rongga diciutkan ke SATU titik. Diciutkan ke garis saja masih menyisakan segitiga tipis di lekuk bibir
+                        // (garisnya melengkung, apalagi saat cemberut) -> bintik gelap 1 px di atas garis bibir.
+                        if (open < 0.01f) for (int i = 1; i < o.Length; i++) o[i] = o[0];
                         break;
                     }
                     {
@@ -1000,35 +1172,52 @@ namespace Ethrakidz.Live2D
                 case Kind.MouthChin:
                     if (n.kind == Kind.MouthLower && map.mouthLowerK > 0f && refOk && UpperOn)
                     {
-                        float open = Mathf.Clamp01(inp.mouth), span = Mathf.Max(1e-5f, lipTop - lipBot), dmax = open * mThick * map.mouthLowerK * LowerShare;
+                        float open = MouthAmt, span = Mathf.Max(1e-5f, lipTop - lipBot), dmax = open * mThick * map.mouthLowerK * LowerShare;
                         for (int i = 0; i < o.Length; i++)
                         {
                             Vector2 d = (Vector2)pristine[i] - refCcur;
                             float qx = (refCos * d.x + refSin * d.y) / refK, qy = (-refSin * d.x + refCos * d.y) / refK;
                             float u = qx / mHalfW, b = Mathf.Max(0f, 1f - u * u);
                             float wy = 1f - 0.72f * Ss((lipTop - qy) / span, 0.25f, 0.9f);       // tepi atas turun penuh, dagu hanya sedikit
-                            qy -= dmax * b * wy; qx *= 1f - MouthPinch * open * wy;
+                            qy -= dmax * b * wy; qx *= 1f - MouthPinch * Mathf.Min(1f, open) * wy;
                             o[i] = new Vector3(refCcur.x + refK * (refCos * qx - refSin * qy), refCcur.y + refK * (refSin * qx + refCos * qy), pristine[i].z);
                         }
                         break;
                     }
                     {
-                        float d = Mathf.Clamp01(inp.mouth) * (refOk ? (mN > 1 ? mThick : cavTopRest - cavBotRest) * (map.mouthDropK > 0f ? map.mouthDropK : 0.96f) * LowerShare * refK : mouthDrop);
+                        float d = MouthAmt * (refOk ? (mN > 1 ? mThick : cavTopRest - cavBotRest) * (map.mouthDropK > 0f ? map.mouthDropK : 0.96f) * LowerShare * refK : mouthDrop);
                         Vector2 dir = refOk ? new Vector2(refSin, -refCos) : new Vector2(0f, -1f);        // 'ke bawah' menurut kemiringan mulut
                         for (int i = 0; i < o.Length; i++) o[i] = new Vector3(pristine[i].x + dir.x * d, pristine[i].y + dir.y * d, pristine[i].z);
+                        if (n.kind == Kind.MouthLower && map.mouthLowerSmooth > 0f && refOk && bowOk)
+                        {
+                            float ks = map.mouthLowerSmooth * Ss(MouthAmt, 0.1f, 0.5f);
+                            if (ks > 0f) for (int i = 0; i < o.Length; i++)
+                            {
+                                Vector2 dd = (Vector2)pristine[i] - refCcur; float qx = (refCos * dd.x + refSin * dd.y) / refK, qy = (-refSin * dd.x + refCos * dd.y) / refK;
+                                // hanya tepi atas bibir bawah; garis dagu di bawahnya tidak ikut (kalau ikut, garis itu jadi bergelombang)
+                                float wl = 1f - Ss((lipTop - qy) / Mathf.Max(1e-5f, lipTop - lipBot), 0.15f, 0.55f), bw = LipBow(qx) * ks * wl * refK;
+                                o[i].x += refSin * bw; o[i].y -= refCos * bw;         // geser berlawanan arah lekuk ('atas' lokal = (-sin, cos))
+                            }
+                        }
                         break;
                     }
                 case Kind.MouthUpper:
                     {
-                        float open = Mathf.Clamp01(inp.mouth);
-                        if (!refOk || !UpperOn) { Array.Copy(pristine, o, pristine.Length); break; }
+                        float open = MouthAmt;
+                        if (!refOk || !UpperOn)
+                        {
+                            Array.Copy(pristine, o, pristine.Length);
+                            if (refOk && LineFit > 0f && cavMaxX > cavMinX) FitLipLine(o, o, open);
+                            break;
+                        }
                         for (int i = 0; i < o.Length; i++)
                         {
                             Vector2 d = (Vector2)pristine[i] - refCcur;
                             float qx = (refCos * d.x + refSin * d.y) / refK, qy = (-refSin * d.x + refCos * d.y) / refK;
-                            qy += UpperRise(qx, open); qx *= 1f - MouthPinch * open;
+                            float uo = Mathf.Min(1f, open); qy += UpperRise(qx, uo); qx *= 1f - MouthPinch * uo;      // bibir atas tak ikut 'tertawa lebar' (hanya rahang bawah)
                             o[i] = new Vector3(refCcur.x + refK * (refCos * qx - refSin * qy), refCcur.y + refK * (refSin * qx + refCos * qy), pristine[i].z);
                         }
+                        if (LineFit > 0f && cavMaxX > cavMinX) FitLipLine(o, o, open);
                         break;
                     }
                 case Kind.Dangle: ModDangle(n, pristine, o); break;
@@ -1057,6 +1246,7 @@ namespace Ethrakidz.Live2D
                     }
                     break;
                 case Kind.Ornament: ModOrnament(n, pristine, o); break;
+                case Kind.Brow: ModBrow(n, pristine, o); break;
                 case Kind.Glow:                                          // menempel persis pada mesh dasar (visor); hanya warnanya yang berdenyut
                     if (n.mi == null || glowBaseNow == null || n.mw.Length != pristine.Length) { Array.Copy(pristine, o, pristine.Length); break; }
                     for (int i = 0; i < o.Length; i++)
@@ -1089,6 +1279,9 @@ namespace Ethrakidz.Live2D
                         break;
                     }
             }
+            if (map.closeHide && (n.kind == Kind.Iris || n.kind == Kind.EyeWhite || n.kind == Kind.EyeLash) && n.group >= 0 && n.group < 2 && ClosedReveal(n.group) >= 0.999f)
+                for (int i = 1; i < o.Length; i++) o[i] = o[0];
+            if (n.kind == Kind.Mouth || n.kind == Kind.MouthCavity || n.kind == Kind.MouthLower || n.kind == Kind.MouthUpper || n.kind == Kind.Teeth) ApplyMouthForm(o);
             return o;
         }
 
@@ -1107,6 +1300,7 @@ namespace Ethrakidz.Live2D
                     p = Rot(Rot(p, a.E, a.thE * w[i].y), a.S, a.thS * w[i].x);
                     o[i] = new Vector3(pr[i].x + (p.x - v.x), pr[i].y + (p.y - v.y), pr[i].z);
                 }
+                ApplySeamPin(a, n, pr, o);
                 return;
             }
             for (int i = 0; i < pr.Length; i++)
@@ -1122,6 +1316,14 @@ namespace Ethrakidz.Live2D
                 float bx = px + tt * nx, by = py + tt * ny;
                 o[i] = new Vector3(pr[i].x + (bx - v.x), pr[i].y + (by - v.y), pr[i].z);
             }
+            ApplySeamPin(a, n, pr, o);
+        }
+
+        // tepi dalam lengan atas kembali ke posisi badan (pr = hasil deformasi model, yang juga diikuti badan)
+        void ApplySeamPin(Arm a, Node n, Vector3[] pr, Vector3[] o)
+        {
+            float[] w; if (!seamPin || a.pin == null || !a.pin.TryGetValue(n, out w) || w.Length != pr.Length) return;
+            for (int i = 0; i < pr.Length; i++) if (w[i] > 0f) o[i] = Vector3.Lerp(o[i], pr[i], w[i]);
         }
 
         void ModRibbon(Node n, Vector3[] pr, Vector3[] o)
@@ -1185,6 +1387,23 @@ namespace Ethrakidz.Live2D
             return pr[nearest] + new Vector3(g.px - n.rest[nearest].x, g.py - n.rest[nearest].y, 0f);
         }
 
+        /// <summary>Garis bibir (gambar mulut tertutup) biasanya lebih panjang dari rongga mulut terbuka: saat menganga ujungnya menjulur di kiri-kanan.
+        /// Bagian yang melewati sudut rongga dirapatkan ke sudut itu seiring mulut terbuka.</summary>
+        float LineFit => Mathf.Max(map.mouthLineFit, Mathf.Clamp01(inp.mouthNarrow * map.mouthNarrowGain));     // mulut "O" (terkejut): ujung garis bibir yang melengkung senyum ikut dirapatkan di semua karakter
+        void FitLipLine(Vector3[] src, Vector3[] o, float open)
+        {
+            float k = LineFit * Ss(open, 0.12f, 0.55f); if (k <= 0f) return;
+            float sxl = 0.62f + 0.38f * Mathf.Min(1f, open), cx = cavCxRest - refCrest.x;
+            float L = cx + (cavMinX - refCrest.x - cx) * sxl, R = cx + (cavMaxX - refCrest.x - cx) * sxl;
+            for (int i = 0; i < o.Length; i++)
+            {
+                Vector2 d = (Vector2)src[i] - refCcur;
+                float qx = (refCos * d.x + refSin * d.y) / refK, qy = (-refSin * d.x + refCos * d.y) / refK;
+                if (qx > R) qx = R + (qx - R) * (1f - k); else if (qx < L) qx = L + (qx - L) * (1f - k); else continue;
+                o[i] = new Vector3(refCcur.x + refK * (refCos * qx - refSin * qy), refCcur.y + refK * (refSin * qx + refCos * qy), src[i].z);
+            }
+        }
+
         void ModMouth(Vector3[] pr, Vector3[] o)
         {
             float me = map.mouthExtra >= 0f ? map.mouthExtra : mouthExtra;
@@ -1218,6 +1437,86 @@ namespace Ethrakidz.Live2D
                     q = root + new Vector2(d.x * ca - d.y * sa, d.x * sa + d.y * ca);
                 }
                 o[i] = new Vector3(q.x, q.y, pr[i].z);
+            }
+        }
+
+        // ------------------------------------------------------------------ ekspresi: bentuk sudut mulut & kemiringan alis
+        const float MouthMax = 2.0f;
+        float MouthAmt => Mathf.Clamp(inp.mouth, 0f, MouthMax);     // boleh >1 hanya bila mouthWide dipakai
+        float refHalfW, fbHalfW; readonly float[] browSide = { 1f, -1f }; readonly int[] browOuter = { 0, 0 };
+        void InitFormBrow()
+        {
+            if (refIdx >= 0 && refRest != null) refHalfW = 0.5f * ((Vector2)refRest[refR] - (Vector2)refRest[refL]).magnitude;
+            float mn = 1e9f, mx = -1e9f;
+            foreach (var m in mouth) foreach (var v in m.rest) { mn = Mathf.Min(mn, v.x); mx = Mathf.Max(mx, v.x); }
+            fbHalfW = mx > mn ? 0.5f * (mx - mn) : 0f;
+            Vector2[] bc = new Vector2[2]; bool[] has = new bool[2];
+            foreach (var n in nodes.Values) if (n.kind == Kind.Brow) { bc[n.group] = Centroid(n.rest); has[n.group] = true; }
+            if (has[0] && has[1])
+                for (int b = 0; b < 2; b++) browSide[b] = (0.5f * (bc[0].x + bc[1].x)) >= bc[b].x ? 1f : -1f;   // +1 = ujung dalam ada di +x
+            // poros putar = ujung LUAR alis (sering terpotong kerudung/rambut): ujung itu tetap di tempat, hanya ujung dalam yang naik/turun
+            foreach (var n in nodes.Values) if (n.kind == Kind.Brow)
+            {
+                int bi = 0; float best = 1e9f;
+                for (int i = 0; i < n.rest.Length; i++) { float sx = n.rest[i].x * browSide[n.group]; if (sx < best) { best = sx; bi = i; } }
+                browOuter[n.group] = bi;
+            }
+            if (map.browCrease != null && has[0] && has[1])
+            {
+                var rl = new List<CubismRenderer>(); var gl = new List<int>();
+                foreach (var id in map.browCrease)
+                {
+                    var cd = Array.Find(model.Drawables, x => x.Id == id); if (cd == null) continue;
+                    var vp = cd.VertexPositions; float cx = 0f; for (int i = 0; i < vp.Length; i++) cx += vp[i].x; cx /= Mathf.Max(1, vp.Length);
+                    rl.Add(cd.GetComponent<CubismRenderer>()); gl.Add(Mathf.Abs(cx - bc[0].x) <= Mathf.Abs(cx - bc[1].x) ? 0 : 1);
+                }
+                creaseRenderers = rl.ToArray(); creaseGroup = gl.ToArray();
+            }
+        }
+
+        /// <summary>Senyum/cemberut: geser vertex mulut menurut posisi horizontal di bingkai lokal mulut (sudut naik/turun, tengah sedikit berlawanan).</summary>
+        void ApplyMouthForm(Vector3[] o)
+        {
+            float f = Mathf.Clamp(inp.mouthForm, -1f, 1.6f), nar = 0.30f * Mathf.Clamp01(inp.mouthNarrow * map.mouthNarrowGain) * Ss(MouthAmt, 0.2f, 0.8f);   // "O": sempit hanya saat menganga
+            if (Mathf.Abs(f) < 1e-3f && nar < 1e-4f) return;
+            if (refOk)
+            {
+                float hw = mHalfW > 1e-5f ? mHalfW : refHalfW; if (hw <= 1e-5f) return;
+                float amp = hw * mouthFormK * f * (f < 0f ? 2.3f : 0.75f), widen = 1f + 0.03f * Mathf.Max(0f, f);      // gambar mulut dasar sudah tersenyum -> cemberut perlu lebih kuat
+                for (int i = 0; i < o.Length; i++)
+                {
+                    Vector2 d = (Vector2)o[i] - refCcur;
+                    float qx = (refCos * d.x + refSin * d.y) / refK, qy = (-refSin * d.x + refCos * d.y) / refK;
+                    float u = Mathf.Clamp(qx / hw, -1f, 1f), wv = 1f - Ss(Mathf.Abs(qy) / hw, 0.45f, 1.5f);   // jauh di atas/bawah mulut (dagu) hampir tidak ikut
+                    qy += amp * (u * u - 0.28f) * wv; qx *= (1f + (widen - 1f) * wv) * (1f - nar * wv);
+                    o[i] = new Vector3(refCcur.x + refK * (refCos * qx - refSin * qy), refCcur.y + refK * (refSin * qx + refCos * qy), o[i].z);
+                }
+            }
+            else if (mouthFormFallback && fbHalfW > 1e-5f)     // mati bawaan: garis bibir tipis Used8/Ethrakidz menyilang keluar di sudut (TERUJI)
+            {
+                float amp = fbHalfW * mouthFormK * f * (f < 0f ? 2.3f : 1f);
+                for (int i = 0; i < o.Length; i++)
+                {
+                    float u = Mathf.Clamp((o[i].x - mouthCx) / fbHalfW, -1.2f, 1.2f);
+                    o[i].y += amp * (u * u - 0.28f); o[i].x = mouthCx + (o[i].x - mouthCx) * (1f + 0.05f * f);
+                }
+            }
+        }
+
+        void ModBrow(Node n, Vector3[] pr, Vector3[] o)
+        {
+            float bg = BrowGain;
+            float k = Mathf.Clamp(n.group == 0 ? inp.browAngL : inp.browAngR, -1.3f, 1.3f) * bg;
+            float lraw = Mathf.Clamp(n.group == 0 ? inp.browYL : inp.browYR, -1.2f, 1.2f);
+            float lift = lraw * browLift * (lraw > 0f ? BrowUpGain : BrowDownGain);
+            if (Mathf.Abs(k) < 1e-3f && Mathf.Abs(lift) < 1e-6f) { Array.Copy(pr, o, pr.Length); return; }
+            float a = k * browMaxDeg * Deg * browSide[n.group], ca = Mathf.Cos(a), sa = Mathf.Sin(a);
+            Vector2 cen = Centroid(pr), c = browOuter[n.group] < pr.Length ? Vector2.Lerp((Vector2)pr[browOuter[n.group]], cen, 0.15f) : cen;
+            const float pinch = 0f;
+            for (int i = 0; i < pr.Length; i++)
+            {
+                float dx = pr[i].x - c.x, dy = pr[i].y - c.y;
+                o[i] = new Vector3(c.x + dx * ca - dy * sa + pinch, c.y + dx * sa + dy * ca + lift, pr[i].z);
             }
         }
 

@@ -1,0 +1,8 @@
+Please copy these fonts to your project's assets folder, and rename them exactly as below:
+
+Calibri
+DidotLTStd-Roman
+Calibri-Bold
+Calibri-Light
+OptimaLTStd-DemiBold
+OptimaLTStd-Medium

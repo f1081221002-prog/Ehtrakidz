@@ -4,11 +4,11 @@ using UnityEngine.EventSystems;
 /// <summary>
 /// Interaksi DRAG-CONNECT untuk piece minigame Connect Pou.
 ///
-/// Dipisah dari PuzzlePiece_PouTap (yang murni visual/data) supaya
+/// Dipisah dari PouTapPuzzlePiece (yang murni visual/data) supaya
 /// prefab piece yang sama persis dipakai Tap Pou (lihat
 /// PuzzlePieceTapInput) bisa dipakai ulang di sini dengan cara
 /// interaksi yang sama sekali berbeda (drag, bukan tap), tanpa
-/// PuzzlePiece_PouTap atau TapPouPuzzleManager perlu diubah sama
+/// PouTapPuzzlePiece atau TapPouPuzzleManager perlu diubah sama
 /// sekali.
 ///
 /// ConnectPouPuzzleManager memanggil SetManager(this) sendiri setelah
@@ -22,14 +22,14 @@ public class PuzzlePieceDragInput : MonoBehaviour,
     IPointerEnterHandler
 {
     private ConnectPouPuzzleManager manager;
-    private PuzzlePiece_PouTap piece;
+    private PouTapPuzzlePiece piece;
 
     public void SetManager(ConnectPouPuzzleManager puzzleManager)
     {
         manager = puzzleManager;
 
         if (piece == null)
-            piece = GetComponent<PuzzlePiece_PouTap>();
+            piece = GetComponent<PouTapPuzzlePiece>();
     }
 
     public void OnBeginDrag(PointerEventData eventData)
@@ -38,7 +38,7 @@ public class PuzzlePieceDragInput : MonoBehaviour,
             return;
 
         if (piece == null)
-            piece = GetComponent<PuzzlePiece_PouTap>();
+            piece = GetComponent<PouTapPuzzlePiece>();
 
         manager.BeginChain(piece, eventData);
     }
@@ -59,7 +59,7 @@ public class PuzzlePieceDragInput : MonoBehaviour,
             return;
 
         if (piece == null)
-            piece = GetComponent<PuzzlePiece_PouTap>();
+            piece = GetComponent<PouTapPuzzlePiece>();
 
         manager.TryExtendChain(piece);
     }

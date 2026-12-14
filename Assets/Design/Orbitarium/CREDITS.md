@@ -18,7 +18,7 @@ Atribusi wajib (tampilkan juga di layar kredit aplikasi):
 | Textures/Earth/Earth_Normal_2k.png | 2k_earth_normal_map.tif | konversi ke PNG |
 | Textures/Earth/Earth_Masks_2k.png | 2k_earth_specular_map.tif, 2k_earth_nightmap.jpg, 2k_earth_clouds.jpg | dikemas: R = laut (specular), G = lampu kota (kanal merah peta malam, latar dibuang), B = awan |
 | Textures/Mars/Mars_Color_2k.jpg | 2k_mars.jpg | tidak diubah |
-| Textures/Mars/Mars_Normal_2k.png | 2k_mars.jpg | **turunan**: normal map dari high-pass luminans albedo (bukan data ketinggian MOLA) |
+| Textures/Mars/Mars_Normal_2k.png | ~~2k_mars.jpg~~ | **diganti 2026-12-10**: sekarang dari data ketinggian MOLA (lihat bagian "Relief & bentuk" di bawah) |
 | Textures/Jupiter/Jupiter_Color_2k.jpg | 2k_jupiter.jpg | tidak diubah (saturasi/kontras dinaikkan di material) |
 | Textures/Saturn/Saturn_Color_2k.jpg | 2k_saturn.jpg | tidak diubah |
 | Textures/Saturn/Saturn_Ring_2k.png | 2k_saturn_ring_alpha.png | diperkecil tingginya menjadi strip 2048×16 |
@@ -69,6 +69,22 @@ Data orbit: Ceres dari **JPL Small-Body Database API** (presisi penuh, epoch JD 
 | Ukuran inti 16 × 8 × 7,5 km, albedo 0,04, rotasi ±52,8 jam | Keller dkk. 1986 (*Nature* 321:320, Giotto HMC); NASA Solar System Exploration "Comet Halley" | |
 | Batas aktivitas & panjang ekor | NASA "Comets" (science.nasa.gov/solar-system/comets); pengamatan Halley 1910/1986 (ekor ±0,2–0,3 SA) | model disederhanakan, lihat SKALA.md §3B |
 | Ekor & koma | **shader prosedural** (tanpa tekstur) | |
+
+## Relief & bentuk (ditambahkan 2026-12-10)
+Data ketinggian NASA adalah **domain publik**. Kredit tetap dicantumkan.
+| File proyek | Sumber | Pengolahan |
+|---|---|---|
+| Textures/Moons/Moon_Normal_2k.png, Moon_Height_2k.png | **LRO LOLA** via NASA Scientific Visualization Studio, *CGI Moon Kit* (SVS ID 4720; Ernie Wright, Noah Petro), berkas `ldem_16_uint.tif` (16 piksel/derajat) | diperkecil ke 2048×1024 (rata-rata kotak); diselaraskan ke peta warna dengan korelasi silang (geser 1 piksel); normal map dari gradien ketinggian (dilebihkan ×2,9 agar terbaca di layar, rata di dekat kutub); peta ketinggian 8-bit linear, rentang −8.657…+10.495 m |
+| Textures/Mars/Mars_Normal_2k.png, Mars_Height_2k.png | **MGS MOLA** MEGDR (PDS Geosciences Node, Washington University), berkas `megt90n000eb.img` (meg016, 16 piksel/derajat) | sama seperti Bulan; geser 180° (MOLA mulai di 0° BT, peta warna di 180° BB); dilebihkan ×8,2 di normal map; rentang −8.118…+21.148 m (Hellas sampai Olympus Mons) |
+| Textures/Moons/{Phobos, Deimos, Mimas, Ganymede, Charon, Oberon, Titania}_Normal_1k.png | peta warna masing-masing (tabel satelit di atas) | **turunan**: high-pass luminans albedo (pendekatan relief kawah, bukan data ketinggian) |
+| Textures/Detail/Rock_Detail_1k.png | **prosedural** (CPU, mulus diulang) | R/G = normal mikro (kawah kecil + butiran), B = variasi albedo; hanya tampak saat kamera sangat dekat |
+| Resources/Orbitarium/Jupiter_Color_4k.jpg, Saturn_Color_4k.jpg | Solar System Scope `8k_jupiter.jpg`, `8k_saturn.jpg` (CC BY 4.0) | diperkecil ke 4096×2048; hanya dimuat di grafis Tinggi; posisi sama persis dengan versi 2K (korelasi 0,999, geser 0) |
+| Meshes/Shape_{Phobos, Deimos, Proteus, Nereid, Halley}.asset | **prosedural** (ShapeMeshBuilder) | **ilustrasi**: ukuran triaksial dari data satelit/komet; Phobos dengan kawah Stickney & Limtoc, Deimos dengan cekungan kutub selatan, Proteus dengan Pharos, Halley berbentuk kacang (Keller dkk. 1986, *Nature* 321:320); letak & kedalaman kawah pendekatan |
+
+Model cahaya & warna (tanpa berkas data):
+- **Lommel–Seeliger** (I ∝ μ0/(μ0+μ)) untuk regolit benda tanpa atmosfer, ditambah lonjakan oposisi saat sudut fase < ±5° (Hapke, *Theory of Reflectance and Emittance Spectroscopy*, 2012).
+- **Cahaya pantulan planet** (earthshine, Jupiter-shine): albedo geometrik dari NASA Planetary Fact Sheet (Bumi 0,434; Mars 0,170; Jupiter 0,538; Saturnus 0,499; Uranus 0,488; Neptunus 0,442; Pluto 0,52); kekuatan ∝ log10(albedo·(R/d)²), dibatasi agar sisi malam tetap gelap.
+- **Warna asteroid menurut jenis spektral**: tipe S (batuan, kemerahan) dominan di sabuk dalam, tipe C (karbon, gelap) di sabuk luar, tipe M (logam) ±6%, mengikuti pola DeMeo & Carry (2014, *Nature* 505:629). Warna pendekatan.
 
 ## Data fisik & orbit
 - **NASA Planetary Fact Sheet** (NSSDCA, D. R. Williams): radius rata-rata, periode rotasi sideris, kemiringan sumbu, periode revolusi, flattening.

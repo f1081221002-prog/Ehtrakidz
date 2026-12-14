@@ -4,6 +4,9 @@
     "references": [
         "Ethrakidz.Orbitarium",
         "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "Unity.Mathematics",
         "Unity.RenderPipelines.Universal.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

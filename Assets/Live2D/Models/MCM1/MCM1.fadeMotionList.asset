@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 403ae2dd693bb1d4b924f6b8d206b053, type: 3}
   m_Name: MCM1.fadeMotionList
   m_EditorClassIdentifier: Live2D.Cubism::Live2D.Cubism.Framework.MotionFade.CubismFadeMotionList
-  MotionInstanceIds: 83730000fb6b00002c7300001a6c0000i
+  MotionInstanceIds: a2730000c66c0000cb720000066d0000i
   CubismFadeMotionObjects:
   - {fileID: 11400000, guid: a586ac061bfc6cd458482fc567d43ec9, type: 2}
   - {fileID: 11400000, guid: 9957a081239119046afc1f4e204a56f7, type: 2}

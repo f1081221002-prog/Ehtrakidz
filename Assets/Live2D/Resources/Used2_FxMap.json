@@ -74,6 +74,9 @@
   "ArtMeshEyewhiteL"
  ],
  "fxBlink": true,
+ "browGain": 0.32,
+ "frownGain": 0.6,
+ "frownLimit": 0.3,
  "face": "ArtMeshFace",
  "neckBend": [
   "ArtMeshTopwear3"
@@ -98,5 +101,7 @@
  "dangleP": [
   0.5,
   0.04
- ]
+ ],
+ "lookX": 1.1,
+ "lookY": 1.3
 }

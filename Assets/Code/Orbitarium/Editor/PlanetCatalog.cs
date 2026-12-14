@@ -9,6 +9,7 @@ namespace Ethrakidz.Orbitarium.EditorTools
     /// JPL "Approximate Positions of the Planets" Tabel 1, J2000 (a, e, I, L, Ï–, Î©);
     /// IAU WGCCRE 2015 (arah kutub). poleLonDeg = parameter arah condong yang disetel numerik agar sumbu putar (obliquity NASA + bujur ini) sedekat mungkin dengan kutub IAU (selisih ≤ 0,5°, kecuali Mars 1,3° & Pluto 2,9° karena obliquity NASA berbeda dari kutub IAU).
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Unity 7 siap: statis di sini aman/di-reset sendiri (lihat README)
     internal static class PlanetCatalog
     {
         internal struct Row

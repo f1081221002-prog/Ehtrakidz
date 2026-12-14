@@ -12,7 +12,7 @@ Shader "Ethrakidz/Orbitarium/OrbitLine"
         [PerRendererData] _PlanetRadius ("Radius Planet", Float) = 0.5
         [PerRendererData] _PlanetU ("Posisi Planet di Orbit (0..1)", Float) = 0
         [PerRendererData] _OrbitStyle ("Tebal px, Pendar px, Alpha dasar, Alpha pendar", Vector) = (2.4, 9, 0.55, 0.35)
-        [PerRendererData] _OrbitStyleB ("Panjang ekor, Pudar dekat planet (×R)", Vector) = (0.3, 3, 0, 0)
+        [PerRendererData] _OrbitStyleB ("Panjang ekor, Pudar dekat planet (×R), Sembunyi 0-1", Vector) = (0.3, 3, 0, 0)
         _TrailBoost ("Terang Ekor (HDR)", Range(0, 3)) = 1.2
         _Brightness ("Kecerahan", Range(0.2, 3)) = 1.15
     }
@@ -103,7 +103,7 @@ Shader "Ethrakidz/Orbitarium/OrbitLine"
                 a *= smoothstep(r * 1.15, r * max(_OrbitStyleB.y, 1.2), d);
 
                 float3 col = _OrbitColor.rgb * _Brightness * (1.0 + trail * _TrailBoost * core);
-                return float4(col, saturate(a));
+                return float4(col, saturate(a) * (1.0 - _OrbitStyleB.z));
             }
             ENDHLSL
         }

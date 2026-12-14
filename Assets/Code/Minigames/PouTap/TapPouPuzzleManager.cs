@@ -7,7 +7,7 @@ using UnityEngine.UI;
 public class TapPouPuzzleManager : MonoBehaviour
 {
     [Header("PREFAB")]
-    [SerializeField] private PuzzlePiece_PouTap puzzlePrefab;
+    [SerializeField] private PouTapPuzzlePiece puzzlePrefab;
 
     [Header("PARENT PUZZLE")]
     [SerializeField] private RectTransform puzzleParent;
@@ -98,8 +98,8 @@ public class TapPouPuzzleManager : MonoBehaviour
     [SerializeField] private float glitterDuration = 0.52f;
 
     private PilganCollectFx collectFx;
-    private PuzzlePiece_PouTap currentSourcePiece;
-    private PuzzlePiece_PouTap[,] board;
+    private PouTapPuzzlePiece currentSourcePiece;
+    private PouTapPuzzlePiece[,] board;
     private PuzzleLayout currentLayout;
     private bool isProcessing;
 
@@ -209,7 +209,7 @@ public class TapPouPuzzleManager : MonoBehaviour
             return;
         }
 
-        board = new PuzzlePiece_PouTap[
+        board = new PouTapPuzzlePiece[
             layout.rowsExpected,
             layout.columns
         ];
@@ -231,7 +231,7 @@ public class TapPouPuzzleManager : MonoBehaviour
                 continue;
             }
 
-            PuzzlePiece_PouTap piece =
+            PouTapPuzzlePiece piece =
                 Instantiate(puzzlePrefab, puzzleSpawnParent);
 
             int colorIndex = GetLinearIndex(
@@ -269,7 +269,7 @@ public class TapPouPuzzleManager : MonoBehaviour
     }
 
     public void OnPuzzleTapped(
-        PuzzlePiece_PouTap selectedPiece)
+        PouTapPuzzlePiece selectedPiece)
     {
         if (isProcessing ||
             selectedPiece == null ||
@@ -288,11 +288,11 @@ public class TapPouPuzzleManager : MonoBehaviour
     }
 
     private IEnumerator ProcessTap(
-        PuzzlePiece_PouTap selectedPiece)
+        PouTapPuzzlePiece selectedPiece)
     {
         isProcessing = true;
 
-        List<PuzzlePiece_PouTap> group =
+        List<PouTapPuzzlePiece> group =
             FindConnectedGroup(selectedPiece);
 
         Debug.Log(
@@ -329,7 +329,7 @@ public class TapPouPuzzleManager : MonoBehaviour
         );
 
         // Bersihkan puzzle yang sudah tak terlihat setelah semua gerak selesai.
-        foreach (PuzzlePiece_PouTap piece in group)
+        foreach (PouTapPuzzlePiece piece in group)
         {
             if (piece != null)
                 Destroy(piece.gameObject);
@@ -366,11 +366,11 @@ public class TapPouPuzzleManager : MonoBehaviour
     }
 
     private int RemoveGroupFromBoard(
-        List<PuzzlePiece_PouTap> group)
+        List<PouTapPuzzlePiece> group)
     {
         int removed = 0;
 
-        foreach (PuzzlePiece_PouTap piece in group)
+        foreach (PouTapPuzzlePiece piece in group)
         {
             if (piece == null)
                 continue;
@@ -393,7 +393,7 @@ public class TapPouPuzzleManager : MonoBehaviour
     }
 
     private IEnumerator AnimateRemoval(
-        List<PuzzlePiece_PouTap> group)
+        List<PouTapPuzzlePiece> group)
     {
         if (removeDuration <= 0f)
             yield break;
@@ -404,7 +404,7 @@ public class TapPouPuzzleManager : MonoBehaviour
 
         for (int i = 0; i < group.Count; i++)
         {
-            PuzzlePiece_PouTap piece = group[i];
+            PouTapPuzzlePiece piece = group[i];
 
             if (piece != null)
             {
@@ -504,8 +504,8 @@ public class TapPouPuzzleManager : MonoBehaviour
     }
 
     private IEnumerator AnimateEnergyTransfer(
-        List<PuzzlePiece_PouTap> group,
-        PuzzlePiece_PouTap sourcePiece = null)
+        List<PouTapPuzzlePiece> group,
+        PouTapPuzzlePiece sourcePiece = null)
     {
         ResolveWaveEnergy();
 
@@ -575,12 +575,12 @@ public class TapPouPuzzleManager : MonoBehaviour
     }
 
     private Vector3 GetMatchWorldCenter(
-        List<PuzzlePiece_PouTap> group)
+        List<PouTapPuzzlePiece> group)
     {
         Vector3 center = Vector3.zero;
         int count = 0;
 
-        foreach (PuzzlePiece_PouTap piece in group)
+        foreach (PouTapPuzzlePiece piece in group)
         {
             if (piece == null)
                 continue;
@@ -604,7 +604,7 @@ public class TapPouPuzzleManager : MonoBehaviour
     }
 
     private IEnumerator AnimateRemovalAndBoardMotion(
-        List<PuzzlePiece_PouTap> group)
+        List<PouTapPuzzlePiece> group)
     {
         CoroutineState removal = new CoroutineState();
         CoroutineState boardMotion = new CoroutineState();
@@ -649,21 +649,22 @@ public class TapPouPuzzleManager : MonoBehaviour
         for (int column = 0; column < columns; column++)
         {
             int targetRow = rows - 1;
-            PuzzlePiece_PouTap topMovedPiece = null;
+            PouTapPuzzlePiece topMovedPiece = null;
             Vector2 topStartPos = Vector2.zero;
             Vector2 topEndPos = Vector2.zero;
 
             for (int sourceRow = rows - 1; sourceRow >= 0; sourceRow--)
             {
-                PuzzlePiece_PouTap piece = board[sourceRow, column];
+                PouTapPuzzlePiece piece = board[sourceRow, column];
 
                 if (piece == null)
                     continue;
 
                 if (sourceRow != targetRow)
                 {
-                    Vector2 startPosition =
-                        piece.GetComponent<RectTransform>().anchoredPosition;
+                    RectTransform pieceRect =
+                        piece.GetComponent<RectTransform>();
+                    Vector2 startPosition = pieceRect.anchoredPosition;
 
                     board[targetRow, column] = piece;
                     board[sourceRow, column] = null;
@@ -687,6 +688,7 @@ public class TapPouPuzzleManager : MonoBehaviour
                             new RefillMove
                             {
                                 piece = piece,
+                                rect = pieceRect,
                                 start = startPosition,
                                 end = endPosition,
                                 moveDuration = gravityDuration
@@ -738,7 +740,7 @@ public class TapPouPuzzleManager : MonoBehaviour
                 if (slot == null)
                     continue;
 
-                PuzzlePiece_PouTap piece =
+                PouTapPuzzlePiece piece =
                     Instantiate(puzzlePrefab, puzzleSpawnParent);
 
                 RectTransform rect = piece.GetComponent<RectTransform>();
@@ -791,6 +793,7 @@ public class TapPouPuzzleManager : MonoBehaviour
                     new RefillMove
                     {
                         piece = piece,
+                        rect = rect,
                         start = startPosition,
                         end = endPosition,
                         moveDuration = refillDuration
@@ -809,7 +812,7 @@ public class TapPouPuzzleManager : MonoBehaviour
                 if (move.piece == null)
                     continue;
 
-                RectTransform rect = move.piece.GetComponent<RectTransform>();
+                RectTransform rect = move.rect;
                 if (rect != null)
                 {
                     rect.anchoredPosition = move.end;
@@ -962,7 +965,7 @@ public class TapPouPuzzleManager : MonoBehaviour
                  column < board.GetLength(1);
                  column++)
             {
-                PuzzlePiece_PouTap piece = board[row, column];
+                PouTapPuzzlePiece piece = board[row, column];
 
                 if (piece == null)
                     continue;
@@ -983,6 +986,7 @@ public class TapPouPuzzleManager : MonoBehaviour
                     new RefillMove
                     {
                         piece = piece,
+                        rect = rect,
                         start = startPosition,
                         end = endPosition,
                         moveDuration = initialDropDuration
@@ -1023,8 +1027,7 @@ public class TapPouPuzzleManager : MonoBehaviour
             if (move.piece == null)
                 continue;
 
-            RectTransform rect =
-                move.piece.GetComponent<RectTransform>();
+            RectTransform rect = move.rect;
 
             if (rect == null)
                 continue;
@@ -1044,8 +1047,7 @@ public class TapPouPuzzleManager : MonoBehaviour
                 if (move.piece == null)
                     continue;
 
-                RectTransform rect =
-                    move.piece.GetComponent<RectTransform>();
+                RectTransform rect = move.rect;
 
                 if (rect == null)
                     continue;
@@ -1112,8 +1114,7 @@ public class TapPouPuzzleManager : MonoBehaviour
             if (move.piece == null)
                 continue;
 
-            RectTransform rect =
-                move.piece.GetComponent<RectTransform>();
+            RectTransform rect = move.rect;
 
             if (rect != null)
             {
@@ -1207,10 +1208,10 @@ public class TapPouPuzzleManager : MonoBehaviour
                puzzleViewportOffset;
     }
 
-    private List<PuzzlePiece_PouTap> FindConnectedGroup(
-        PuzzlePiece_PouTap start)
+    private List<PouTapPuzzlePiece> FindConnectedGroup(
+        PouTapPuzzlePiece start)
     {
-        List<PuzzlePiece_PouTap> result = new();
+        List<PouTapPuzzlePiece> result = new();
 
         if (!IsInsideBoard(
                 start.Column,
@@ -1254,7 +1255,7 @@ public class TapPouPuzzleManager : MonoBehaviour
             Vector2Int cell =
                 queue.Dequeue();
 
-            PuzzlePiece_PouTap piece =
+            PouTapPuzzlePiece piece =
                 board[cell.y, cell.x];
 
             if (piece == null ||
@@ -1315,7 +1316,7 @@ public class TapPouPuzzleManager : MonoBehaviour
         if (visited[row, column])
             return;
 
-        PuzzlePiece_PouTap neighbor =
+        PouTapPuzzlePiece neighbor =
             board[row, column];
 
         if (neighbor == null ||
@@ -1334,7 +1335,8 @@ public class TapPouPuzzleManager : MonoBehaviour
 
     private struct RefillMove
     {
-        public PuzzlePiece_PouTap piece;
+        public PouTapPuzzlePiece piece;
+        public RectTransform rect;   // disimpan saat dibuat, agar loop animasi tidak memanggil GetComponent tiap frame
         public Vector2 start;
         public Vector2 end;
         public float moveDuration;
@@ -1413,7 +1415,7 @@ public class TapPouPuzzleManager : MonoBehaviour
                  column < columns;
                  column++)
             {
-                PuzzlePiece_PouTap piece =
+                PouTapPuzzlePiece piece =
                     board[row, column];
 
                 if (piece != null)
@@ -1710,7 +1712,7 @@ public class TapPouPuzzleManager : MonoBehaviour
     }
 
     private void RememberMatchArea(
-        List<PuzzlePiece_PouTap> group)
+        List<PouTapPuzzlePiece> group)
     {
         if (group == null || group.Count == 0)
             return;
@@ -1718,7 +1720,7 @@ public class TapPouPuzzleManager : MonoBehaviour
         Vector2 center = Vector2.zero;
         int validPieceCount = 0;
 
-        foreach (PuzzlePiece_PouTap piece in group)
+        foreach (PouTapPuzzlePiece piece in group)
         {
             if (piece == null)
                 continue;
@@ -1973,7 +1975,7 @@ public class TapPouPuzzleManager : MonoBehaviour
     }
 
     private void PlacePiece(
-        PuzzlePiece_PouTap piece,
+        PouTapPuzzlePiece piece,
         int column,
         int row,
         float x,
@@ -2016,13 +2018,13 @@ public class TapPouPuzzleManager : MonoBehaviour
     }
 
     /// <summary>
-    /// PuzzlePiece_PouTap sekarang murni visual/data (tidak menangani
+    /// PouTapPuzzlePiece sekarang murni visual/data (tidak menangani
     /// input sendiri), supaya prefab-nya bisa dipakai bersama minigame
     /// lain (mis. Connect Pou, lihat PuzzlePieceDragInput) dengan cara
     /// interaksi berbeda. Tap Pou memakai PuzzlePieceTapInput sebagai
     /// jembatan tap -> OnPuzzleTapped di sini.
     /// </summary>
-    private void AttachTapInput(PuzzlePiece_PouTap piece)
+    private void AttachTapInput(PouTapPuzzlePiece piece)
     {
         PuzzlePieceTapInput tapInput =
             piece.GetComponent<PuzzlePieceTapInput>();

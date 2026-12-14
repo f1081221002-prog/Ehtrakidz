@@ -1,11 +1,12 @@
 # Ethrakidz Live2D-style rig
 
-Rig prosedural bergaya Live2D untuk karakter di scene `Live2D testing` (objek `CHARACTER`, 620x1316 @ (0, 368)).
-Prefab siap pakai: `Assets/Prefabs/Ethrakidz_Live2D.prefab`.
+Penggerak karakter Live2D (model Cubism) di scene `Live2D Source alter 2` (objek `CHARACTER_*`).
+Prefab siap pakai: `Assets/Prefabs/*_Live2D_Cubism.prefab`.
+Rig C# lama (objek `CHARACTER`, `Live2DPart`, `Live2DRigBuilder`, prefab `Ethrakidz_Live2D.prefab`) dan panel `Live2DDebugPanel` sudah dihapus; bagian dokumen di bawah yang membahas deformer layer/gambar PNG berlaku untuk rig lama itu.
 
 ## Cara pakai
 - **Play** scene: karakter langsung hidup (napas, kedip, tatapan, gesture acak, fisika rambut/pita).
-- Panel debug di pojok kiri-atas Game view: bicara, gesture, slider parameter.
+- Panel uji di Game view (`Live2DExpressionTester`): tab Emosi dan tab Mulut.
 - Dari kode (`Live2DAnimator` pada CHARACTER):
   - `StartTalking()` / `StopTalking()` — bicara prosedural.
   - `Speak(AudioSource)` / `Speak(AudioClip)` — mulut mengikuti volume & spektrum audio.
@@ -29,11 +30,9 @@ Bicara: rahang turun + rongga mulut membesar sesuai `MouthOpenY`, anggukan/alis/
 ## Arsitektur
 | File | Peran |
 |---|---|
-| `Live2DPart` | Mesh effect pada tiap `Image`: quad -> grid yang bisa di-warp |
-| `Live2DRig` | Parameter + semua deformer (kepala pseudo-3D, leher, badan/napas, rambut, lengan, mata, mulut) + aturan visibilitas layer |
+| `Live2DRig` | Penyimpan nilai parameter (`L2D.*`) + angka `tuning` yang dibaca `Live2DAnimator` |
 | `Live2DAnimator` | Napas, kedip, gaze, gesture, fisika pegas -> menulis parameter |
 | `Live2DLipSync` | Audio / prosedural -> `MouthOpenY`, `MouthForm` |
-| `Live2DDebugPanel` | IMGUI uji cepat (hapus untuk build rilis) |
 
 Angka rig (landmark, kekuatan parallax, dll) ada di `Live2DRig.tuning`; kekuatan fisika di `Live2DAnimator`.
 **Catatan:** nilai ini ikut ter-serialize di prefab/scene. Setelah mengubah default di kode, jalankan
@@ -49,3 +48,27 @@ Angka rig (landmark, kekuatan parallax, dll) ada di `Live2DRig.tuning`; kekuatan
 - Hingga +/-30 (batas parameter): tidak ada celah transparan berkat tambalan `Head_Fill`;
   kombinasi X,Y,Z = +/-30 sekaligus masih menampilkan sedikit kulit kepala di tepi rambut.
 - Lengan/tangan: gunakan <= +/-2 derajat.
+
+## Emosi & gerak pose-ke-pose (Cubism)
+- `Live2DAnimator.motionStyle`: `Klasik` (bawaan, perilaku lama) atau `PoseKePose`. Pada `PoseKePose`, pose ditahan 1,8–4,2 detik, lalu target berpindah dengan ease (0,4–0,8 detik). Pegas orde-2 di belakangnya memberi follow-through. Tatapan pindah lebih dulu, lalu kepala menyusul. Gesture acak tidak dipakai di mode ini.
+- Emosi siap pakai (`Live2DEmotion`): Biasa, Senyum, Bahagia, Tertawa, Sedih, Marah, Bingung, Terkejut.
+  - Pemakaian di dialog:
+    ```csharp
+    var a = karakter.GetComponent<Live2DAnimator>();
+    a.motionStyle = Live2DAnimator.MotionStyle.PoseKePose;   // sekali saja
+    a.SetEmotion("marah");          // atau a.SetEmotion(Live2DEmotion.Marah)
+    a.StartTalking();  /* ... */  a.StopTalking();
+    ```
+  - Perpindahan emosi di-cross-fade selama 0,45 detik, lalu memutar aksen bawaannya (angguk/mantul/tawa/desah/hentak/miring/kaget).
+- Aturan per emosi ada di `Live2DEmotionPreset.Defaults()` (berkas `Live2DEmotion.cs`).
+  - Saat Play, aturan itu disalin ke Inspector animator (`emotionPresets`). Nilainya bisa disetel langsung di sana.
+- Senyum/cemberut dan kemiringan alis dikerjakan di `Live2DCubismFx` sebagai deformasi vertex, karena `ParamMouthForm` model tidak berefek.
+  - Deformasi ini hanya aktif bila mode `PoseKePose` dipakai atau `SetEmotion` dipanggil, jadi scene lama tidak berubah.
+  - Kemiringan alis memakai mesh `ArtMeshEyebrowL/R`. Used3 dan Used7 tidak punya mesh ini, jadi alisnya hanya naik-turun lewat parameter.
+- Penguji: komponen `Live2DExpressionTester` (objek `EXPRESSION_TESTER` di scene "Live2D Source alter 2").
+  - Karakter yang tampil saat Play diatur dari Editor: centang aktif `CHARACTER_*` atau ikon mata Hierarchy. Yang tidak tampil tidak dirender.
+  - Tombol 8 emosi berlaku ke semua karakter yang tampil, atau ke satu karakter yang dipilih. Ada juga sakelar bicara dan demo dialog.
+- Alis berputar dengan poros di ujung LUAR, jadi ujung yang terpotong kerudung/rambut tetap di tempat. Emosi Terkejut/Marah juga mengecilkan iris (`irisScale`) supaya mata terlihat melotot.
+- Air mata: preset punya `tears` (0..1; bawaan Sedih = 1). `Live2DTears` (lapisan UI di atas RawImage karakter, tekstur dibuat lewat kode) menggambar kilau basah di kelopak bawah + tetes yang menggenang lalu jatuh di pipi, mengikuti kotak putih mata dari `Live2DCubismFx.TryGetEyeBox`. Matikan per karakter lewat `Live2DCubismView.tearsEnabled`. Karakter tanpa mesh mata di FxMap (Used7) tidak mendapat air mata.
+- `Live2DCubismView` kini ikut mematikan panggung (model + kamera) saat karakternya dinonaktifkan.
+  - Sebelumnya, karakter yang dinonaktifkan tetap dirender di latar.

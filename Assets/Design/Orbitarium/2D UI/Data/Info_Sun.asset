@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cf2d51cbc7c49e47b024ee46e51a20a, type: 3}
+  m_Name: Info_Sun
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.BodyInfo
+  bodyId: Sun
+  title: Matahari
+  shortDescription: Bintang pusat Tata Surya
+  portrait: {fileID: 21300000, guid: 64a88d9cc0912cc4b8ac0d52461b1d03, type: 3}
+  diameter: 1.391.400 km
+  revolution: "\xB1 212 juta tahun"
+  temperatureLabel: Suhu permukaan
+  temperature: "\xB1 5.500\xB0C"
+  rotation: 25 hari
+  sunDistance: Pusat Tata Surya
+  moonCount: 0
+  moonsDescription: 
+  satellites: []
+  trivia:
+  - text: Matahari adalah bintang, bukan planet.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Matahari adalah satu-satunya bintang di Tata Surya kita.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Matahari adalah bola gas yang sangat panas.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Matahari sangat besar. Kalau dibandingkan, Bumi kita kecil sekali!
+    source: https://spaceplace.nasa.gov/sun-compare/en/
+  - text: Kalau 109 Bumi dijajarkan, panjangnya kira-kira sama dengan lebar Matahari.
+    source: https://spaceplace.nasa.gov/sun-compare/en/
+  - text: Kalau Matahari itu wadah kosong, lebih dari satu juta Bumi bisa masuk ke dalamnya!
+    source: https://science.nasa.gov/sun/facts/
+  - text: Matahari adalah benda paling besar di Tata Surya.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Matahari juga benda paling berat di Tata Surya.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Matahari terlihat kecil di langit karena letaknya sangat jauh dari kita.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Cahaya Matahari butuh sekitar 8 menit untuk sampai ke Bumi.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Permukaan Matahari jauh lebih panas daripada api kompor!
+    source: https://science.nasa.gov/sun/facts/
+  - text: Bagian Matahari yang paling panas ada di tengahnya.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Kita tidak bisa berdiri di Matahari, karena di sana tidak ada tanah.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Matahari juga berputar, sama seperti Bumi.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Matahari berputar lebih lambat daripada Bumi. Sekali berputar butuh sekitar 25 hari.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Di Matahari ada bintik-bintik gelap. Namanya bintik Matahari.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Bintik Matahari terlihat gelap karena tidak sepanas bagian di sekitarnya.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Ada bintik Matahari yang lebih besar daripada Bumi!
+    source: https://science.nasa.gov/sun/facts/
+  - text: Bintik Matahari tidak selalu ada. Bintik itu bisa muncul, lalu hilang.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Saat gerhana Matahari total, Bulan menutupi Matahari. Siang hari jadi gelap sebentar!
+    source: https://spaceplace.nasa.gov/sun-corona/en/
+  - text: Bagian paling luar Matahari bernama korona.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Korona bisa terlihat saat gerhana Matahari total.
+    source: https://spaceplace.nasa.gov/sun-corona/en/
+  - text: Korona lebih panas daripada permukaan Matahari. Para ilmuwan masih mencari tahu sebabnya.
+    source: https://spaceplace.nasa.gov/sun-corona/en/
+  - text: Di Matahari juga ada badai. Badainya bukan hujan, tetapi semburan yang sangat panas!
+    source: https://spaceplace.nasa.gov/solar-activity/en/
+  - text: Badai Matahari bisa membuat langit di kutub Bumi bercahaya warna-warni.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Cahaya warna-warni di langit kutub disebut aurora. Aurora terjadi karena Matahari!
+    source: https://science.nasa.gov/sun/facts/
+  - text: Badai Matahari yang kuat pernah membuat listrik padam di negara Kanada.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Kadang Matahari tenang. Kadang Matahari punya banyak badai.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Matahari tidak diam. Matahari juga bergerak di luar angkasa!
+    source: https://science.nasa.gov/sun/facts/
+  - text: Saat Matahari bergerak, semua planet ikut bergerak bersamanya.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Matahari menarik planet-planet, sehingga planet tidak pergi menjauh.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Ada delapan planet yang mengelilingi Matahari.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Bumi adalah salah satu planet yang mengelilingi Matahari.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Matahari tidak punya satelit. Yang mengelilinginya adalah planet.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Selain planet, komet dan asteroid juga mengelilingi Matahari.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Jangan melihat Matahari secara langsung, ya! Matamu bisa rusak.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Matahari sudah sangat tua. Matahari ada jauh sebelum dinosaurus!
+    source: https://science.nasa.gov/sun/facts/
+  - text: Matahari masih akan bersinar sangat lama. Jadi, jangan khawatir!
+    source: https://science.nasa.gov/sun/facts/
+  - text: Nanti, masih lama sekali, Matahari akan membesar dan berwarna merah.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Matahari bukan bintang terbesar. Ada bintang lain yang jauh lebih besar!
+    source: https://spaceplace.nasa.gov/sun-compare/en/
+  - text: Banyak bintang punya teman bintang di dekatnya. Matahari kita sendirian.
+    source: https://spaceplace.nasa.gov/sun-compare/en/
+  - text: Bintang di malam hari terlihat kecil karena letaknya jauh sekali.
+    source: https://spaceplace.nasa.gov/sun-compare/en/
+  - text: Matahari adalah bintang yang paling dekat dengan Bumi.
+    source: https://science.nasa.gov/sun/facts/
+  - text: Jupiter adalah planet terbesar. Namun, Matahari jauh lebih besar lagi!
+    source: https://spaceplace.nasa.gov/sun-heat/en/
+  - text: Matahari membuat cahaya dan panasnya sendiri.
+    source: https://spaceplace.nasa.gov/sun-heat/en/
+  - text: Ada pesawat luar angkasa yang pernah terbang sangat dekat dengan Matahari. Namanya Parker.
+    source: https://science.nasa.gov/mission/parker-solar-probe/
+  - text: Matahari membuat Bumi terang dan hangat.
+    source: https://spaceplace.nasa.gov/sun-heat/en/
+  - text: Tanpa Matahari, tidak akan ada makhluk hidup di Bumi.
+    source: https://spaceplace.nasa.gov/sun-heat/en/
+  - text: Planet yang paling dekat dengan Matahari adalah Merkurius.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Planet yang paling jauh dari Matahari adalah Neptunus.
+    source: https://science.nasa.gov/neptune/neptune-facts/

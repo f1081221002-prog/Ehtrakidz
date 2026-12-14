@@ -20,6 +20,7 @@ using UnityEngine.UI;
 /// Posisi (anchoredPosition) roket SEPENUHNYA dikendalikan dari luar
 /// (TabrakMeteorGameManager) -- X dikunci tetap, Y mengikuti drag user.
 /// </summary>
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Unity 7 siap: statis di sini aman/di-reset sendiri (lihat README)
 public class TabrakMeteorRocket : MonoBehaviour
 {
     [Header("REFERENCE - ISI MANUAL")]

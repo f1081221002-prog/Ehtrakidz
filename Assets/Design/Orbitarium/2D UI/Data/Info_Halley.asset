@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cf2d51cbc7c49e47b024ee46e51a20a, type: 3}
+  m_Name: Info_Halley
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.BodyInfo
+  bodyId: Halley
+  title: Komet Halley
+  shortDescription: Tamu langit tiap 76 tahun
+  portrait: {fileID: 21300000, guid: d31407628d516074fb7212797e4b3e5b, type: 3}
+  diameter: "15 \xD7 8 km"
+  revolution: "\xB1 76 tahun"
+  temperatureLabel: Suhu permukaan
+  temperature: Berubah-ubah
+  rotation: "\xB1 2 hari"
+  sunDistance: "\xB1 2,7 miliar km"
+  moonCount: 0
+  moonsDescription: 
+  satellites: []
+  trivia:
+  - text: Komet Halley adalah komet paling terkenal.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Komet Halley datang mendekati Bumi sekitar 76 tahun sekali.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Komet Halley terakhir terlihat dari Bumi pada tahun 1986.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Komet Halley akan datang lagi pada tahun 2061. Berapa umurmu nanti?
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Nama Halley diambil dari Edmond Halley, seorang ilmuwan dari Inggris.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Edmond Halley menebak kapan komet ini akan kembali. Tebakannya benar!
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Dulu orang mengira komet hanya lewat satu kali. Ternyata ada komet yang bisa kembali!
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Orang sudah melihat Komet Halley sejak lebih dari 2.000 tahun yang lalu.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Orang Tiongkok zaman dulu pernah mencatat kedatangan Komet Halley.
+    source: https://en.wikipedia.org/wiki/Halley%27s_Comet
+  - text: Dulu belum ada kertas. Ada orang yang mencatat Komet Halley di papan tanah liat!
+    source: https://en.wikipedia.org/wiki/Halley%27s_Comet
+  - text: Ada kain kuno dari Eropa yang bergambar Komet Halley.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Ada pelukis zaman dulu yang melukis komet seperti bintang berekor.
+    source: https://www.esa.int/Science_Exploration/Space_Science/Giotto_overview
+  - text: Bagian padat Komet Halley panjangnya sekitar 15 kilometer.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Bentuk Komet Halley mirip kacang tanah.
+    source: https://en.wikipedia.org/wiki/Halley%27s_Comet
+  - text: Bagian padat Komet Halley berwarna sangat gelap.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Komet Halley mengelilingi Matahari, sama seperti planet.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Komet Halley bergerak ke arah yang berlawanan dengan planet-planet.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Jalur Komet Halley sangat lonjong. Kadang dekat, kadang jauh sekali dari Matahari.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Komet Halley bisa pergi sangat jauh, sampai melewati Neptunus!
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Di dekat Matahari, Komet Halley bergerak sangat cepat.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Saat jauh dari Matahari, Komet Halley bergerak lebih lambat.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Setiap kali melewati Matahari, Komet Halley menjadi sedikit lebih kecil.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Debu dari Komet Halley bisa menjadi hujan meteor di Bumi.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Hujan meteor terlihat seperti banyak bintang jatuh di langit.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Setiap bulan Oktober, ada hujan meteor dari debu Komet Halley.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Setiap bulan Mei, juga ada hujan meteor dari debu Komet Halley.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Dulu sekali, Komet Halley pernah lewat cukup dekat dengan Bumi. Terlihat sangat terang!
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Planet-planet bisa menarik Komet Halley, sehingga waktu datangnya berubah sedikit.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Tahun 1986, beberapa negara mengirim pesawat luar angkasa ke Komet Halley.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Pesawat luar angkasa bernama Giotto pernah memotret Komet Halley dari dekat.
+    source: https://www.esa.int/Science_Exploration/Space_Science/Giotto_overview
+  - text: Saat mendekati Komet Halley, pesawat Giotto terkena banyak butiran debu.
+    source: https://www.esa.int/Science_Exploration/Space_Science/Giotto_overview
+  - text: Pesawat Giotto melihat gas dan debu menyembur dari Komet Halley.
+    source: https://www.esa.int/Science_Exploration/Space_Science/Giotto_overview
+  - text: Negara Jepang juga mengirim dua pesawat luar angkasa ke Komet Halley.
+    source: https://science.nasa.gov/solar-system/comets/1p-halley/
+  - text: Komet terbuat dari es dan debu.
+    source: https://science.nasa.gov/solar-system/comets/facts/
+  - text: Komet sering disebut bola salju kotor, karena esnya bercampur debu.
+    source: https://science.nasa.gov/solar-system/comets/facts/
+  - text: Bagian padat di tengah komet disebut inti.
+    source: https://science.nasa.gov/solar-system/comets/facts/
+  - text: Saat dekat Matahari, es di komet berubah menjadi gas.
+    source: https://spaceplace.nasa.gov/comets/en/
+  - text: Gas dan debu dari komet membentuk ekor yang panjang.
+    source: https://spaceplace.nasa.gov/comets/en/
+  - text: Komet punya dua ekor, yaitu ekor debu dan ekor gas.
+    source: https://spaceplace.nasa.gov/comets/en/
+  - text: Ekor debu komet berwarna putih.
+    source: https://spaceplace.nasa.gov/comets/en/
+  - text: Ekor gas komet berwarna kebiruan.
+    source: https://spaceplace.nasa.gov/comets/en/
+  - text: Ekor komet selalu mengarah menjauhi Matahari.
+    source: https://spaceplace.nasa.gov/comets/en/
+  - text: Ekor komet makin panjang saat komet makin dekat dengan Matahari.
+    source: https://spaceplace.nasa.gov/comets/en/
+  - text: Ekor komet bisa sangat panjang, sampai jutaan kilometer!
+    source: https://spaceplace.nasa.gov/comets/en/
+  - text: Saat jauh dari Matahari, komet tidak punya ekor.
+    source: https://spaceplace.nasa.gov/comets/en/
+  - text: Komet bukan bintang. Komet adalah bola es dan debu.
+    source: https://spaceplace.nasa.gov/comets/en/
+  - text: Komet sudah sangat tua. Umurnya hampir sama dengan Matahari.
+    source: https://spaceplace.nasa.gov/comets/en/
+  - text: Komet mungkin ikut membawa air ke Bumi pada zaman dahulu.
+    source: https://science.nasa.gov/solar-system/comets/facts/
+  - text: Orang zaman dulu menyebut komet sebagai bintang berambut panjang.
+    source: https://science.nasa.gov/solar-system/comets/facts/
+  - text: Komet Halley menyemburkan uap air saat dekat dengan Matahari.
+    source: https://en.wikipedia.org/wiki/Halley%27s_Comet

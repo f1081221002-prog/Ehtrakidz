@@ -13,9 +13,9 @@ using UnityEngine.UI;
 /// (hasil copy PouTap.unity) tidak pernah memengaruhi/menimpa mekanik
 /// Tap Pou yang asli lewat perubahan pada script yang sama.
 ///
-/// PREFAB PIECE DIPAKAI BERSAMA Tap Pou (PuzzlePiece_PouTap, prefab
+/// PREFAB PIECE DIPAKAI BERSAMA Tap Pou (PouTapPuzzlePiece, prefab
 /// "PuzzlePiece - Pou Tap") -- sprite, ukuran, dan JSON layout grid-nya
-/// PERSIS SAMA. PuzzlePiece_PouTap sendiri murni visual/data (tidak
+/// PERSIS SAMA. PouTapPuzzlePiece sendiri murni visual/data (tidak
 /// menangani input). Yang membedakan cara main Tap Pou vs Connect Pou
 /// hanyalah KOMPONEN INTERAKSI yang ditempel di atasnya:
 /// PuzzlePieceTapInput (tap, dipakai TapPouPuzzleManager) atau
@@ -38,8 +38,8 @@ public class ConnectPouPuzzleManager : MonoBehaviour
     private const int MinimumChainLength = 3;
 
     [Header("PREFAB")]
-    [Tooltip("Prefab piece yang SAMA dengan Tap Pou (PuzzlePiece_PouTap) -- hanya cara interaksinya yang berbeda (lihat PuzzlePieceDragInput).")]
-    [SerializeField] private PuzzlePiece_PouTap puzzlePrefab;
+    [Tooltip("Prefab piece yang SAMA dengan Tap Pou (PouTapPuzzlePiece) -- hanya cara interaksinya yang berbeda (lihat PuzzlePieceDragInput).")]
+    [SerializeField] private PouTapPuzzlePiece puzzlePrefab;
 
     [Header("PARENT PUZZLE")]
     [SerializeField] private RectTransform puzzleParent;
@@ -129,17 +129,17 @@ public class ConnectPouPuzzleManager : MonoBehaviour
     private RectTransform spawnParent;
     private Vector2 viewportOffset;
     private PuzzleLayout currentLayout;
-    private PuzzlePiece_PouTap[,] board;
+    private PouTapPuzzlePiece[,] board;
     private Vector2[,] cellPositions;
     private bool isBusy;
 
     // Chain (drag) state.
-    private readonly List<PuzzlePiece_PouTap> chain = new();
+    private readonly List<PouTapPuzzlePiece> chain = new();
     private string chainColorName;
     private bool isChaining;
 
     private PilganCollectFx collectFx;
-    private PuzzlePiece_PouTap currentSourcePiece;
+    private PouTapPuzzlePiece currentSourcePiece;
 
     // White trace line, drawn with a pool of stretched Image segments
     // (straight parts) plus a pool of round "joint" dots on top of every
@@ -193,7 +193,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
         int rows = currentLayout.rowsExpected;
         int columns = currentLayout.columns;
 
-        board = new PuzzlePiece_PouTap[rows, columns];
+        board = new PouTapPuzzlePiece[rows, columns];
         cellPositions = new Vector2[rows, columns];
 
         foreach (PuzzleItem item in currentLayout.items)
@@ -223,9 +223,9 @@ public class ConnectPouPuzzleManager : MonoBehaviour
             StartCoroutine(AnimateInitialDrop());
     }
 
-    private PuzzlePiece_PouTap SpawnPiece(int column, int row, string colorName)
+    private PouTapPuzzlePiece SpawnPiece(int column, int row, string colorName)
     {
-        PuzzlePiece_PouTap piece = Instantiate(puzzlePrefab, spawnParent);
+        PouTapPuzzlePiece piece = Instantiate(puzzlePrefab, spawnParent);
 
         RectTransform rect = RectOf(piece);
         rect.sizeDelta = new Vector2(135f, 135f);
@@ -241,11 +241,11 @@ public class ConnectPouPuzzleManager : MonoBehaviour
     }
 
     /// <summary>
-    /// PuzzlePiece_PouTap murni visual/data -- Connect Pou menempelkan
+    /// PouTapPuzzlePiece murni visual/data -- Connect Pou menempelkan
     /// PuzzlePieceDragInput sendiri di sini supaya piece yang sama tidak
     /// pernah tahu-menahu soal TapPouPuzzleManager.
     /// </summary>
-    private void AttachDragInput(PuzzlePiece_PouTap piece)
+    private void AttachDragInput(PouTapPuzzlePiece piece)
     {
         PuzzlePieceDragInput dragInput = piece.GetComponent<PuzzlePieceDragInput>();
 
@@ -255,7 +255,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
         dragInput.SetManager(this);
     }
 
-    private static RectTransform RectOf(PuzzlePiece_PouTap piece)
+    private static RectTransform RectOf(PouTapPuzzlePiece piece)
     {
         return piece.transform as RectTransform;
     }
@@ -270,7 +270,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
         {
             for (int col = 0; col < board.GetLength(1); col++)
             {
-                PuzzlePiece_PouTap piece = board[row, col];
+                PouTapPuzzlePiece piece = board[row, col];
 
                 if (piece == null)
                     continue;
@@ -294,7 +294,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
     // CHAIN / DRAG
     // ================================================================
 
-    public void BeginChain(PuzzlePiece_PouTap piece, PointerEventData eventData)
+    public void BeginChain(PouTapPuzzlePiece piece, PointerEventData eventData)
     {
         if (isBusy || piece == null)
             return;
@@ -309,7 +309,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
         UpdateDragPointer(eventData);
     }
 
-    public void TryExtendChain(PuzzlePiece_PouTap piece)
+    public void TryExtendChain(PouTapPuzzlePiece piece)
     {
         if (!isChaining || piece == null)
             return;
@@ -318,7 +318,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
         // the last piece -- standard "connect" chain behaviour.
         if (chain.Count >= 2 && chain[chain.Count - 2] == piece)
         {
-            PuzzlePiece_PouTap last = chain[chain.Count - 1];
+            PouTapPuzzlePiece last = chain[chain.Count - 1];
             chain.RemoveAt(chain.Count - 1);
             SetPieceSelected(last, false);
             return;
@@ -330,7 +330,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
         if (piece.ColorName != chainColorName)
             return;
 
-        PuzzlePiece_PouTap previous = chain[chain.Count - 1];
+        PouTapPuzzlePiece previous = chain[chain.Count - 1];
 
         if (!IsAdjacent(previous, piece))
             return;
@@ -361,12 +361,12 @@ public class ConnectPouPuzzleManager : MonoBehaviour
 
         isChaining = false;
 
-        List<PuzzlePiece_PouTap> matched =
+        List<PouTapPuzzlePiece> matched =
             chain.Count >= MinimumChainLength
-                ? new List<PuzzlePiece_PouTap>(chain)
+                ? new List<PouTapPuzzlePiece>(chain)
                 : null;
 
-        foreach (PuzzlePiece_PouTap piece in chain)
+        foreach (PouTapPuzzlePiece piece in chain)
             SetPieceSelected(piece, false);
 
         chain.Clear();
@@ -378,7 +378,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
 
     private void CancelChain()
     {
-        foreach (PuzzlePiece_PouTap piece in chain)
+        foreach (PouTapPuzzlePiece piece in chain)
         {
             if (piece != null)
                 SetPieceSelected(piece, false);
@@ -389,7 +389,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
         HideLine();
     }
 
-    private bool IsAdjacent(PuzzlePiece_PouTap a, PuzzlePiece_PouTap b)
+    private bool IsAdjacent(PouTapPuzzlePiece a, PouTapPuzzlePiece b)
     {
         int dc = Mathf.Abs(a.Column - b.Column);
         int dr = Mathf.Abs(a.Row - b.Row);
@@ -397,7 +397,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
         return dc + dr == 1;
     }
 
-    private void SetPieceSelected(PuzzlePiece_PouTap piece, bool selected)
+    private void SetPieceSelected(PouTapPuzzlePiece piece, bool selected)
     {
         if (piece == null)
             return;
@@ -531,7 +531,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
 
         List<Vector2> points = new(chain.Count + 1);
 
-        foreach (PuzzlePiece_PouTap piece in chain)
+        foreach (PouTapPuzzlePiece piece in chain)
             points.Add(RectOf(piece).anchoredPosition);
 
         if (livePointer.HasValue)
@@ -601,13 +601,13 @@ public class ConnectPouPuzzleManager : MonoBehaviour
     // MATCH -> REMOVE -> GRAVITY -> REFILL
     // ================================================================
 
-    private IEnumerator ProcessSuccessfulChain(List<PuzzlePiece_PouTap> matched)
+    private IEnumerator ProcessSuccessfulChain(List<PouTapPuzzlePiece> matched)
     {
         isBusy = true;
 
         // Sumber efek energi = piece TERAKHIR di chain (titik user
         // melepas drag) -- diambil SEBELUM piece-nya dihancurkan.
-        PuzzlePiece_PouTap sourcePiece = matched[matched.Count - 1];
+        PouTapPuzzlePiece sourcePiece = matched[matched.Count - 1];
         currentSourcePiece = sourcePiece;
 
         Vector3 sourceWorld =
@@ -622,7 +622,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
 
         HashSet<int> affectedColumns = new();
 
-        foreach (PuzzlePiece_PouTap piece in matched)
+        foreach (PouTapPuzzlePiece piece in matched)
         {
             if (piece == null)
                 continue;
@@ -633,7 +633,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
 
         yield return AnimateRemoval(matched);
 
-        foreach (PuzzlePiece_PouTap piece in matched)
+        foreach (PouTapPuzzlePiece piece in matched)
         {
             if (piece != null)
                 Destroy(piece.gameObject);
@@ -703,11 +703,11 @@ public class ConnectPouPuzzleManager : MonoBehaviour
         collectFx = PilganCollectFx.Attach(gameObject, puzzleParent);
     }
 
-    private IEnumerator AnimateRemoval(List<PuzzlePiece_PouTap> matched)
+    private IEnumerator AnimateRemoval(List<PouTapPuzzlePiece> matched)
     {
         List<(RectTransform rect, CanvasGroup group)> targets = new();
 
-        foreach (PuzzlePiece_PouTap piece in matched)
+        foreach (PouTapPuzzlePiece piece in matched)
         {
             if (piece == null)
                 continue;
@@ -780,11 +780,11 @@ public class ConnectPouPuzzleManager : MonoBehaviour
 
         foreach (int col in affectedColumns)
         {
-            List<PuzzlePiece_PouTap> remaining = new();
+            List<PouTapPuzzlePiece> remaining = new();
 
             for (int row = 0; row < rows; row++)
             {
-                PuzzlePiece_PouTap piece = board[row, col];
+                PouTapPuzzlePiece piece = board[row, col];
 
                 if (piece != null)
                     remaining.Add(piece);
@@ -796,7 +796,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
 
             for (int i = 0; i < remaining.Count; i++)
             {
-                PuzzlePiece_PouTap piece = remaining[i];
+                PouTapPuzzlePiece piece = remaining[i];
                 int newRow = emptyCount + i + 1;
 
                 board[newRow - 1, col] = piece;
@@ -815,7 +815,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
                     UnityEngine.Random.Range(0, MatchColors.Length)
                 ];
 
-                PuzzlePiece_PouTap piece = SpawnPiece(col + 1, row, colorName);
+                PouTapPuzzlePiece piece = SpawnPiece(col + 1, row, colorName);
                 RectTransform pieceRect = RectOf(piece);
 
                 Vector2 end = cellPositions[row - 1, col];
@@ -967,7 +967,7 @@ public class ConnectPouPuzzleManager : MonoBehaviour
         {
             for (int col = 0; col < columns; col++)
             {
-                PuzzlePiece_PouTap piece = board[row, col];
+                PouTapPuzzlePiece piece = board[row, col];
                 flat[row * columns + col] = piece != null ? piece.ColorName : string.Empty;
             }
         }
@@ -986,8 +986,8 @@ public class ConnectPouPuzzleManager : MonoBehaviour
             int rowA = a / columns, colA = a % columns;
             int rowB = b / columns, colB = b % columns;
 
-            PuzzlePiece_PouTap pieceA = board[rowA, colA];
-            PuzzlePiece_PouTap pieceB = board[rowB, colB];
+            PouTapPuzzlePiece pieceA = board[rowA, colA];
+            PouTapPuzzlePiece pieceB = board[rowB, colB];
 
             if (pieceA != null)
                 pieceA.SetPuzzleColor(flat[a]);

@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cf2d51cbc7c49e47b024ee46e51a20a, type: 3}
+  m_Name: Info_Mercury
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.BodyInfo
+  bodyId: Mercury
+  title: Merkurius
+  shortDescription: Planet kecil paling cepat
+  portrait: {fileID: 21300000, guid: f12f332fd85376a4d921331aa7b9bc7a, type: 3}
+  diameter: 4.879 km
+  revolution: 88 hari
+  temperatureLabel: Suhu permukaan
+  temperature: "427\xB0C (siang)\n-173\xB0C (malam)"
+  rotation: 59 hari
+  sunDistance: 58 juta km
+  moonCount: 0
+  moonsDescription: 
+  satellites: []
+  trivia:
+  - text: Merkurius adalah planet paling kecil di Tata Surya.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Merkurius adalah planet yang paling dekat dengan Matahari.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Merkurius hanya sedikit lebih besar daripada Bulan.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Merkurius adalah planet yang bergerak paling cepat.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Merkurius melaju jauh lebih cepat daripada pesawat terbang!
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Satu tahun di Merkurius hanya 88 hari. Di Bumi, satu tahun ada 365 hari.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Kalau tinggal di Merkurius, kamu berulang tahun setiap tiga bulan!
+    source: https://spaceplace.nasa.gov/all-about-mercury/en/
+  - text: Siang hari di Merkurius sangat panas. Lebih panas daripada air mendidih!
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Malam hari di Merkurius sangat dingin. Jauh lebih dingin daripada es!
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Merkurius paling dekat dengan Matahari, tetapi bukan yang terpanas. Planet terpanas adalah Venus.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Malam di Merkurius dingin karena tidak ada udara tebal yang menahan panas.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Dilihat dari Merkurius, Matahari tampak tiga kali lebih besar!
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Cahaya Matahari di Merkurius jauh lebih terang daripada di Bumi.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Kalau Bumi sebesar uang koin, Merkurius kira-kira sebesar biji jagung.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Cahaya Matahari hanya butuh sekitar 3 menit untuk sampai ke Merkurius.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Merkurius mengelilingi Matahari. Jalurnya lonjong seperti telur.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Kadang Merkurius dekat sekali dengan Matahari. Kadang letaknya agak jauh.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Merkurius berputar sangat lambat. Sekali berputar butuh 59 hari!
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Di beberapa tempat di Merkurius, Matahari terbit, tenggelam sebentar, lalu terbit lagi!
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Di Merkurius tidak ada pergantian musim seperti di Bumi.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Merkurius adalah planet berbatu, sama seperti Bumi.
+    source: https://spaceplace.nasa.gov/all-about-mercury/en/
+  - text: Ada empat planet berbatu, yaitu Merkurius, Venus, Bumi, dan Mars.
+    source: https://spaceplace.nasa.gov/all-about-mercury/en/
+  - text: Di dalam Merkurius ada bola logam yang sangat besar.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Permukaan Merkurius penuh kawah. Kawah adalah lubang besar di tanah.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Merkurius mirip Bulan, karena sama-sama punya banyak kawah.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Kawah di Merkurius terjadi karena ditabrak batu luar angkasa.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Kawah di Merkurius diberi nama seniman, pemusik, dan penulis terkenal.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Ada kawah di Merkurius yang memakai nama penulis buku anak-anak.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Ada kawah di Merkurius yang lebih lebar daripada panjang Pulau Jawa!
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Di Merkurius ada tebing yang sangat tinggi.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Dulu Merkurius mengerut sedikit, seperti buah yang mengering.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Kerutan di Merkurius berubah menjadi tebing.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Warna Merkurius abu-abu kecokelatan.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Di sekitar beberapa kawah Merkurius ada garis terang, seperti sinar.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Garis terang di Merkurius adalah bubuk batu yang terlempar saat tabrakan.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Merkurius sangat panas. Anehnya, di sana mungkin ada es!
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Es di Merkurius mungkin ada di dalam kawah yang selalu gelap.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Merkurius hampir tidak punya udara. Kita tidak bisa bernapas di sana.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Merkurius tidak punya satelit.
+    source: https://spaceplace.nasa.gov/all-about-mercury/en/
+  - text: Merkurius tidak punya cincin.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Merkurius bisa dilihat dari Bumi tanpa teleskop.
+    source: https://spaceplace.nasa.gov/all-about-mercury/en/
+  - text: Merkurius sulit dilihat karena letaknya dekat dengan Matahari yang terang.
+    source: https://spaceplace.nasa.gov/all-about-mercury/en/
+  - text: Belum pernah ada manusia yang pergi ke Merkurius.
+    source: https://spaceplace.nasa.gov/all-about-mercury/en/
+  - text: Pesawat luar angkasa pertama yang mengunjungi Merkurius bernama Mariner 10.
+    source: https://spaceplace.nasa.gov/all-about-mercury/en/
+  - text: Pesawat luar angkasa bernama MESSENGER pernah mengelilingi Merkurius.
+    source: https://spaceplace.nasa.gov/all-about-mercury/en/
+  - text: Merkurius jauh lebih kecil daripada Bumi.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Planet tetangga Merkurius adalah Venus.
+    source: https://spaceplace.nasa.gov/all-about-mercury/en/
+  - text: Merkurius terlalu panas dan terlalu dingin untuk makhluk hidup.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Merkurius punya magnet, tetapi sangat lemah.
+    source: https://science.nasa.gov/mercury/facts/
+  - text: Merkurius sudah sangat tua, hampir seumur Matahari.
+    source: https://science.nasa.gov/mercury/facts/

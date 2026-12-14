@@ -16,11 +16,16 @@
   "ArtMeshFaceDetail3",
   "ArtMeshFaceDetail2"
  ],
- "mouth": [
-  "ArtMeshMouthOpen",
-  "ArtMeshMouthOpen_lip_0",
-  "ArtMeshMouthOpen_lip_1"
+ "mouthCavity": [
+  "ArtMeshFaceDetail7"
  ],
+ "mouthLower": [
+  "ArtMeshFaceDetail6"
+ ],
+ "mouthDropK": 0.82,
+ "mouthRef": "ArtMeshFaceDetail5",
+ "mouthCurve": true,
+ "mouthTopPin": true,
  "iris": [
   "ArtMeshIridesR",
   "ArtMeshIridesL"
@@ -29,11 +34,26 @@
   "ArtMeshEyewhiteR",
   "ArtMeshEyewhiteL"
  ],
- "lid": [
+ "eyeLash": [
+  "ArtMeshEyelashR",
+  "ArtMeshEyelashL"
+ ],
+ "eyeClosed": [
   "ArtMeshFaceDetailR",
   "ArtMeshFaceDetailL"
  ],
+ "fxBlink": true,
+ "browGain": 0.3,
+ "exprGain": 1.0,
+ "mouthSmallGain": 1.45,
+ "closeHide": true,
+ "frownGain": 0.5,
+ "frownLimit": 0.25,
  "face": "ArtMeshFace",
- "neck": "ArtMeshFaceDetail5",
- "neckTail": "ArtMeshNeckwear2"
+ "neck": "ArtMeshFaceDetail8",
+ "neckTail": "ArtMeshNeckwear2",
+ "irisCenterX": 0.0,
+ "irisCenterY": 0.5,
+ "lookX": 1.05,
+ "lookY": 0.85
 }

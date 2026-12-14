@@ -17,6 +17,21 @@
 			"Name": "Angle Z"
 		},
 		{
+			"Id": "ParamBodyAngleX",
+			"GroupId": "ParamGroupBody",
+			"Name": "Body Angle X"
+		},
+		{
+			"Id": "ParamBodyAngleY",
+			"GroupId": "ParamGroupBody",
+			"Name": "Body Angle Y"
+		},
+		{
+			"Id": "ParamBodyAngleZ",
+			"GroupId": "ParamGroupBody",
+			"Name": "Body Angle Z"
+		},
+		{
 			"Id": "ParamEyeLOpen",
 			"GroupId": "ParamGroupEyes",
 			"Name": "Left Eye Open"
@@ -60,21 +75,6 @@
 			"Id": "ParamMouthOpenY",
 			"GroupId": "ParamGroupMouth",
 			"Name": "Mouth Open"
-		},
-		{
-			"Id": "ParamBodyAngleX",
-			"GroupId": "ParamGroupBody",
-			"Name": "Body Angle X"
-		},
-		{
-			"Id": "ParamBodyAngleY",
-			"GroupId": "ParamGroupBody",
-			"Name": "Body Angle Y"
-		},
-		{
-			"Id": "ParamBodyAngleZ",
-			"GroupId": "ParamGroupBody",
-			"Name": "Body Angle Z"
 		},
 		{
 			"Id": "ParamBreath",
@@ -130,14 +130,6 @@
 			"Name": "Head"
 		},
 		{
-			"Id": "PartExtra",
-			"Name": "Extra"
-		},
-		{
-			"Id": "PartBody",
-			"Name": "Body"
-		},
-		{
 			"Id": "PartHairBack",
 			"Name": "Back Hair"
 		},
@@ -152,6 +144,14 @@
 		{
 			"Id": "PartHeadAccessories",
 			"Name": "Head Accessories"
+		},
+		{
+			"Id": "PartExtra",
+			"Name": "Extra"
+		},
+		{
+			"Id": "PartBody",
+			"Name": "Body"
 		}
 	],
 	"CombinedParameters": [
@@ -160,12 +160,242 @@
 			"ParamAngleY"
 		],
 		[
-			"ParamEyeBallX",
-			"ParamEyeBallY"
-		],
-		[
 			"ParamBodyAngleX",
 			"ParamBodyAngleY"
+		],
+		[
+			"ParamEyeBallX",
+			"ParamEyeBallY"
 		]
+	],
+	"Drawables": [
+		{
+			"Id": "ArtMeshFaceDetail",
+			"Name": "facedetail 18"
+		},
+		{
+			"Id": "ArtMeshFaceDetail2",
+			"Name": "facedetail 17"
+		},
+		{
+			"Id": "ArtMeshFaceDetail3",
+			"Name": "facedetail 16"
+		},
+		{
+			"Id": "ArtMeshFaceDetail4",
+			"Name": "facedetail 15"
+		},
+		{
+			"Id": "ArtMeshHandwearL",
+			"Name": "handwear-l 7"
+		},
+		{
+			"Id": "ArtMeshHandwearL2",
+			"Name": "handwear-l 6"
+		},
+		{
+			"Id": "ArtMeshHandwearL3",
+			"Name": "handwear-l 5"
+		},
+		{
+			"Id": "ArtMeshHandwearL4",
+			"Name": "handwear-l 4"
+		},
+		{
+			"Id": "ArtMeshHandwearL5",
+			"Name": "handwear-l 3"
+		},
+		{
+			"Id": "ArtMeshHandwearL6",
+			"Name": "handwear-l 2"
+		},
+		{
+			"Id": "ArtMeshHandwearL7",
+			"Name": "handwear-l 1"
+		},
+		{
+			"Id": "ArtMeshHandwearR",
+			"Name": "handwear-r 7"
+		},
+		{
+			"Id": "ArtMeshHandwearR2",
+			"Name": "handwear-r 6"
+		},
+		{
+			"Id": "ArtMeshHandwearR3",
+			"Name": "handwear-r 5"
+		},
+		{
+			"Id": "ArtMeshHandwearR4",
+			"Name": "handwear-r 4"
+		},
+		{
+			"Id": "ArtMeshHandwearR5",
+			"Name": "handwear-r 3"
+		},
+		{
+			"Id": "ArtMeshHandwearR6",
+			"Name": "handwear-r 2"
+		},
+		{
+			"Id": "ArtMeshHandwearR7",
+			"Name": "handwear-r 1"
+		},
+		{
+			"Id": "ArtMeshFaceDetail5",
+			"Name": "facedetail 24"
+		},
+		{
+			"Id": "ArtMeshFaceDetail6",
+			"Name": "facedetail 23"
+		},
+		{
+			"Id": "ArtMeshFaceDetail7",
+			"Name": "facedetail 22"
+		},
+		{
+			"Id": "ArtMeshFaceDetail8",
+			"Name": "facedetail 21"
+		},
+		{
+			"Id": "ArtMeshFaceDetailL",
+			"Name": "facedetail-l 4"
+		},
+		{
+			"Id": "ArtMeshFaceDetailR",
+			"Name": "facedetail-r 4"
+		},
+		{
+			"Id": "ArtMeshFaceDetailL2",
+			"Name": "facedetail-l 3"
+		},
+		{
+			"Id": "ArtMeshFaceDetailR2",
+			"Name": "facedetail-r 3"
+		},
+		{
+			"Id": "ArtMeshEyebrowL",
+			"Name": "eyebrow-l"
+		},
+		{
+			"Id": "ArtMeshEyebrowR",
+			"Name": "eyebrow-r"
+		},
+		{
+			"Id": "ArtMeshFaceDetail9",
+			"Name": "facedetail 26"
+		},
+		{
+			"Id": "ArtMeshFaceDetail10",
+			"Name": "facedetail 25"
+		},
+		{
+			"Id": "ArtMeshFaceDetail11",
+			"Name": "facedetail 14"
+		},
+		{
+			"Id": "ArtMeshFaceDetail12",
+			"Name": "facedetail 13"
+		},
+		{
+			"Id": "ArtMeshFaceDetail13",
+			"Name": "facedetail 12"
+		},
+		{
+			"Id": "ArtMeshFaceDetail14",
+			"Name": "facedetail 11"
+		},
+		{
+			"Id": "ArtMeshFaceDetailL3",
+			"Name": "facedetail-l 6"
+		},
+		{
+			"Id": "ArtMeshFaceDetailL4",
+			"Name": "facedetail-l 5"
+		},
+		{
+			"Id": "ArtMeshEyelashL",
+			"Name": "eyelash-l"
+		},
+		{
+			"Id": "ArtMeshIridesL",
+			"Name": "irides-l"
+		},
+		{
+			"Id": "ArtMeshEyewhiteL",
+			"Name": "eyewhite-l"
+		},
+		{
+			"Id": "ArtMeshFaceDetailR3",
+			"Name": "facedetail-r 6"
+		},
+		{
+			"Id": "ArtMeshFaceDetailR4",
+			"Name": "facedetail-r 5"
+		},
+		{
+			"Id": "ArtMeshEyelashR",
+			"Name": "eyelash-r"
+		},
+		{
+			"Id": "ArtMeshIridesR",
+			"Name": "irides-r"
+		},
+		{
+			"Id": "ArtMeshEyewhiteR",
+			"Name": "eyewhite-r"
+		},
+		{
+			"Id": "ArtMeshFace",
+			"Name": "face"
+		},
+		{
+			"Id": "ArtMeshFaceDetailL5",
+			"Name": "facedetail-l 2"
+		},
+		{
+			"Id": "ArtMeshFaceDetailR5",
+			"Name": "facedetail-r 2"
+		},
+		{
+			"Id": "ArtMeshFaceDetail15",
+			"Name": "facedetail 9"
+		},
+		{
+			"Id": "ArtMeshFaceDetail16",
+			"Name": "facedetail 8"
+		},
+		{
+			"Id": "ArtMeshFaceDetail17",
+			"Name": "facedetail 7"
+		},
+		{
+			"Id": "ArtMeshFaceDetail18",
+			"Name": "facedetail 6"
+		},
+		{
+			"Id": "ArtMeshFaceDetail19",
+			"Name": "facedetail 5"
+		},
+		{
+			"Id": "ArtMeshFaceDetail20",
+			"Name": "facedetail 4"
+		},
+		{
+			"Id": "ArtMeshTopwear",
+			"Name": "topwear"
+		},
+		{
+			"Id": "ArtMeshFaceDetail21",
+			"Name": "facedetail 3"
+		},
+		{
+			"Id": "ArtMeshNeckwear",
+			"Name": "neckwear 1"
+		},
+		{
+			"Id": "ArtMeshFaceDetail22",
+			"Name": "facedetail 2"
+		}
 	]
 }

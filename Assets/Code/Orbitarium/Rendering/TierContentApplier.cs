@@ -6,11 +6,20 @@ namespace Ethrakidz.Orbitarium
     /// <summary>
     /// Menyesuaikan isi scene dengan tingkat grafis:
     /// Low = tanpa awan & cangkang atmosfer, cincin berlapis diganti mesh 1 lapis;
-    /// Medium = semua aktif; High = + peta siang Bumi 4K (dimuat dari Resources hanya saat High, dilepas saat turun).
+    /// Medium = semua aktif; High = + peta siang Bumi 4K serta Jupiter & Saturnus 4K
+    /// (dimuat dari Resources hanya saat High, dilepas saat turun).
+    /// Benda kecil tak beraturan (Phobos, Deimos, Proteus, Nereid, inti Halley) memakai mesh bentuknya sendiri,
+    /// dengan versi low-poly untuk Low dan untuk LOD ukuran layar.
     /// </summary>
+    // Setelah OrbitCameraController (100): LOD ukuran layar harus memakai posisi kamera frame INI. Kalau tidak,
+    // saat waktu berjalan cepat benda yang difokus (mis. Phobos) sudah pindah beberapa unit sementara kamera
+    // masih di posisi frame lalu → dianggap jauh/kecil → tertahan di mesh low-poly.
+    [DefaultExecutionOrder(200)]
     public class TierContentApplier : MonoBehaviour
     {
         private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
+        // Dibaca shader Matahari (OrbitariumNoise.hlsl): 1 = Rendah, jalur ringan (tanpa prominensa/fakula, noise 1 oktaf).
+        private static readonly int LowTierId = Shader.PropertyToID("_OrbitariumLowTier");
 
         [System.Serializable]
         public class RingSwap
@@ -18,6 +27,25 @@ namespace Ethrakidz.Orbitarium
             public MeshFilter filter;
             public Mesh fullMesh;
             public Mesh lowMesh;
+        }
+
+        /// <summary>Mesh bentuk tak beraturan: versi penuh (Medium/High) dan low-poly (Low/LOD).</summary>
+        [System.Serializable]
+        public class ShapeSwap
+        {
+            public MeshFilter filter;
+            public Mesh fullMesh;
+            public Mesh lowMesh;
+        }
+
+        /// <summary>Tekstur warna resolusi tinggi (Resources) yang hanya dipakai di High.</summary>
+        [System.Serializable]
+        public class HighResSwap
+        {
+            public MeshRenderer renderer;
+            [Tooltip("Path Resources tanpa ekstensi, mis. Orbitarium/Jupiter_Color_4k.")]
+            public string resourcePath;
+            [System.NonSerialized] public Texture2D loaded;
         }
 
         [SerializeField] private OrbitariumPipelineSwitcher switcher;
@@ -32,6 +60,18 @@ namespace Ethrakidz.Orbitarium
         {
             sphereFilters = filters; sphereFull = full; sphereLow = low;
         }
+
+        [Tooltip("Benda kecil tak beraturan: mesh bentuk sendiri (penuh / low-poly).")]
+        [SerializeField] private List<ShapeSwap> shapeSwaps = new List<ShapeSwap>();
+        public void ConfigureShapes(List<ShapeSwap> swaps) => shapeSwaps = swaps;
+
+        [Tooltip("Tekstur 4K tambahan khusus High (Jupiter, Saturnus).")]
+        [SerializeField] private List<HighResSwap> highResSwaps = new List<HighResSwap>();
+        public void ConfigureHighRes(List<HighResSwap> swaps) => highResSwaps = swaps;
+
+        /// <summary>Jumlah tekstur 4K tambahan yang sedang dimuat (untuk uji/diagnostik).</summary>
+        public int ExtraHighResLoaded { get; private set; }
+
         [SerializeField] private MeshRenderer earthBody;
         [Tooltip("Path Resources tekstur 4K Bumi (tanpa ekstensi).")]
         [SerializeField] private string earthHighResPath = "Orbitarium/Earth_Day_4k";
@@ -69,6 +109,7 @@ namespace Ethrakidz.Orbitarium
         {
             if (switcher != null) switcher.TierChanged -= Apply;
             ReleaseEarthHighRes();
+            ReleaseExtraHighRes();
         }
 
         private void LateUpdate()
@@ -99,6 +140,14 @@ namespace Ethrakidz.Orbitarium
                 if (r.filter.sharedMesh != target) r.filter.sharedMesh = target;
                 if (useLow) lowCount++;
             }
+            foreach (var s in shapeSwaps)
+            {
+                if (s == null || s.filter == null || s.fullMesh == null || s.lowMesh == null) continue;
+                bool useLow = IsSmall(s.filter.transform, s.filter.transform.lossyScale.x * 0.5f, camPos, pxPerUnitAt1, threshold, s.filter);
+                var target = useLow ? s.lowMesh : s.fullMesh;
+                if (s.filter.sharedMesh != target) s.filter.sharedMesh = target;
+                if (useLow) lowCount++;
+            }
             LowLodCount = lowCount;
         }
 
@@ -118,15 +167,53 @@ namespace Ethrakidz.Orbitarium
             tierNow = tier;
             lodLow.Clear();
             bool low = tier == GraphicsTier.Low;
+            Shader.SetGlobalFloat(LowTierId, low ? 1f : 0f);
             foreach (var go in mediumAndUp) if (go != null && go.activeSelf == low) go.SetActive(!low);
             foreach (var r in ringSwaps)
                 if (r != null && r.filter != null) r.filter.sharedMesh = low && r.lowMesh != null ? r.lowMesh : r.fullMesh;
             if (sphereFull != null && sphereLow != null)
                 foreach (var f in sphereFilters)
                     if (f != null) f.sharedMesh = low ? sphereLow : sphereFull;
+            foreach (var s in shapeSwaps)
+                if (s != null && s.filter != null && s.fullMesh != null)
+                    s.filter.sharedMesh = low && s.lowMesh != null ? s.lowMesh : s.fullMesh;
 
-            if (tier == GraphicsTier.High) LoadEarthHighRes();
-            else ReleaseEarthHighRes();
+            if (tier == GraphicsTier.High) { LoadEarthHighRes(); LoadExtraHighRes(); }
+            else { ReleaseEarthHighRes(); ReleaseExtraHighRes(); }
+        }
+
+        private void LoadExtraHighRes()
+        {
+            int n = 0;
+            foreach (var h in highResSwaps)
+            {
+                if (h == null || h.renderer == null || string.IsNullOrEmpty(h.resourcePath)) continue;
+                if (h.loaded == null)
+                {
+                    h.loaded = Resources.Load<Texture2D>(h.resourcePath);
+                    if (h.loaded == null) continue;
+                    // Blok yang ada (data gerhana) dipertahankan; hanya peta warna yang diganti.
+                    block ??= new MaterialPropertyBlock();
+                    h.renderer.GetPropertyBlock(block);
+                    block.SetTexture(BaseMapId, h.loaded);
+                    h.renderer.SetPropertyBlock(block);
+                }
+                n++;
+            }
+            ExtraHighResLoaded = n;
+        }
+
+        private void ReleaseExtraHighRes()
+        {
+            foreach (var h in highResSwaps)
+            {
+                if (h == null || h.loaded == null) continue;
+                // Blok dikosongkan (data gerhana diisi ulang EclipseShadowSystem pada frame berikutnya).
+                if (h.renderer != null) h.renderer.SetPropertyBlock(null);
+                Resources.UnloadAsset(h.loaded);
+                h.loaded = null;
+            }
+            ExtraHighResLoaded = 0;
         }
 
         private void LoadEarthHighRes()

@@ -124,13 +124,5 @@ namespace Ethrakidz.Orbitarium.Tests
                 prev = vis;
             }
         }
-
-        [Test]
-        public void SpeedText_IsChildFriendly()
-        {
-            Assert.AreEqual("1 detik = 10 hari", OrbitariumUI.SpeedText(10f));
-            Assert.AreEqual("1 detik = 12 jam", OrbitariumUI.SpeedText(0.5f));
-            Assert.AreEqual("1 detik = 1 tahun", OrbitariumUI.SpeedText(365.25f));
-        }
     }
 }

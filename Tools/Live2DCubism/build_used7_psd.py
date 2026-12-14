@@ -31,7 +31,9 @@ W, H = round(CW * SCALE), round(CH * SCALE)
 
 # mulut (px PSD): garis tertutup diambil dari gambar artist; kedalaman bukaan mengikuti bentuk gambar terbuka artist (3/4: kiri lebih dalam)
 MOUTH_X = (1139.0, 1231.0)
-MOUTH_DEPTH = ((1139, 0.5), (1146, 9), (1154, 17), (1164, 22.5), (1175, 24), (1187, 22.5), (1199, 18.5), (1211, 13), (1222, 7), (1231, 0.5))
+# kedalaman bukaan SIMETRIS terhadap tengah mulut (1185). Profil artist condong ke kiri (titik terdalam di 1175, sisi kanan landai):
+# saat tertawa (bukaan diregang) mulut jadi segitiga miring
+MOUTH_DEPTH = ((1139, 0.5), (1147, 8.5), (1156, 15.5), (1166, 20.5), (1176, 23.3), (1185, 24), (1194, 23.3), (1204, 20.5), (1214, 15.5), (1223, 8.5), (1231, 0.5))
 MOUTH_EDGE = (74.0, 30.0, 30.0); MOUTH_EDGE_W = 2.2
 TEETH_X = (1148.0, 1214.0)
 LIP_SAMPLE = 6
@@ -229,7 +231,7 @@ def mouth_open():
     cover = np.clip((ys - top[None, :]) * S_ / 2, 0, 1) * np.clip((bottom[None, :] - ys) * S_ / 2, 0, 1) * (d > 0.4)[None, :]
     t = np.clip((ys - mid[None, :]) / np.maximum(d[None, :], 1e-3), 0, 1)
     dark, tongue = _palette()
-    u = np.clip((xs - 1190.0) / 36.0, -1.6, 1.6)                                           # lidah agak ke kanan (sudut kiri gelap)
+    u = np.clip((xs - 1185.0) / 36.0, -1.6, 1.6)                                           # lidah agak ke kanan (sudut kiri gelap)
     ttop = 0.50 + 0.30 * u * u
     tw = np.clip((t - ttop[None, :]) / 0.06, 0, 1)
     shade = 1.0 - 0.14 * np.clip((t - ttop[None, :] - 0.06) / 0.5, 0, 1)

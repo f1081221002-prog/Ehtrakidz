@@ -3,6 +3,7 @@
     "rootNamespace": "Ethrakidz.Orbitarium.Tests",
     "references": [
         "Ethrakidz.Orbitarium",
+        "Unity.Mathematics",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -1,0 +1,140 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cf2d51cbc7c49e47b024ee46e51a20a, type: 3}
+  m_Name: Info_Mars
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.BodyInfo
+  bodyId: Mars
+  title: Mars
+  shortDescription: Planet merah berdebu
+  portrait: {fileID: 21300000, guid: ba304778dad50644bba10527accb4cf1, type: 3}
+  diameter: 6.779 km
+  revolution: 2 tahun (687 hari)
+  temperatureLabel: Suhu permukaan
+  temperature: "13\xB0C (siang)\n-86\xB0C (malam)"
+  rotation: 25 jam
+  sunDistance: 228 juta km
+  moonCount: 2
+  moonsDescription: Dua satelit kecil yang mirip kentang.
+  satellites:
+  - satelliteId: Phobos
+    displayName: Phobos
+    nameSizeOffset: 0
+    description: Bentuknya mirip kentang. Sehari bisa tiga kali mengelilingi Mars!
+    portrait: {fileID: 21300000, guid: 3690f9dc4f452f24ea1b7871b2343d8f, type: 3}
+    photo: {fileID: 21300000, guid: 634962030f17d634b84294df20f1cce3, type: 3}
+  - satelliteId: Deimos
+    displayName: Deimos
+    nameSizeOffset: 0
+    description: Satelit Mars yang paling kecil. Bentuknya juga tidak bulat.
+    portrait: {fileID: 21300000, guid: 0f1f9030cfd1df34194d63a5758416b4, type: 3}
+    photo: {fileID: 21300000, guid: f10bb4fff12537a4f9509f2b5d87650b, type: 3}
+  trivia:
+  - text: Mars disebut Planet Merah karena warnanya kemerahan.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Tanah Mars berwarna merah karena mengandung besi yang berkarat.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Mars adalah planet keempat dari Matahari.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Lebar Mars kira-kira setengah lebar Bumi.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Kalau Bumi sebesar uang koin, Mars kira-kira sebesar kancing baju.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Satu hari di Mars hampir sama dengan di Bumi, yaitu 24 jam lebih sedikit.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Satu tahun di Mars ada 687 hari. Hampir dua kali tahun di Bumi!
+    source: https://science.nasa.gov/mars/facts/
+  - text: Mars juga punya musim, seperti Bumi. Musimnya lebih lama.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Gunung api terbesar di Tata Surya ada di Mars!
+    source: https://science.nasa.gov/mars/facts/
+  - text: Gunung api terbesar di Mars bernama Olympus Mons.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Olympus Mons di Mars jauh lebih tinggi daripada gunung tertinggi di Bumi.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Gunung api di Mars sekarang sudah tidak meletus.
+    source: https://spaceplace.nasa.gov/all-about-mars/en/
+  - text: Mars punya jurang raksasa. Panjangnya hampir empat kali Pulau Jawa!
+    source: https://science.nasa.gov/mars/facts/
+  - text: Jurang raksasa di Mars bernama Valles Marineris.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Di kutub Mars ada es, sama seperti di kutub Bumi.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Dulu Mars punya sungai dan danau. Bekasnya masih terlihat sampai sekarang.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Dulu sekali, di Mars mungkin pernah terjadi banjir besar.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Sekarang sebagian besar air di Mars berupa es di bawah tanah.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Sekarang tidak ada laut atau sungai yang mengalir di Mars.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Manusia tidak bisa bernapas dengan udara Mars.
+    source: https://spaceplace.nasa.gov/all-about-mars/en/
+  - text: Udara Mars sangat tipis.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Langit Mars terlihat kemerahan karena banyak debu.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Di Mars ada badai debu. Kadang badainya menutupi hampir seluruh planet!
+    source: https://science.nasa.gov/mars/facts/
+  - text: Setelah badai besar di Mars, debunya bisa melayang selama berbulan-bulan.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Di Mars ada pusaran debu yang mirip angin puting beliung.
+    source: https://spaceplace.nasa.gov/all-about-mars/en/
+  - text: Mars seperti gurun yang sangat dingin.
+    source: https://spaceplace.nasa.gov/all-about-mars/en/
+  - text: Mars lebih dingin daripada Bumi karena lebih jauh dari Matahari.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Cahaya Matahari butuh sekitar 13 menit untuk sampai ke Mars.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Di Mars ada robot beroda yang dikirim dari Bumi!
+    source: https://science.nasa.gov/mars/facts/
+  - text: Belum ada manusia yang pergi ke Mars. Yang ada di sana hanya robot!
+    source: https://science.nasa.gov/mars/facts/
+  - text: Robot Curiosity mempelajari batu dan tanah di Mars.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Robot Perseverance mencari tanda makhluk hidup zaman dulu di Mars.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Pernah ada helikopter kecil yang terbang di Mars. Namanya Ingenuity.
+    source: https://spaceplace.nasa.gov/all-about-mars/en/
+  - text: Helikopter Ingenuity berhasil terbang 72 kali di Mars!
+    source: https://spaceplace.nasa.gov/all-about-mars/en/
+  - text: Ilmuwan ingin tahu apakah dulu pernah ada makhluk hidup di Mars.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Mars punya dua satelit kecil, yaitu Phobos dan Deimos.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Satelit Mars tidak bulat. Bentuknya mirip kentang!
+    source: https://science.nasa.gov/mars/facts/
+  - text: Phobos pelan-pelan makin dekat ke Mars.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Suatu hari nanti, masih lama sekali, Phobos bisa menabrak Mars.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Kalau Phobos pecah, Mars mungkin akan punya cincin!
+    source: https://science.nasa.gov/mars/facts/
+  - text: Phobos mengelilingi Mars tiga kali dalam sehari. Cepat sekali!
+    source: https://science.nasa.gov/mars/moons/facts/
+  - text: Deimos butuh sekitar 30 jam untuk mengelilingi Mars.
+    source: https://science.nasa.gov/mars/moons/facts/
+  - text: Di Phobos, tubuhmu akan terasa sangat ringan, hampir seperti melayang!
+    source: https://science.nasa.gov/mars/moons/facts/
+  - text: Di Phobos ada kawah yang sangat besar. Namanya Stickney.
+    source: https://science.nasa.gov/mars/moons/phobos/
+  - text: Deimos lebih kecil daripada Phobos.
+    source: https://science.nasa.gov/mars/moons/facts/
+  - text: Luas Mars hampir sama dengan luas seluruh daratan di Bumi.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Mars tidak punya cincin.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Mars adalah planet berbatu, sama seperti Bumi.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Planet tetangga Mars adalah Bumi dan Jupiter.
+    source: https://science.nasa.gov/mars/facts/
+  - text: Sinar Matahari di Mars lebih redup daripada di Bumi.
+    source: https://science.nasa.gov/mars/facts/

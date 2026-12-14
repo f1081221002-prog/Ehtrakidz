@@ -742,6 +742,10 @@ def face_under_hijab(a, x, y):
     slit = np.isin(lab, [i for i in range(1, n_) if st[i, 4] < 400 and st[i, 0] > 0 and st[i, 1] > 0])
     need = ((ring & hidden) | cv2.dilate(slit.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)) & (a[..., 3] < 250) & (rows > 1000)
     col = np.where((rows > 1270)[..., None], np.array(JAW_SHADE, np.float32), np.array(SKIN, np.float32))
+    # perpanjangan di balik hijab diberi WARNA HIJAB di atasnya (bukan warna kulit): kalau tepinya mengintip saat hijab bergeser / tekstur
+    # disaring, yang terlihat tetap kain, bukan noda warna kulit yang menempel di hijab
+    hcol = np.dstack([on_grid(np.array(hij)[..., c].astype(np.float32), hx, hy, w, h, x, y) for c in range(3)])
+    col = np.where((ring & hidden)[..., None], hcol, np.broadcast_to(col, hcol.shape))
     al = a[..., 3:4] / 255.0
     a[..., :3] = np.where(need[..., None], a[..., :3] * al + col * (1 - al), a[..., :3]); a[..., 3] = np.where(need, 255.0, a[..., 3])
     return crop_to(a, x, y)
@@ -753,7 +757,42 @@ def crop_to(a, x, y):
     return a[oy - y:oy - y + h0, ox - x:ox - x + w0]
 
 
+_FACE_RF = None
+BROW_RF = (14, 60)          # isi ulang di balik alis: pelebaran tapak, panjang pudar ke bawah
+BROW_FLAT = (45, 30)        # sisa bayangan merah muda di bawah alis: lebar goresan terbesar yang diratakan (px), jangkauan ke bawah alis (px)
+
+
+def brow_shade_flat(img, x, y):
+    """Goresan bayangan merah muda yang di gambar asli menempel di bawah alis (tampak sebagai coretan di dahi begitu alis bergerak) diratakan
+    ke warna kulit sekitarnya. Hanya di daerah alis sampai tepat di atas kelopak; garis tinta (tepi wajah) tidak disentuh."""
+    a = np.array(img).astype(np.float32); h, w = a.shape[:2]; k, reach = BROW_FLAT
+    base = cv2.morphologyEx(a[..., :3], cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    base = cv2.GaussianBlur(base, (0, 0), 6.0)
+    reg = np.zeros((h, w), np.float32)
+    for side in ("L", "R"):
+        b, bx, by = L(f"Eyebrow_{side}"); lid = np.array(EYE_GEO[side]["lid"], np.float32)
+        x0, x1 = bx - 30 - x, bx + b.width + 30 - x; y0 = by - 18 - y; y1 = min(by + b.height + reach, int(lid[:, 1].min()) - 6) - y
+        reg[max(y0, 0):max(y1, 0), max(x0, 0):max(x1, 0)] = 1.0
+    reg = cv2.GaussianBlur(reg, (0, 0), 7.0)
+    lumv = a[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
+    ink = cv2.dilate(((lumv < 150.0) | (a[..., 3] < 250)).astype(np.uint8), np.ones((13, 13), np.uint8)).astype(np.float32)
+    wgt = (reg * (1.0 - cv2.GaussianBlur(ink, (0, 0), 2.0)))[..., None]
+    a[..., :3] = a[..., :3] * (1 - wgt) + base * wgt
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+
+
 def face_clean():
+    """Face bersih + kulit di BALIK alis diisi ulang (sisa bentuk alis & bayangan yang menempel di bawahnya tampak begitu alis bergerak).
+    Semua pemakai Face (lapis wajah, bingkai kedip, dsb.) memakai versi yang sama supaya warnanya tetap cocok."""
+    global _FACE_RF
+    if _FACE_RF is None:
+        from brow_refill import refill_behind_brows
+        img, x, y = _face_clean_raw()
+        r = refill_behind_brows(img, x, y, [L("Eyebrow_L"), eyebrow_far()], grow=BROW_RF[0], down=BROW_RF[1], ink_lum=110.0)
+        _FACE_RF = (brow_shade_flat(r[0], x, y),) + tuple(r[1:])
+    return _FACE_RF[0].copy(), _FACE_RF[1], _FACE_RF[2]
+
+def _face_clean_raw():
     """Face tanpa sisa bulu mata di tepi kanan (tampak saat berkedip)."""
     global _face
     if _face is not None: return _face[0].copy(), _face[1], _face[2]
@@ -843,6 +882,30 @@ def clothes_front():
     return paste_at([split_clothes()[1], split_clothes()[0]])
 
 
+HIJAB_SIDE_ROWS = (1160.0, 1500.0)       # baris: tepi hijab kanan-layar yang di gambar asli tertutup pipi (terputus) disambung di sini
+HIJAB_SIDE_W = (4.0, 10.0)               # lebar strip di luar garis pipi: di kedua ujung, tambahan di tengah
+HIJAB_SIDE_INK = 4.6                     # tebal garis tepi luar strip
+
+
+def hijab_side():
+    """Strip hijab di BALIK wajah, sepanjang pipi kanan-layar. Di gambar asli tepi hijab kanan berhenti di setinggi mata lalu muncul lagi di
+    bawah dagu (pipi menutupinya), sehingga hijab tampak terputus. Strip ini menyambung keduanya: kain putih + garis tepi luar."""
+    f, fx_, fy_ = face_head(); F = np.array(f)[..., 3] > 128
+    y0, y1 = int(HIJAB_SIDE_ROWS[0]), int(HIJAB_SIDE_ROWS[1]); ys = np.arange(y0, y1 + 1)
+    xf = np.array([np.where(F[yy - fy_])[0].max() + fx_ for yy in ys], np.float32)
+    xf = cv2.GaussianBlur(xf.reshape(-1, 1), (0, 0), 6.0).ravel()
+    t = (ys - y0) / float(y1 - y0); d = HIJAB_SIDE_W[0] + HIJAB_SIDE_W[1] * np.sin(np.pi * t) ** 0.6
+    outer = np.stack([xf + d, ys], 1); inner = np.stack([xf - 16.0, ys], 1)
+    x = int(inner[:, 0].min()) - 6; y = y0 - 6; w = int(outer[:, 0].max()) + 8 - x; h = y1 - y0 + 12; k = 6
+    body = fill_poly(np.vstack([outer, inner[::-1]]), x, y, w, h, k=k)
+    ln = np.zeros((h * k, w * k), np.uint8)
+    cv2.polylines(ln, [np.round((outer - (x, y)) * k).astype(np.int32)], False, 255, int(HIJAB_SIDE_INK * k), cv2.LINE_AA)
+    ink = cv2.resize(ln, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
+    al = np.maximum(body, ink)[..., None]
+    rgb = np.array((250, 250, 251), np.float32) * (1 - ink[..., None]) + np.array(LINE_INK, np.float32) * ink[..., None]
+    return crop_visible(np.dstack([np.broadcast_to(rgb, (h, w, 3)), al[..., 0] * 255.0]), x, y)
+
+
 def hijab():
     i, x, y = split_clothes()[0]; return i.copy(), x, y
 
@@ -872,14 +935,32 @@ def S(name, src, role=None):
 
 
 
+BROW_FAR_CUT = 1690.0                    # dari kolom ini ke kanan gambar asli alis terpotong tepi hijab
+BROW_FAR_TIP = (1757.0, 1055.0)          # ujung ekor alis yang dilukis ulang (berada di balik hijab saat diam)
+
+
 def eyebrow_far():
-    """Alis kanan-layar: ujungnya di bawah tepi hijab memudar jadi noda kabur (sisa pemotongan) -> dipadatkan."""
-    im, x, y = L("Eyebrow_R"); a = np.array(im).astype(np.float32); cols = np.arange(a.shape[1]) + x
-    k = np.clip((cols - 1695.0) / 12.0, 0, 1)[None, :]
-    hard = np.clip((a[..., 3] - 60.0) * 2.0, 0, 255)
-    dark = np.clip((170.0 - lum(a)) / 50.0, 0, 1)
-    a[..., 3] = a[..., 3] * (1 - k) + hard * dark * k
-    a[..., :3] = a[..., :3] * (1 - (k * dark)[..., None]) + np.array((14, 12, 12), np.float32) * (k * dark)[..., None]
+    """Alis kanan-layar: di gambar asli ujung luarnya terpotong tepi hijab (tersisa potongan tumpul + noda kabur). Bagian dalam dipakai apa
+    adanya; dari BROW_FAR_CUT ke kanan dilukis ulang sebagai ekor yang meruncing melengkung turun, seperti alis kiri."""
+    im, x, y = L("Eyebrow_R"); pad = 60
+    a = np.pad(np.array(im).astype(np.float32), ((pad, pad), (pad, pad + 40), (0, 0))); x -= pad; y -= pad; h, w = a.shape[:2]
+    cols = np.arange(w) + x; rows = np.arange(h)[:, None] + y
+    solid = a[..., 3] > 128
+    def edge(c0):                                     # tepi atas & bawah alis asli di kolom c0
+        col = solid[:, int(c0 - x)]; r = np.where(col)[0]
+        return r.min() + y, r.max() + 1 + y
+    xs = np.arange(BROW_FAR_CUT - 34, BROW_FAR_CUT - 3, 4.0); tb = np.array([edge(c) for c in xs], np.float64)
+    kt = np.polyfit(xs, tb[:, 0], 1); kb = np.polyfit(xs, tb[:, 1], 1)                # arah tepi atas/bawah menjelang potongan
+    c0 = BROW_FAR_CUT - 4; t0 = np.polyval(kt, c0); b0 = np.polyval(kb, c0); tx, ty = BROW_FAR_TIP
+    def bez(p0, p1, p2, n=40):
+        t = np.linspace(0, 1, n)[:, None]; return (1 - t) ** 2 * np.array(p0) + 2 * (1 - t) * t * np.array(p1) + t ** 2 * np.array(p2)
+    d = 0.5 * (tx - c0)
+    top = bez((c0, t0), (c0 + d, t0 + kt[0] * d + 0.5), (tx, ty)); bot = bez((c0, b0), (c0 + d * 0.9, b0 + kb[0] * d * 0.9 + 3.0), (tx, ty))
+    tail = fill_poly(np.vstack([top, bot[::-1]]), x, y, w, h, k=6)
+    keep = np.clip((BROW_FAR_CUT - cols) / 3.0, 0, 1)[None, :]                         # gambar asli hanya sampai garis potong
+    al = np.maximum(a[..., 3] * keep, tail * 255.0)
+    ink = np.array((14, 12, 12), np.float32); wt = (tail * (1 - keep * (a[..., 3] > 128)))[..., None]
+    a[..., :3] = a[..., :3] * (1 - wt) + ink * wt; a[..., 3] = al
     return crop_visible(a, x, y)
 
 
@@ -889,6 +970,7 @@ STACK = (
      ("handwear-r 1", lambda: arm_merged("L"), "armR"),
      ("topwear 1", shirt, "clothes"),
      S("facedetail-r 2", "Ear_L"),
+     ("topwear 8", hijab_side, "braid"),                                # sambungan tepi hijab kanan, di balik pipi
      ("face", face_head, "face")]
     + eyes("R", "l") + eyes("L", "r")
     + [("facedetail 10", lower_lip, "mouthLower"),
@@ -919,7 +1001,16 @@ def bleed(img):
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
 
 
+PSD_OVERRIDE = os.path.join(ROOT, "Tools", "Live2DCubism", "overrides", "mcf3", "MCF3_Cubism.psd")
+
+
 def main():
+    # PSD hasil edit manual pengguna (hijab kanan, strip penyambung, rahang) dipakai apa adanya: skrip ini TIDAK menimpanya.
+    # Untuk kembali membangun dari skrip, pindahkan/ganti nama file override itu (roles.json dari bangun terakhir tetap dipakai).
+    if os.path.exists(PSD_OVERRIDE) and not os.environ.get("L2D_IGNORE_OVERRIDE"):
+        import shutil
+        os.makedirs(os.path.dirname(OUT), exist_ok=True); shutil.copyfile(PSD_OVERRIDE, OUT)
+        print("saved", OUT, "(PSD editan pengguna dari overrides/mcf3, tidak dibangun ulang)"); return
     psd = PSDImage.new("RGBA", (W, H))     # mode RGBA wajib (RGB mengubah alpha jadi mask layer)
     roles = {}
     for name, make, role in STACK:

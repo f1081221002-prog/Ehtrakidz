@@ -445,7 +445,7 @@ public class PilganGameManager : MonoBehaviour
     /// gambar puzzle (anak ke-0) diganti sprite Pelangi/Pecah Pixel dengan
     /// rasio aslinya, gelembung (anak ke-1) ikut seukuran kotak, dan semua
     /// Image dimatikan raycast-nya supaya puzzle tidak menghalangi drag.
-    /// PuzzlePiece_PouTap.Awake() sudah menimpa sprite dengan warna
+    /// PouTapPuzzlePiece.Awake() sudah menimpa sprite dengan warna
     /// bawaannya sebelum baris ini -- makanya sprite diganti SETELAH itu.
     /// </summary>
     private void PreparePiece(RectTransform root, Sprite sprite)

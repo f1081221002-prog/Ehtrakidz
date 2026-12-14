@@ -9,8 +9,8 @@ namespace Live2D.Cubism.Rendering
 {
     public interface ICubismVertexModifier
     {
-        /// <summary>Dipanggil sekali per update model, SEBELUM Wants/Modify. Data dinamis frame ini (semua drawable) - baca di sini, jangan menyalin dari drawable.</summary>
-        void BeginFrame(CubismDynamicDrawableData[] data);
+        /// <summary>Dipanggil sekali per update model, SEBELUM Wants/Modify. <paramref name="positions"/> = posisi vertex Core frame ini per drawable (indeks unmanaged; array dipakai ulang antar frame, jangan disimpan untuk frame berikutnya). Sejak SDK 5-r.6.1, CubismDynamicDrawableData.VertexPositions selalu null.</summary>
+        void BeginFrame(CubismDynamicDrawableData[] data, Vector3[][] positions);
 
         /// <summary>true bila drawable ber-indeks (unmanaged) ini dimodifikasi; renderer lalu dipaksa memperbarui mesh tiap frame.</summary>
         bool Wants(int unmanagedIndex);

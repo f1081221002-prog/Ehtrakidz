@@ -28,8 +28,8 @@
   "ArtMeshFaceDetail6"
  ],
  "mouthUpper": 0.36,
- "mouthLowerK": 0.64,
- "mouthDepth": 1.6,
+ "mouthLowerK": 0.8,
+ "mouthDepth": 1.3,
  "mouthTeethAt": [
   0.24,
   0.44
@@ -84,5 +84,18 @@
  ],
  "hairUp": [
   "ArtMeshFaceDetail2"
- ]
+ ],
+ "hairRootRow": 715.0,
+ "browGain": 0.3,
+ "browCrease": [
+  "ArtMeshFaceDetailR8",
+  "ArtMeshFaceDetailL8"
+ ],
+ "exprGain": 0.6,
+ "frownGain": 0.6,
+ "frownLimit": 0.3,
+ "mouthTopPin": true,
+ "irisCenterOff": true,
+ "lookX": 1.35,
+ "lookY": 1.3
 }

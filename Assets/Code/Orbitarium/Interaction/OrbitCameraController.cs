@@ -10,18 +10,19 @@ namespace Ethrakidz.Orbitarium
 {
     /// <summary>
     /// Kamera orbit untuk sentuh (Input System) dan mouse:
-    /// 1 jari / klik kiri = putar 360°, pinch / scroll = zoom, 2 jari / klik kanan = geser (pan),
+    /// 1 jari / klik kiri = putar 360° seperti Google Earth (permukaan mengikuti arah jari), pinch / scroll = zoom, 2 jari / klik kanan = geser (pan),
     /// ketuk / klik planet = fokus. Sentuhan yang dimulai di atas UI tidak menggerakkan kamera.
-    /// Saat fokus, arah kamera disimpan RELATIF terhadap arah Matahari sehingga sisi siang planet
-    /// tetap terlihat walaupun planet terus beredar.
+    /// Saat objek dipilih, kamera diarahkan ke sisi siangnya lalu DIAM terhadap ruang (hanya ikut berpindah bersama objek),
+    /// sehingga putaran objek terlihat. Kamera tidak boleh ikut arah Matahari: di waktu cepat lajunya hampir sama dengan
+    /// putaran Bumi yang ditampilkan, jadi Bumi tampak tidak berputar.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DefaultExecutionOrder(100)]
     public class OrbitCameraController : MonoBehaviour
     {
         [Header("Tampilan penuh")]
-        [Tooltip("Jarak kamera = radius orbit terjauh (aphelion) × nilai ini. 2,1 → seluruh orbit masuk FOV 60° pada pitch 45°, layar 16:9.")]
-        [SerializeField] private float overviewDistanceFactor = 2.1f;
+        [Tooltip("Jarak kamera = radius orbit terjauh (aphelion) × nilai ini. 2,55 → seluruh orbit tampak di atas Panel Seleksi (FOV 60°, pitch 45°).")]
+        [SerializeField] private float overviewDistanceFactor = 2.55f;
         [SerializeField] private float overviewPitch = 45f;
         [SerializeField] private float overviewYaw = 0f;
 
@@ -43,11 +44,20 @@ namespace Ethrakidz.Orbitarium
         [SerializeField] private float focusPitch = 15f;
         [Tooltip("Sudut kamera dari arah Matahari saat fokus komet berekor (90 = tegak lurus ekor).")]
         [SerializeField] private float cometSideAngle = 95f;
-        [Tooltip("Geser objek ke atas (fraksi tinggi layar) agar tidak tertutup panel tombol di bawah.")]
-        [SerializeField] private float framingOffsetY = 0.08f;
+        [Tooltip("Geser tampilan penuh ke atas (fraksi tinggi layar) agar tidak tertutup Panel Seleksi di bawah.")]
+        [SerializeField] private float framingOffsetY = 0.115f;
 
         [Header("Kepekaan")]
-        [SerializeField] private float rotateDegreesPerScreen = 360f;
+        [SerializeField] private float rotateDegreesPerScreen = 540f;
+        [Tooltip("Saat objek didekati: permukaan bergerak sekian kali gerak jari (1 = menempel di jari).")]
+        [SerializeField] private float closeUpGain = 2.5f;
+        [Tooltip("Kepekaan terendah saat sangat dekat, sebagai bagian dari kepekaan penuh.")]
+        [SerializeField, Range(0f, 1f)] private float closeUpMinimum = 0.5f;
+        [Tooltip("Kecepatan kamera menyusul jari saat diusap (makin besar makin langsung).")]
+        [SerializeField] private float dragSmoothing = 30f;
+        [Tooltip("Rem luncuran setelah jari diangkat (makin besar makin cepat berhenti).")]
+        [SerializeField] private float glideDamping = 4.5f;
+        [SerializeField] private float glideMaxDegreesPerSecond = 180f;
         [SerializeField] private float wheelZoomSpeed = 0.0015f;
         [SerializeField] private float smoothing = 10f;
         [SerializeField] private float tapMaxPixels = 14f;
@@ -59,14 +69,24 @@ namespace Ethrakidz.Orbitarium
         private Camera cam;
         private PlanetBody[] planets = Array.Empty<PlanetBody>();
         private Transform sun;
+        private SunBody sunBody;
 
         // Status yang diinginkan (input) dan status tampil (dihaluskan).
         private float yaw, pitch, distance;
         private float curYaw, curPitch, curDistance;
         private Vector3 pivotOffset, curPivot;
-        private bool sunRelative;           // yaw = azimut Matahari + yaw (saat fokus)
+        private bool aimAtDaySide;          // fokus baru: yaw masih diukur dari arah Matahari, diubah ke arah dunia sekali
         private Transform target;
         private float targetRadius;
+        private float targetExtent;         // radius termasuk cincin/ekor yang harus masuk bingkai
+        private Rect? frame;                // daerah layar untuk objek fokus; null = seluruh layar
+        private float baseDistance, fitScale = 1f;
+        private Vector2 curShift;           // letak pivot di layar (-1..1 dari tengah)
+        private float curFit;               // log pengali mundur supaya objek muat di bingkai
+        [Tooltip("Lama objek bergeser ke bingkai baru (ke tengah / ke samping panel); mulai dan berhenti pelan.")]
+        [SerializeField] private float frameMoveSeconds = 0.75f;
+        private Vector2 shiftFrom, shiftTo;
+        private float fitFrom, fitTo, frameT = 1f;
         [SerializeField] private float focusTransitionSeconds = 0.8f;
         private Vector3 transitionFrom;
         private float transitionT = 1f;     // 0..1; 1 = pivot menempel tepat di target
@@ -76,6 +96,9 @@ namespace Ethrakidz.Orbitarium
         private Vector2 mouseDownPos; private float mouseDownTime; private bool mouseDragging; private bool mouseOverUiAtDown;
         private float lastPinch;
         private Vector2 lastMid;
+        private bool held;                  // pandangan sedang dipegang jari/mouse
+        private Vector2 frameTurn;          // putaran (yaw, pitch) dari usapan frame ini
+        private Vector2 glide;              // kecepatan putar usapan, derajat/detik
 
         private SatelliteBody[] satellites = Array.Empty<SatelliteBody>();
         private AsteroidBelt belt;
@@ -86,7 +109,12 @@ namespace Ethrakidz.Orbitarium
         public IFocusTarget CurrentFocus => currentFocus;
         public PlanetBody TargetPlanet => target != null ? target.GetComponent<PlanetBody>() : null;
         public bool IsFocused => target != null;
+        /// <summary>False = ketukan tidak memilih objek (mis. saat objek lain disembunyikan).</summary>
+        public bool CanPick { get; set; } = true;
         public float Distance => curDistance;
+        /// <summary>Radius tampil objek fokus, dan radius termasuk cincin/ekornya.</summary>
+        public float TargetRadius => targetRadius;
+        public float TargetExtent => targetExtent;
         public Vector3 Pivot => curPivot;
         public event Action<Transform> FocusChanged;
 
@@ -97,7 +125,7 @@ namespace Ethrakidz.Orbitarium
             cam = GetComponent<Camera>();
             planets = FindObjectsByType<PlanetBody>(FindObjectsInactive.Exclude);
             Array.Sort(planets, (a, b) => a.Data.orderFromSun.CompareTo(b.Data.orderFromSun));
-            var sunBody = FindAnyObjectByType<SunBody>();
+            sunBody = FindAnyObjectByType<SunBody>();
             sun = sunBody != null ? sunBody.transform : null;
             satellites = FindObjectsByType<SatelliteBody>(FindObjectsInactive.Exclude);
             belt = FindAnyObjectByType<AsteroidBelt>();
@@ -133,9 +161,9 @@ namespace Ethrakidz.Orbitarium
         public void ShowOverview()
         {
             SetTarget(null, null);
-            sunRelative = false;
             yaw = overviewYaw; pitch = overviewPitch; distance = overviewDistance;
             pivotOffset = Vector3.zero;
+            RestartFit();
         }
 
         public void FocusOn(PlanetBody planet) => FocusOn((IFocusTarget)planet);
@@ -148,9 +176,10 @@ namespace Ethrakidz.Orbitarium
             float r = focus.FocusRadius;
             float ring = focus.BrightRingOuterRadii;   // hanya cincin terang (Saturnus) yang harus muat penuh
             targetRadius = r;
+            targetExtent = r * Mathf.Max(1f, ring);
             distance = r * (ring > 0f ? Mathf.Max(focusDistanceInRadii, ring * 2.7f) : focusDistanceInRadii);
-            sunRelative = true;
-            yaw = focusSunAngle;    // relatif terhadap arah Matahari → sisi siang
+            aimAtDaySide = true;
+            yaw = focusSunAngle;    // dari arah Matahari → sisi siang
             pitch = focusPitch;
             var comet = focus.FocusTransform.GetComponent<CometTail>();
             if (comet != null)
@@ -158,10 +187,60 @@ namespace Ethrakidz.Orbitarium
                 comet.UpdateTail();
                 // Komet aktif: bingkai memuat koma + ekor; dilihat dari samping (ekor menjauhi Matahari, tidak memendek).
                 distance = Mathf.Max(distance, comet.FramingRadius * focusDistanceInRadii);
+                targetExtent = Mathf.Max(targetExtent, comet.FramingRadius);
                 if (comet.TailActivity > 0f) { yaw = cometSideAngle; pitch = 25f; }
             }
             pivotOffset = Vector3.zero;
+            RestartFit();
         }
+
+        /// <summary>Fokus menurut bodyId (Sun, Mercury, ..., Ceres, ..., Halley). False jika tidak ada.</summary>
+        public bool FocusOnBody(string bodyId)
+        {
+            if (bodyId == "Sun") { FocusOnSun(); return sun != null; }
+            foreach (var p in planets) if (p.Data.bodyId == bodyId) { FocusOn(p); return true; }
+            return false;
+        }
+
+        /// <summary>Fokus menurut satelliteId. False jika tidak ada.</summary>
+        public bool FocusOnSatellite(string satelliteId)
+        {
+            foreach (var s in satellites) if (s.Data.satelliteId == satelliteId) { FocusOn(s); return true; }
+            return false;
+        }
+
+        /// <summary>
+        /// Daerah layar (viewport 0..1) tempat objek fokus ditampilkan, mis. ruang kosong di samping panel informasi.
+        /// Kamera mundur secukupnya jika objek tidak muat. Null = tampilan penuh.
+        /// </summary>
+        public void SetFrame(Rect? area)
+        {
+            frame = area;
+            Refit();
+        }
+
+        private void RestartFit()
+        {
+            baseDistance = distance;
+            fitScale = 1f;
+            Refit();
+        }
+
+        private void Refit()
+        {
+            float fit = 1f;
+            if (frame.HasValue && target != null && baseDistance > 0f)
+            {
+                const float margin = 0.92f;
+                float size = Mathf.Min(frame.Value.width * cam.aspect, frame.Value.height) * margin;   // dalam tinggi layar
+                fit = Mathf.Max(1f, targetExtent / (Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * size * baseDistance));
+            }
+            distance *= fit / fitScale;   // zoom pengguna tetap terjaga saat bingkai berubah
+            fitScale = fit;
+        }
+
+        private Vector2 DesiredShift() =>
+            frame.HasValue ? frame.Value.center * 2f - Vector2.one : new Vector2(0f, framingOffsetY * 2f);
 
         /// <summary>Sabuk asteroid → kamera dikunci ke Ceres.</summary>
         public void FocusOnAsteroidBelt()
@@ -174,17 +253,22 @@ namespace Ethrakidz.Orbitarium
             if (sun == null) return;
             SetTarget(sun, null);
             targetRadius = settings != null ? settings.sunDisplayRadius : 7f;
+            targetExtent = targetRadius;
             distance = targetRadius * 4f;
-            sunRelative = false;
             pitch = 20f;
             pivotOffset = Vector3.zero;
+            RestartFit();
         }
 
         /// <summary>Lompat langsung ke posisi yang diinginkan (tanpa transisi).</summary>
         public void SnapImmediately()
         {
-            curYaw = EffectiveYaw(); curPitch = pitch; curDistance = distance;
+            AimAtDaySide();
+            curYaw = yaw; curPitch = pitch; curDistance = distance;
             curPivot = DesiredPivot();
+            curShift = shiftTo = DesiredShift();
+            curFit = fitTo = Mathf.Log(fitScale);
+            frameT = 1f;
             transitionT = 1f;
             Apply();
         }
@@ -245,8 +329,12 @@ namespace Ethrakidz.Orbitarium
 
         private void Update()
         {
+            bool wasHeld = held;
+            held = false;
+            frameTurn = Vector2.zero;
             HandleTouches();
             HandleMouse();
+            Glide(wasHeld);
             distance = Mathf.Clamp(distance, MinDistanceNow(), maxDistance);
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
         }
@@ -254,10 +342,15 @@ namespace Ethrakidz.Orbitarium
         private void LateUpdate()
         {
             float k = 1f - Mathf.Exp(-smoothing * Time.unscaledDeltaTime);
-            float desiredYaw = EffectiveYaw();
-            curYaw = Mathf.LerpAngle(curYaw, desiredYaw, k);
-            curPitch = Mathf.Lerp(curPitch, pitch, k);
-            curDistance = Mathf.Exp(Mathf.Lerp(Mathf.Log(curDistance), Mathf.Log(distance), k));
+            AimAtDaySide();
+            // Usapan diikuti hampir langsung; perpindahan fokus tetap halus.
+            float turnK = held || glide != Vector2.zero ? 1f - Mathf.Exp(-dragSmoothing * Time.unscaledDeltaTime) : k;
+            curYaw = Mathf.LerpAngle(curYaw, yaw, turnK);
+            curPitch = Mathf.Lerp(curPitch, pitch, turnK);
+            // Zoom pengguna mengikuti jari dengan cepat; perpindahan bingkai (geser + mundur) punya kurva sendiri.
+            float zoom = Mathf.Lerp(Mathf.Log(curDistance) - curFit, Mathf.Log(distance / fitScale), k);
+            MoveFrame();
+            curDistance = Mathf.Exp(zoom + curFit);
             // Pivot: transisi berdurasi tetap menuju posisi target SAAT INI (target boleh bergerak cepat),
             // lalu menempel tepat tanpa tertinggal.
             if (transitionT < 1f)
@@ -268,6 +361,24 @@ namespace Ethrakidz.Orbitarium
             }
             else curPivot = DesiredPivot();
             Apply();
+        }
+
+        /// <summary>Geser objek ke bingkai baru: kecepatan dan percepatannya nol di awal dan akhir, jadi tidak terasa patah.</summary>
+        private void MoveFrame()
+        {
+            Vector2 shift = DesiredShift();
+            float fit = Mathf.Log(fitScale);
+            if ((shift - shiftTo).sqrMagnitude > 1e-5f || Mathf.Abs(fit - fitTo) > 1e-3f)
+            {
+                shiftFrom = curShift; fitFrom = curFit;
+                frameT = 0f;
+            }
+            shiftTo = shift; fitTo = fit;
+            // Frame yang tersendat (mis. saat semua objek mulai digambar lagi) memperlambat, bukan membuat lompatan.
+            if (frameT < 1f) frameT = Mathf.Min(1f, frameT + Mathf.Min(Time.unscaledDeltaTime, 1f / 30f) / Mathf.Max(0.05f, frameMoveSeconds));
+            float e = frameT * frameT * frameT * (frameT * (frameT * 6f - 15f) + 10f);
+            curShift = Vector2.LerpUnclamped(shiftFrom, shiftTo, e);
+            curFit = Mathf.LerpUnclamped(fitFrom, fitTo, e);
         }
 
         // ---------------- Input ----------------
@@ -297,6 +408,7 @@ namespace Ethrakidz.Orbitarium
 
             if (active == 1)
             {
+                held = t0.phase != UnityEngine.InputSystem.TouchPhase.Ended && t0.phase != UnityEngine.InputSystem.TouchPhase.Canceled;
                 Rotate(t0.delta);
                 lastPinch = 0f;
             }
@@ -306,10 +418,11 @@ namespace Ethrakidz.Orbitarium
                 Vector2 mid = (t0.screenPosition + t1.screenPosition) * 0.5f;
                 if (lastPinch > 0f && pinch > 1f)
                 {
-                    distance *= lastPinch / pinch;
+                    Zoom(lastPinch / pinch);
                     Pan(mid - lastMid);
                 }
                 lastPinch = pinch; lastMid = mid;
+                glide = Vector2.zero;
             }
         }
 
@@ -333,6 +446,7 @@ namespace Ethrakidz.Orbitarium
             Vector2 delta = mouse.delta.ReadValue();
             if (mouse.leftButton.isPressed)
             {
+                held = true;
                 if ((pos - mouseDownPos).magnitude > tapMaxPixels) mouseDragging = true;
                 if (mouseDragging) Rotate(delta);
             }
@@ -341,14 +455,51 @@ namespace Ethrakidz.Orbitarium
                 TapAt(pos);
 
             float wheel = mouse.scroll.ReadValue().y;
-            if (Mathf.Abs(wheel) > 0.01f && !IsOverUI(pos)) distance *= Mathf.Exp(-wheel * wheelZoomSpeed * (Mathf.Abs(wheel) < 10f ? 120f : 1f));
+            if (Mathf.Abs(wheel) > 0.01f && !IsOverUI(pos)) Zoom(Mathf.Exp(-wheel * wheelZoomSpeed * (Mathf.Abs(wheel) < 10f ? 120f : 1f)));
         }
 
-        private void Rotate(Vector2 deltaPixels)
+        /// <summary>
+        /// Putar pandangan seperti Google Earth: usap ke atas → objek berputar ke atas, usap ke kanan → ke kanan.
+        /// Saat objek didekati putarannya lebih halus, tetapi tidak pernah di bawah <see cref="closeUpMinimum"/>.
+        /// </summary>
+        public void Rotate(Vector2 deltaPixels)
         {
             float degPerPixel = rotateDegreesPerScreen / Mathf.Max(1, Screen.width);
-            yaw += deltaPixels.x * degPerPixel;
-            pitch += deltaPixels.y * degPerPixel;
+            if (target != null)
+            {
+                float surface = Mathf.Max(curDistance - targetRadius, targetRadius * 0.1f);
+                float pixelsPerRadian = targetRadius / surface * Screen.height * 0.5f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                degPerPixel = Mathf.Clamp(closeUpGain * Mathf.Rad2Deg / pixelsPerRadian, degPerPixel * closeUpMinimum, degPerPixel);
+            }
+            Turn(new Vector2(deltaPixels.x, -deltaPixels.y) * degPerPixel);
+        }
+
+        /// <summary>Kalikan jarak kamera (kurang dari 1 = mendekat).</summary>
+        public void Zoom(float distanceFactor) => distance *= distanceFactor;
+
+        private void Turn(Vector2 degrees)
+        {
+            yaw += degrees.x;
+            pitch += degrees.y;
+            frameTurn += degrees;
+        }
+
+        /// <summary>Setelah jari diangkat, putaran meluncur sebentar lalu berhenti. Menyentuh lagi menghentikannya.</summary>
+        private void Glide(bool wasHeld)
+        {
+            float dt = Time.unscaledDeltaTime;
+            if (dt <= 0f) return;
+            if (held)
+            {
+                if (!wasHeld) glide = Vector2.zero;
+                // Rata-rata singkat: jari yang diam dulu sebelum diangkat tidak meluncur.
+                glide = Vector2.Lerp(glide, Vector2.ClampMagnitude(frameTurn / dt, glideMaxDegreesPerSecond), 1f - Mathf.Exp(-20f * dt));
+                return;
+            }
+            if (glide == Vector2.zero) return;
+            Turn(glide * dt);
+            glide *= Mathf.Exp(-glideDamping * dt);
+            if (glide.sqrMagnitude < 1f) glide = Vector2.zero;
         }
 
         private void Pan(Vector2 deltaPixels)
@@ -360,7 +511,7 @@ namespace Ethrakidz.Orbitarium
 
         private void TapAt(Vector2 screenPos)
         {
-            if (IsOverUI(screenPos)) return;
+            if (!CanPick || IsOverUI(screenPos)) return;
             var hit = PickAt(screenPos);
             if (hit == null) return;
             var focus = FocusTargetOf(hit);
@@ -372,6 +523,9 @@ namespace Ethrakidz.Orbitarium
         private void SetTarget(Transform t, IFocusTarget focus)
         {
             currentFocus = focus;
+            glide = Vector2.zero;
+            aimAtDaySide = false;
+            if (sunBody != null) sunBody.SetLightTarget(focus is SatelliteBody moon ? moon.Parent : focus as PlanetBody);
             SatelliteBody.FocusedTransform = t;   // satelit/planet induk yang difokus selalu tampil
             if (target == t) return;
             target = t;
@@ -385,27 +539,31 @@ namespace Ethrakidz.Orbitarium
 
         private Vector3 DesiredPivot() => (target != null ? target.position : Vector3.zero) + pivotOffset;
 
-        /// <summary>Yaw dunia. Saat fokus planet, yaw diukur dari arah planet→Matahari.</summary>
-        private float EffectiveYaw()
+        /// <summary>Sekali per fokus, setelah posisi objek diperbarui: ubah yaw dari "terhadap Matahari" menjadi arah dunia.</summary>
+        private void AimAtDaySide()
         {
-            if (!sunRelative || target == null) return yaw;
+            if (!aimAtDaySide || target == null) return;
+            aimAtDaySide = false;
             Vector3 toSun = (sun != null ? sun.position : Vector3.zero) - target.position;
-            float sunAz = Mathf.Atan2(toSun.x, toSun.z) * Mathf.Rad2Deg;
-            return sunAz + yaw;
+            yaw += Mathf.Atan2(toSun.x, toSun.z) * Mathf.Rad2Deg;
         }
 
         private void Apply()
         {
             if (cam == null) cam = GetComponent<Camera>();
-            // Pitch positif = kamera di atas bidang orbit; arah horizontal = yaw (saat fokus: ke arah Matahari ± sudut).
+            // Pitch positif = kamera di atas bidang orbit; arah horizontal = yaw (arah dunia).
             Quaternion rot = Quaternion.Euler(-curPitch, curYaw, 0f);
             Vector3 offset = rot * Vector3.forward * curDistance;   // dari pivot ke kamera
             transform.position = curPivot + offset;
             transform.rotation = Quaternion.LookRotation(-offset, Vector3.up);
-            // Bingkai: arahkan pandangan sedikit di bawah pivot → objek tampil di atas tengah layar.
-            float h = 2f * curDistance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * framingOffsetY;
-            transform.rotation = Quaternion.LookRotation(curPivot - transform.up * h - transform.position, Vector3.up);
             cam.nearClipPlane = Mathf.Clamp(curDistance * 0.01f, 0.03f, 5f);
+            // Bingkai: gambar digeser lewat matriks proyeksi (lens shift), bukan dengan memutar kamera.
+            // Objek tetap tepat di sumbu pandang, jadi bola tetap bulat walaupun tampil di tepi layar.
+            cam.ResetProjectionMatrix();
+            var projection = cam.projectionMatrix;
+            projection.m02 = -curShift.x;
+            projection.m12 = -curShift.y;
+            cam.projectionMatrix = projection;
         }
 
         private void TryPick(Transform t, float radius, float markerPx, float scale, Vector2 screenPos, ref Transform best, ref float bestD)

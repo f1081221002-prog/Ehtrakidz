@@ -30,6 +30,7 @@ using UnityEngine.UI;
 /// tempat dua awan saling menumpuk, hasilnya bisa sedikit berbeda karena
 /// Unity tidak merantai pembagian bertingkat seperti Photoshop.
 /// </summary>
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Unity 7 siap: statis di sini aman/di-reset sendiri (lihat README)
 public class CloudDivideBlend : MonoBehaviour
 {
     [Tooltip("Image yang ada TEPAT DI BELAKANG awan-awan ini (mis. 'BG').")]
