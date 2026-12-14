@@ -125,10 +125,8 @@ namespace Ethrakidz.Live2D
         [SerializeField] float[] values = new float[(int)L2D.Count];
         [SerializeField, HideInInspector] bool defaultsApplied;
 
-        readonly Dictionary<string, Live2DPart> parts = new Dictionary<string, Live2DPart>();
         float[] lastValues = new float[(int)L2D.Count];
         bool initialized;
-        bool firstApply = true;
         Rect rigRect;
 
         // ---- cache per frame ----
@@ -157,7 +155,6 @@ namespace Ethrakidz.Live2D
             }
         }
 
-        public bool TryGetPart(string partName, out Live2DPart part) { return parts.TryGetValue(partName, out part); }
 
         void Reset()
         {
@@ -184,19 +181,8 @@ namespace Ethrakidz.Live2D
             if (values == null || values.Length != (int)L2D.Count || !defaultsApplied) ResetToDefaults();
             if (lastValues == null || lastValues.Length != values.Length) lastValues = new float[values.Length];
 
-            parts.Clear();
             rigRect = rigRoot.rect;
-            foreach (var p in rigRoot.GetComponentsInChildren<Live2DPart>(true))
-            {
-                parts[p.gameObject.name] = p;
-                Vector3 local = rigRoot.InverseTransformPoint(p.transform.position);
-                p.centerChar = new Vector2(local.x - rigRect.xMin, rigRect.yMax - local.y);
-            }
-
-            WireAll();
-            foreach (var p in parts.Values) p.bound = true;
             initialized = true;
-            firstApply = true;
         }
 
         // =====================================================================
@@ -220,63 +206,7 @@ namespace Ethrakidz.Live2D
             gy = values[(int)L2D.EyeBallY];
             mouth = Mathf.Clamp01(values[(int)L2D.MouthOpenY]);
             form = values[(int)L2D.MouthForm];
-
-            ulong changed = 0;
-            if (force || firstApply) changed = ~0UL;
-            else
-            {
-                for (int i = 0; i < values.Length; i++)
-                    if (Mathf.Abs(values[i] - lastValues[i]) > 1e-4f) changed |= 1UL << i;
-            }
-            Array.Copy(values, lastValues, values.Length);
-            firstApply = false;
-
-            UpdateAlphas();
-
-            if (changed != 0)
-            {
-                foreach (var p in parts.Values)
-                    if ((p.depMask & changed) != 0) p.MarkDirty();
-            }
         }
-
-        // Nama part disusun sekali (bukan tiap frame) agar tidak membuat sampah memori.
-        static readonly string[][] EyeNames =
-        {
-            new[] { "Eye_White_L", "Iris_L", "Pupil_L", "Eye_Highlight_L", "Eyelid_Upper_L", "Eyelid_Lower_L", "Eye_Closed_L" },
-            new[] { "Eye_White_R", "Iris_R", "Pupil_R", "Eye_Highlight_R", "Eyelid_Upper_R", "Eyelid_Lower_R", "Eye_Closed_R" },
-        };
-
-        void UpdateAlphas()
-        {
-            // --- mata ---
-            for (int s = 0; s < 2; s++)
-            {
-                float open = s == 0 ? openL : openR;
-                float ballA = SmoothStep(0.0f, 0.10f, open);
-                float lidA = SmoothStep(0.02f, 0.22f, open);
-                float closedA = 1f - SmoothStep(0.05f, 0.35f, open);
-                var n = EyeNames[s];
-                Alpha(n[0], ballA); Alpha(n[1], ballA); Alpha(n[2], ballA); Alpha(n[3], ballA);
-                Alpha(n[4], lidA); Alpha(n[5], lidA);
-                Alpha(n[6], closedA);
-            }
-
-            // --- mulut: Mouth_Open (di bawah) muncul, lalu Mouth_Original (di atas) memudar ---
-            Alpha("Mouth_Open", 0f);   // plat 'terbuka' digantikan rongga dinamis + rahang turun
-            Alpha("Mouth_Original", 1f);
-            Alpha("Mouth_Inner_Open", SmoothStep(0.0f, 0.08f, mouth));
-            // Cadangan (tidak dipakai di rig dasar; sudah tergambar di plat mulut)
-            Alpha("Mouth_Inner", 0f);
-            Alpha("Upper_Lip", 0f);
-            Alpha("Lower_Lip", 0f);
-        }
-
-        void Alpha(string partName, float a)
-        {
-            if (parts.TryGetValue(partName, out var p)) p.SetAlpha(a);
-        }
-
         // =====================================================================
         //  DEFORMER BUILDING BLOCKS
         // =====================================================================
@@ -367,174 +297,6 @@ namespace Ethrakidz.Live2D
                 float chest = Bell((p.y - t.chestY) / t.chestHalfH);
                 p.x = t.torsoCx + (p.x - t.torsoCx) * (1f + breath * t.breathExpand * chest);
             }
-            return p;
-        }
-
-        // =====================================================================
-        //  WIRING
-        // =====================================================================
-
-        static ulong Bits(params L2D[] ps)
-        {
-            ulong m = 0;
-            foreach (var p in ps) m |= 1UL << (int)p;
-            return m;
-        }
-
-        static readonly ulong HeadBits = Bits(L2D.AngleX, L2D.AngleY, L2D.AngleZ);
-        static readonly ulong BodyBits = Bits(L2D.BodyAngleX, L2D.BodyAngleZ, L2D.Breath);
-
-        void Wire(string partName, Func<Vector2, Vector2> f, ulong deps)
-        {
-            if (!parts.TryGetValue(partName, out var part)) return;
-            part.deform = f;
-            part.depMask = deps | BodyBits;
-        }
-
-        void WireAll()
-        {
-            var t = tuning;
-
-            // ---------------- badan ----------------
-            Wire("Clothes", p => Body(UpperFollow(p)), HeadBits);
-            Wire("Collar", p => Body(UpperFollow(p)), HeadBits);
-            Wire("Collar_Front", p => Body(UpperFollow(p)), HeadBits);   // harus IDENTIK dengan Collar
-            Wire("Ribbon", p => Body(Bend(p, t.ribbonRoot, t.ribbonLen, values[(int)L2D.Ribbon], 1.5f)), Bits(L2D.Ribbon));
-            Wire("Neck", NeckChain, HeadBits | Bits(L2D.MouthOpenY));
-
-            // ---------------- lengan ----------------
-            WireArm("L", t.shoulderL, t.wristL, L2D.ArmL, L2D.HandL);
-            WireArm("R", t.shoulderR, t.wristR, L2D.ArmR, L2D.HandR);
-
-            // ---------------- kepala ----------------
-            Wire("Head_Fill", p => Body(HeadTilt(FaceWarp(p), 1f)), HeadBits);
-            Wire("Ear_L", p => Body(HeadTilt(FaceWarp(p), 1f)), HeadBits);
-            Wire("Ear_R", p => Body(HeadTilt(FaceWarp(p), 1f)), HeadBits);
-            Wire("Face", p => Body(HeadTilt(FaceWarp(p), 1f)), HeadBits | Bits(L2D.MouthOpenY));
-
-            // ---------------- rambut depan ----------------
-            Wire("Front_Hair", p => Body(HeadTilt(FaceWarp(Bend(p, t.frontHairRoot, t.frontHairLen, values[(int)L2D.HairFront], 1.6f)), 1f)), HeadBits | Bits(L2D.HairFront));
-            Wire("Bangs", p => Body(HeadTilt(FaceWarp(Bend(p, t.bangsRoot, t.bangsLen, values[(int)L2D.HairBangs], 1.6f)), 1f)), HeadBits | Bits(L2D.HairBangs));
-            Wire("Hair_Strands", p => Body(HeadTilt(FaceWarp(Bend(p, t.strandsRoot, t.strandsLen, values[(int)L2D.HairStrands], 1.6f)), 1f)), HeadBits | Bits(L2D.HairStrands));
-            Wire("Side_Hair_L", p => NeckChain(Bend(p, t.sideLRoot, t.sideLLen, values[(int)L2D.HairSideL], 1.2f)), HeadBits | Bits(L2D.HairSideL, L2D.MouthOpenY));
-            Wire("Side_Hair_R", p => NeckChain(Bend(p, t.sideRRoot, t.sideRLen, values[(int)L2D.HairSideR], 1.2f)), HeadBits | Bits(L2D.HairSideR, L2D.MouthOpenY));
-            Wire("Hair_Accessory", p => Body(HeadTilt(FaceWarp(Bend(p, t.accessoryRoot, t.accessoryLen, values[(int)L2D.HairAccessory], 1.0f)), 1f)), HeadBits | Bits(L2D.HairAccessory));
-
-            // ---------------- alis ----------------
-            Wire("Eyebrow_L", p => Body(HeadTilt(FaceWarp(BrowLocal(p, t.browLCenter, L2D.BrowLY, L2D.BrowLAngle, -1f)), 1f)), HeadBits | Bits(L2D.BrowLY, L2D.BrowLAngle));
-            Wire("Eyebrow_R", p => Body(HeadTilt(FaceWarp(BrowLocal(p, t.browRCenter, L2D.BrowRY, L2D.BrowRAngle, +1f)), 1f)), HeadBits | Bits(L2D.BrowRY, L2D.BrowRAngle));
-
-            // ---------------- mata ----------------
-            WireEye("L", 0);
-            WireEye("R", 1);
-
-            // ---------------- mulut ----------------
-            ulong mouthDeps = HeadBits | Bits(L2D.MouthOpenY, L2D.MouthForm);
-            Wire("Mouth_Original", p => Body(HeadTilt(FaceWarp(MouthFormWarp(p)), 1f)), HeadBits | Bits(L2D.MouthForm, L2D.MouthOpenY));
-            Wire("Mouth_Open", p => Body(HeadTilt(FaceWarp(MouthFormWarp(p)), 1f)), HeadBits | Bits(L2D.MouthForm, L2D.MouthOpenY));
-            Wire("Mouth_Inner_Open", p => Body(HeadTilt(FaceWarp(MouthFormWarp(MouthInnerScale(p))), 1f)), mouthDeps);
-            Wire("Mouth_Inner", p => Body(HeadTilt(FaceWarp(p), 1f)), HeadBits | Bits(L2D.MouthOpenY));
-            Wire("Upper_Lip", p => Body(HeadTilt(FaceWarp(p), 1f)), HeadBits | Bits(L2D.MouthOpenY));
-            Wire("Lower_Lip", p => Body(HeadTilt(FaceWarp(p), 1f)), HeadBits | Bits(L2D.MouthOpenY));
-        }
-
-        void WireArm(string side, Vector2 shoulder, Vector2 wrist, L2D armParam, L2D handParam)
-        {
-            // deg positif = tangan bergerak ke kanan layar (lawan jarum jam untuk lengan yang menggantung)
-            Func<Vector2, Vector2> shoulderRot = p => UpperFollow(RotateCW(p, shoulder, -values[(int)armParam]));
-            ulong d = Bits(armParam, handParam) | HeadBits;
-            Wire("Sleeve_" + side, p => Body(shoulderRot(p)), d);
-            Wire("Arm_" + side, p => Body(shoulderRot(p)), d);
-            Wire("Hand_" + side, p => Body(shoulderRot(RotateCW(p, wrist, -values[(int)handParam]))), d);
-        }
-
-        Vector2 BrowLocal(Vector2 p, Vector2 center, L2D yParam, L2D angParam, float innerSign)
-        {
-            float by = values[(int)yParam];
-            float ang = values[(int)angParam];
-            if (ang != 0f)
-            {
-                // ang>0 (sedih): ujung dalam naik. Alis kiri-layar: ujung dalam = kanan => berlawanan jarum jam.
-                p = RotateCW(p, center, innerSign * ang * tuning.browAngleDeg);
-            }
-            p.y -= by * tuning.browRise;
-            return p;
-        }
-
-        void WireEye(string k, int s)
-        {
-            var t = tuning;
-            bool L = s == 0;
-            float closedY = L ? t.eyeLClosedY : t.eyeRClosedY;
-            float upperDrop = L ? t.eyeLUpperDrop : t.eyeRUpperDrop;
-            float lowerRise = L ? t.eyeLLowerRise : t.eyeRLowerRise;
-            L2D openParam = L ? L2D.EyeLOpen : L2D.EyeROpen;
-            ulong d = HeadBits | Bits(openParam, L2D.EyeBallX, L2D.EyeBallY);
-
-            Func<Vector2, Vector2> face = p => Body(HeadTilt(FaceWarp(p), 1f));
-            Func<float> open = () => Mathf.Clamp01(values[(int)openParam]);
-
-            // Jendela mata (juga berfungsi sebagai mask): menyusut ke garis mata tertutup.
-            Wire("Eye_White_" + k, p =>
-            {
-                p.y = closedY + (p.y - closedY) * open();
-                return face(p);
-            }, d);
-
-            // Iris/pupil/highlight bergerak mengikuti gaze di dalam mask. Tidak ikut menyusut: kelopaklah yang menutup.
-            Func<float, Func<Vector2, Vector2>> ball = k2 => p =>
-            {
-                p.x += values[(int)L2D.EyeBallX] * t.gazeX * k2;
-                p.y -= values[(int)L2D.EyeBallY] * t.gazeY * k2;
-                p.y += (1f - open()) * t.irisDropOnClose * k2;
-                return face(p);
-            };
-            Wire("Iris_" + k, ball(1f), d);
-            Wire("Pupil_" + k, ball(1.12f), d);
-            Wire("Eye_Highlight_" + k, ball(0.55f), d);
-
-            Wire("Eyelid_Upper_" + k, p =>
-            {
-                float o = open();
-                p.y += upperDrop * (1f - o);
-                p.y -= values[(int)L2D.EyeBallY] * t.gazeY * 0.3f * o; // kelopak ikut menatap atas/bawah
-                return face(p);
-            }, d);
-
-            Wire("Eyelid_Lower_" + k, p =>
-            {
-                p.y += lowerRise * (1f - open());
-                return face(p);
-            }, d);
-
-            Wire("Eye_Closed_" + k, face, HeadBits);
-        }
-
-        Vector2 MouthFormWarp(Vector2 p)
-        {
-            if (form == 0f) return p;
-            var t = tuning;
-            float u = (p.x - t.mouthCenter.x) / t.mouthHalfSize.x;
-            float v = (p.y - t.mouthCenter.y) / t.mouthHalfSize.y;
-            // Bobot jatuh ke 0 di tepi plat sehingga sambungan dengan Face tidak bergeser.
-            float w = SmoothStep(0f, 0.3f, 1f - Mathf.Abs(u)) * SmoothStep(0f, 0.3f, 1f - Mathf.Abs(v));
-            if (w <= 0f) return p;
-            p.y -= form * t.mouthCornerLift * u * u * w;
-            p.x = t.mouthCenter.x + (p.x - t.mouthCenter.x) * (1f + form * t.mouthWiden * w);
-            return p;
-        }
-
-        Vector2 MouthInnerScale(Vector2 p)
-        {
-            float m = Mathf.Clamp01(mouth);
-            float e = Smooth01(m / 0.9f);
-            float sy = Mathf.Lerp(0.12f, tuning.mouthInnerMaxScaleY, e);
-            float sx = Mathf.Lerp(1f, tuning.mouthInnerMaxScaleX, e);
-            float pivot = tuning.mouthInnerPivotY;
-            float cx = tuning.mouthCenter.x;
-            p.y = pivot + (p.y - pivot) * sy;
-            p.x = cx + (p.x - cx) * sx;
-            p.y += m * 4f;   // bibir bawah ikut rahang
             return p;
         }
 

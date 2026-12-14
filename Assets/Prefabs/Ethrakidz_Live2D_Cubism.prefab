@@ -14,7 +14,6 @@ GameObject:
   - component: {fileID: 534425510120635393}
   - component: {fileID: 6896401580322064218}
   - component: {fileID: 431166274271325819}
-  - component: {fileID: 5898442875849148221}
   - component: {fileID: 952452869736258813}
   m_Layer: 5
   m_Name: Ethrakidz_Live2D_Cubism
@@ -271,6 +270,12 @@ MonoBehaviour:
   swayFrontHair: 0
   swayAccessory: 0
   talkOnStart: 1
+  motionStyle: 0
+  emotion: 0
+  emotionFade: 0.45
+  poseHold: {x: 1.8, y: 4.2}
+  poseRange: 1
+  emotionPresets: []
   physicsEnabled: 1
   hairBack:
     freq: 1.5
@@ -340,21 +345,6 @@ MonoBehaviour:
   tiltDuration: 3.6
   nodChance: 0.6
   externalTick: 0
---- !u!114 &5898442875849148221
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3239202328935190973}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bd8dfafadc5fd1b46b191c00ae8c6f40, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Ethrakidz.Live2D.Live2DDebugPanel
-  animator: {fileID: 431166274271325819}
-  visible: 1
-  guiScale: 0
 --- !u!114 &952452869736258813
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -376,6 +366,9 @@ MonoBehaviour:
   background: {r: 0, g: 0, b: 0, a: 0}
   targetFrameRate: 60
   smoothTime: 1
+  smoothMinify: 1
+  mipBias: 0
+  rtAntiAliasing: 1
   headGain: 1
   bodyGain: 1
   tiltGain: 0.45
@@ -390,4 +383,6 @@ MonoBehaviour:
   ribbonStrength: 1
   hairStrength: 1
   neckLock: 1
+  dangleSwing: 1
   lidClamp: 1
+  tearsEnabled: 1

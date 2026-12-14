@@ -11,10 +11,17 @@ Shader "Unlit/BlendMode/Blit"
     {
         [PerRendererData] _MainTex ("Texture", 2D) = "white" {}
         [PerRendererData] _ReversedZ("_Reversed_Z", Int) = 0
+
+        // Blend settings. The defaults are the premultiplied composite this shader has always done;
+        // a plain copy sets One / Zero so the destination is replaced instead of composited onto.
+        _SrcColor("Source Color", Int) = 1
+        _DstColor("Destination Color", Int) = 10
+        _SrcAlpha("Source Alpha", Int) = 1
+        _DstAlpha("Destination Alpha", Int) = 10
     }
     SubShader
     {
-        Blend   One OneMinusSrcAlpha, One OneMinusSrcAlpha
+        Blend   [_SrcColor][_DstColor], [_SrcAlpha][_DstAlpha]
 
         Tags {
             "Queue" = "Transparent"
@@ -37,6 +44,7 @@ Shader "Unlit/BlendMode/Blit"
             #pragma fragment frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "../CubismCG.cginc"
 
             struct Attributes
             {
@@ -54,8 +62,10 @@ Shader "Unlit/BlendMode/Blit"
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
-            CBUFFER_START(UnityPerMaterial)
+            CUBISM_MATERIAL_TEXTURES_BEGIN
             sampler2D _MainTex;
+
+            CUBISM_MATERIAL_VARIABLES_BEGIN
             float4 _MainTex_ST;
 
             CBUFFER_END

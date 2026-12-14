@@ -1,0 +1,80 @@
+# Aturan penamaan kode C# Ethrakidz.
+# Dibaca oleh VS Code (C# Dev Kit), Visual Studio, Rider, dan alat AI.
+# Pelanggaran tampil sebagai peringatan IDE1006 di editor kode. Unity Console tidak terpengaruh.
+#
+# Konvensi bahasa: nama minigame boleh berbahasa Indonesia (TabrakMeteor, Rumpang, KartuKebenaran),
+# lalu diikuti peran teknisnya dalam bahasa Inggris (GameManager, Card, AnswerTile).
+#
+# PENTING untuk mengganti nama:
+# - Ganti nama file .cs lewat Unity (bukan Explorer) supaya GUID tetap dan scene tidak putus.
+# - Nama file harus sama dengan nama kelas MonoBehaviour di dalamnya.
+# - Field [SerializeField]/public yang diganti nama wajib diberi
+#   [UnityEngine.Serialization.FormerlySerializedAs("namaLama")] agar nilai di Inspector tidak hilang.
+# - Method yang dipanggil tombol/UnityEvent di scene (mis. ChangeExpression, PlayAnimation) jangan diganti nama.
+
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+
+# ---- Gaya penamaan ----
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+dotnet_naming_style.camel_case.capitalization = camel_case
+dotnet_naming_style.i_prefix.capitalization = pascal_case
+dotnet_naming_style.i_prefix.required_prefix = I
+
+# ---- Kelompok simbol ----
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_symbols.types.applicable_kinds = class, struct, enum, delegate
+dotnet_naming_symbols.members.applicable_kinds = method, property, event
+dotnet_naming_symbols.const_fields.applicable_kinds = field
+dotnet_naming_symbols.const_fields.required_modifiers = const
+dotnet_naming_symbols.static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.static_readonly_fields.required_modifiers = static, readonly
+dotnet_naming_symbols.instance_fields.applicable_kinds = field
+dotnet_naming_symbols.instance_fields.applicable_accessibilities = *
+dotnet_naming_symbols.locals.applicable_kinds = parameter, local
+
+# ---- Aturan (urutan penting: yang lebih khusus di atas) ----
+dotnet_naming_rule.interfaces_i.symbols = interfaces
+dotnet_naming_rule.interfaces_i.style = i_prefix
+dotnet_naming_rule.interfaces_i.severity = warning
+
+dotnet_naming_rule.types_pascal.symbols = types
+dotnet_naming_rule.types_pascal.style = pascal_case
+dotnet_naming_rule.types_pascal.severity = warning
+
+dotnet_naming_rule.members_pascal.symbols = members
+dotnet_naming_rule.members_pascal.style = pascal_case
+dotnet_naming_rule.members_pascal.severity = warning
+
+dotnet_naming_rule.const_pascal.symbols = const_fields
+dotnet_naming_rule.const_pascal.style = pascal_case
+dotnet_naming_rule.const_pascal.severity = warning
+
+dotnet_naming_rule.static_readonly_pascal.symbols = static_readonly_fields
+dotnet_naming_rule.static_readonly_pascal.style = pascal_case
+dotnet_naming_rule.static_readonly_pascal.severity = warning
+
+# Field biasa (termasuk [SerializeField] dan public) memakai camelCase tanpa awalan "_", gaya khas Unity.
+dotnet_naming_rule.fields_camel.symbols = instance_fields
+dotnet_naming_rule.fields_camel.style = camel_case
+dotnet_naming_rule.fields_camel.severity = warning
+
+dotnet_naming_rule.locals_camel.symbols = locals
+dotnet_naming_rule.locals_camel.style = camel_case
+dotnet_naming_rule.locals_camel.severity = warning
+
+# ---- Kode pihak ketiga: jangan diperiksa ----
+[Assets/Live2D/Cubism/**.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none
+
+[Assets/Plugins/**.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none

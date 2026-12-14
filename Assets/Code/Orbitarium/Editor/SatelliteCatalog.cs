@@ -10,6 +10,7 @@ namespace Ethrakidz.Orbitarium.EditorTools
     /// "Planetary Satellite Mean Elements". Bulan: elemen rata-rata J2000 (Meeus) → fase sesuai tanggal;
     /// satelit lain: fase awal ilustrasi.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Unity 7 siap: statis di sini aman/di-reset sendiri (lihat README)
     internal static class SatelliteCatalog
     {
         internal struct Row

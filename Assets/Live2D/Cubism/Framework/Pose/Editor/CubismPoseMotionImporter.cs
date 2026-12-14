@@ -115,7 +115,7 @@ namespace Live2D.Cubism.Editor.Importers
                 // Add animation event
                 if (animationClip != null)
                 {
-                    int instanceId = unchecked((int)animationClip.GetEntityId().GetRawData());
+                    var instanceId = CubismUnityEditorUtility.GetMotionInstanceId(animationClip);
 
                     var sourceAnimationEvents = AnimationUtility.GetAnimationEvents(animationClip);
                     var index = -1;
@@ -236,7 +236,7 @@ namespace Live2D.Cubism.Editor.Importers
 
                     if (!isExistInstanceId)
                     {
-                        instanceId = unchecked((int)animationClip.GetEntityId().GetRawData());
+                        instanceId = CubismUnityEditorUtility.GetMotionInstanceId(animationClip);
                     }
 
                     fadeMotions.MotionInstanceIds[motionIndex] = instanceId;
@@ -244,7 +244,7 @@ namespace Live2D.Cubism.Editor.Importers
                 }
                 else
                 {
-                    int instanceId = unchecked((int)animationClip.GetEntityId().GetRawData());
+                    var instanceId = CubismUnityEditorUtility.GetMotionInstanceId(animationClip);
                     motionIndex = fadeMotions.MotionInstanceIds.Length;
 
                     Array.Resize(ref fadeMotions.MotionInstanceIds, motionIndex + 1);

@@ -1,0 +1,146 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cf2d51cbc7c49e47b024ee46e51a20a, type: 3}
+  m_Name: Info_Neptune
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.BodyInfo
+  bodyId: Neptune
+  title: Neptunus
+  shortDescription: Planet yang paling jauh
+  portrait: {fileID: 21300000, guid: 4b6f51f2e0ed9bd4b98dd0d8ec73ae7b, type: 3}
+  diameter: 49.244 km
+  revolution: 165 tahun
+  temperatureLabel: Suhu puncak awan
+  temperature: "-201\xB0C"
+  rotation: 16 jam
+  sunDistance: 4,5 miliar km
+  moonCount: 16
+  moonsDescription: Satelit terbesarnya bernama Triton.
+  satellites:
+  - satelliteId: Proteus
+    displayName: Proteus
+    nameSizeOffset: 0
+    description: Tidak bulat, tetapi mirip kotak. Warnanya sangat gelap.
+    portrait: {fileID: 21300000, guid: baec33a822a306041b57335ca08a6268, type: 3}
+    photo: {fileID: 21300000, guid: 2f903072df90acf4abeae45b4fa40892, type: 3}
+  - satelliteId: Triton
+    displayName: Triton
+    nameSizeOffset: 0
+    description: Satelit terbesar Neptunus. Tempat ini jauh lebih dingin daripada es!
+    portrait: {fileID: 21300000, guid: cf54501438b1dcc46a06de775436f5e4, type: 3}
+    photo: {fileID: 21300000, guid: 24d876ad6fcb80946a95ad6c949cec10, type: 3}
+  - satelliteId: Nereid
+    displayName: Nereid
+    nameSizeOffset: 0
+    description: Jalurnya jauh sekali. Butuh hampir satu tahun untuk mengelilingi Neptunus!
+    portrait: {fileID: 21300000, guid: 27f716561f42eae4aada1d2d3d6fbea4, type: 3}
+    photo: {fileID: 21300000, guid: 6898482952c57614b9aa9ba71313fe2b, type: 3}
+  trivia:
+  - text: Neptunus adalah planet paling jauh dari Matahari.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Neptunus adalah planet kedelapan dari Matahari.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Neptunus adalah planet yang anginnya paling kencang.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Angin di Neptunus lebih cepat daripada pesawat terbang!
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Neptunus berwarna biru.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Warna biru Neptunus berasal dari gas di udaranya, bukan dari laut.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Neptunus tidak bisa dilihat tanpa teleskop karena letaknya sangat jauh.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Letak Neptunus ditemukan dengan berhitung! Setelah itu, baru dilihat dengan teleskop.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Neptunus ditemukan lebih dari 100 tahun yang lalu.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Dulu ada orang yang melihat Neptunus, tetapi ia mengira itu bintang.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Satu hari di Neptunus sekitar 16 jam.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Satu tahun di Neptunus sama dengan 165 tahun di Bumi!
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Sejak ditemukan, Neptunus baru satu kali selesai mengelilingi Matahari.
+    source: https://science.nasa.gov/neptune/exploration/
+  - text: Satu musim di Neptunus lamanya lebih dari 40 tahun!
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Kalau 4 Bumi dijajarkan, panjangnya kira-kira sama dengan lebar Neptunus.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Kalau Bumi sebesar uang koin, Neptunus kira-kira sebesar buah jeruk.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Cahaya Matahari butuh sekitar 4 jam untuk sampai ke Neptunus.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Siang hari di Neptunus redup, seperti sore menjelang malam di Bumi.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Dilihat dari Neptunus, Matahari terlihat sangat kecil.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Neptunus disebut raksasa es, sama seperti Uranus.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Di bawah awan Neptunus mungkin ada laut yang sangat panas!
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Neptunus tidak punya tanah untuk diinjak.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Pesawat luar angkasa tidak bisa mendarat di Neptunus karena tidak ada tanahnya.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Manusia tidak bisa bernapas dengan udara Neptunus.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Neptunus sangat dingin karena jauh dari Matahari.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Neptunus juga punya cincin! Cincinnya sulit dilihat.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Neptunus punya sekitar lima cincin.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Cincin paling luar Neptunus tidak rata. Ada bagian yang lebih tebal.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Di Neptunus pernah ada badai yang cukup besar untuk menampung Bumi!
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Badai besar di Neptunus bisa hilang. Lalu, muncul badai yang baru.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Neptunus punya magnet yang lebih kuat daripada magnet Bumi.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Letak magnet Neptunus miring.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Baru satu pesawat luar angkasa yang pernah mengunjungi Neptunus. Namanya Voyager 2.
+    source: https://science.nasa.gov/neptune/exploration/
+  - text: Voyager 2 melewati Neptunus pada tahun 1989.
+    source: https://science.nasa.gov/neptune/exploration/
+  - text: Teleskop luar angkasa bernama Webb pernah memotret cincin Neptunus dengan jelas.
+    source: https://science.nasa.gov/neptune/exploration/
+  - text: Kadang Pluto lebih dekat ke Matahari daripada Neptunus!
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Neptunus dan Pluto tidak akan bertabrakan.
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Planet tetangga Neptunus hanya satu, yaitu Uranus.
+    source: https://spaceplace.nasa.gov/all-about-neptune/en/
+  - text: Neptunus punya 16 satelit.
+    source: https://science.nasa.gov/neptune/moons/
+  - text: Triton adalah satelit terbesar Neptunus.
+    source: https://science.nasa.gov/neptune/moons/
+  - text: Triton ditemukan 17 hari setelah Neptunus ditemukan.
+    source: https://science.nasa.gov/neptune/moons/
+  - text: Triton mengelilingi Neptunus ke arah yang berlawanan dengan putaran Neptunus.
+    source: https://science.nasa.gov/neptune/moons/triton/
+  - text: Triton adalah salah satu tempat paling dingin di Tata Surya.
+    source: https://science.nasa.gov/neptune/moons/triton/
+  - text: Triton bisa menyemburkan es tinggi sekali!
+    source: https://science.nasa.gov/neptune/neptune-facts/
+  - text: Dulu Triton mungkin bukan satelit. Triton lalu tertarik oleh Neptunus.
+    source: https://science.nasa.gov/neptune/moons/triton/
+  - text: Proteus tidak bulat. Bentuknya mirip kotak!
+    source: https://science.nasa.gov/neptune/moons/proteus/
+  - text: Warna Proteus sangat gelap.
+    source: https://science.nasa.gov/neptune/moons/proteus/
+  - text: Nereid butuh hampir satu tahun untuk sekali mengelilingi Neptunus.
+    source: https://science.nasa.gov/neptune/moons/nereid/
+  - text: Jalur Nereid sangat lonjong. Kadang dekat, kadang jauh dari Neptunus.
+    source: https://science.nasa.gov/neptune/moons/nereid/
+  - text: Neptunus sedikit lebih kecil daripada Uranus.
+    source: https://science.nasa.gov/neptune/neptune-facts/

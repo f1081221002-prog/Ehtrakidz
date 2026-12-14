@@ -15,7 +15,7 @@ namespace Ethrakidz.Orbitarium.Tests
     {
         private const string ScenePath = "Assets/Scenes/Orbitarium (testing).unity";
         private OrbitCameraController controller;
-        private OrbitariumUI ui;
+        private OrbitariumInfoUI info;
         private SimulationClock clock;
         private Camera cam;
 
@@ -29,7 +29,7 @@ namespace Ethrakidz.Orbitarium.Tests
 #endif
             for (int i = 0; i < 5; i++) yield return null;
             controller = Object.FindAnyObjectByType<OrbitCameraController>();
-            ui = Object.FindAnyObjectByType<OrbitariumUI>();
+            info = Object.FindAnyObjectByType<OrbitariumInfoUI>();
             clock = Object.FindAnyObjectByType<SimulationClock>();
             cam = controller.GetComponent<Camera>();
         }
@@ -70,11 +70,13 @@ namespace Ethrakidz.Orbitarium.Tests
             yield return WaitSeconds(2f);
             var p = moon.FocusTransform.position;
             var vp = cam.WorldToViewportPoint(p);
-            Assert.That(vp.x, Is.InRange(0.35f, 0.65f)); Assert.That(vp.y, Is.InRange(0.4f, 0.75f));
+            var area = info.Area3DViewport;
+            Assert.AreEqual(area.center.x, vp.x, 0.02f); Assert.AreEqual(area.center.y, vp.y, 0.02f);
             Vector3 toCam = (cam.transform.position - p).normalized, toSun = (-p).normalized;
             Assert.Greater(Vector3.Dot(toCam, toSun), 0.5f, "sisi siang Bulan");
             Vector3 toEarth = (Planet("Earth").transform.position - p).normalized;
-            Assert.Greater(Vector3.Dot(-moon.FocusTransform.right, toEarth), 0.99f, "sisi yang sama selalu menghadap Bumi");
+            // Sumbu lokal +X = tengah peta (u = 0,5) = bujur 0° = SISI DEKAT (maria). Dulu −X (sisi jauh) — keliru.
+            Assert.Greater(Vector3.Dot(moon.FocusTransform.right, toEarth), 0.99f, "sisi dekat (bujur 0°) selalu menghadap Bumi");
             Assert.IsTrue(moon.IsBodyVisible);
         }
 
@@ -94,20 +96,33 @@ namespace Ethrakidz.Orbitarium.Tests
             }
         }
 
+        /// <summary>Di waktu cepat satelit berputar senyaman planet; kembali ke Normal, posisinya tepat lagi menurut tanggal.</summary>
         [UnityTest]
-        public IEnumerator MoonButtons_ShowOnlyFocusedSystem()
+        public IEnumerator FastTime_SatellitesTurnGently_ThenReturnToTruePosition([Values(10f, 365f)] float speed)
         {
-            controller.FocusOn(Planet("Saturn"));
-            yield return null;
-            var shown = ui.MoonButtons.Where(b => b.button.gameObject.activeInHierarchy).Select(b => b.satellite.Data.satelliteId).OrderBy(x => x).ToArray();
-            CollectionAssert.AreEqual(new[] { "Enceladus", "Mimas", "Titan" }, shown);
-            ui.MoonButtons.First(b => b.satellite.Data.satelliteId == "Titan").button.onClick.Invoke();
-            yield return null;
-            StringAssert.Contains("Titan", controller.CurrentFocus.FocusTitle);
-            Assert.AreEqual(3, ui.MoonButtons.Count(b => b.button.gameObject.activeInHierarchy), "saat satelit difokus, tombol saudaranya tetap tampil");
-            controller.ShowOverview();
-            yield return null;
-            Assert.AreEqual(0, ui.MoonButtons.Count(b => b.button.gameObject.activeInHierarchy));
+            clock.SetDaysPerSecond(speed);
+            yield return WaitSeconds(0.5f);
+            var all = Object.FindObjectsByType<SatelliteBody>();
+            var before = all.Select(s => s.FocusTransform.rotation).ToArray();
+            float start = Time.time;
+            yield return WaitSeconds(1f);
+            float elapsed = Time.time - start;
+            for (int i = 0; i < all.Length; i++)
+            {
+                float rate = Quaternion.Angle(before[i], all[i].FocusTransform.rotation) / elapsed;
+                Debug.Log($"[Satelit] {all[i].Data.satelliteId} {speed} hari/dtk: {360f / rate:0} dtk per putaran");
+                Assert.Less(rate, 45f, all[i].Data.satelliteId);
+            }
+
+            var moon = Moon("Moon");
+            Vector3 toEarth = (moon.Parent.transform.position - moon.FocusTransform.position).normalized;
+            Assert.Greater(Vector3.Dot(moon.FocusTransform.right, toEarth), 0.99f, "sisi dekat tetap menghadap Bumi");
+            clock.SetDaysPerSecond(clock.Settings.defaultDaysPerSecond);
+            yield return WaitSeconds(2f);
+            Assert.AreEqual(clock.DaysSinceJ2000, moon.DisplayDays, 1e-9);
+            Vector3 shown = moon.FocusTransform.localPosition;
+            moon.UpdatePose(clock.DaysSinceJ2000);
+            Assert.Less(Vector3.Distance(shown, moon.FocusTransform.localPosition), moon.OrbitDisplayRadius * 1e-3f);
         }
 
         [UnityTest]

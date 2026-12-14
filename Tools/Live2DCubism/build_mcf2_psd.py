@@ -793,6 +793,27 @@ def lower_lip():
     return crop_visible(np.dstack([rgb, alpha * 255.0]), x, y)
 
 
+MOUTH_LEVEL_DEG = 3.5       # garis bibir di gambar asli miring (sudut kanan-layar lebih tinggi); saat mulut terbuka lebar kemiringan itu
+                            # terlihat janggal -> semua lapis mulut diputar sebesar ini (searah jarum jam) mengelilingi tengah garis bibir
+_MOUTH_PIVOT = None
+
+
+def mouth_level(res):
+    """Putar satu lapis mulut mengelilingi tengah garis bibir atas (semua lapis mulut memakai poros & sudut yang sama)."""
+    global _MOUTH_PIVOT
+    if not MOUTH_LEVEL_DEG: return res
+    if _MOUTH_PIVOT is None:
+        u, ux, uy = upper_lip(); al = np.array(u)[..., 3] > 60; ys, xs = np.where(al)
+        _MOUTH_PIVOT = (ux + 0.5 * (xs.min() + xs.max()), uy + 0.5 * (ys.min() + ys.max()))
+    img, x, y = res; pad = 40
+    a = np.pad(np.array(img.convert("RGBA")).astype(np.float32), ((pad, pad), (pad, pad), (0, 0))); x -= pad; y -= pad
+    a[..., :3] *= a[..., 3:4] / 255.0
+    M = cv2.getRotationMatrix2D((_MOUTH_PIVOT[0] - x, _MOUTH_PIVOT[1] - y), -MOUTH_LEVEL_DEG, 1.0)
+    a = cv2.warpAffine(a, M, (a.shape[1], a.shape[0]), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+    a = np.clip(a, 0, 255); a[..., :3] = a[..., :3] * 255.0 / np.maximum(a[..., 3:4], 1e-3)
+    return crop_visible(np.clip(a, 0, 255), x, y)
+
+
 def mouth_open():
     """Rongga mengikuti gambar terbuka artist (atas = garis bibir), lidah besar, sudut kanan gelap, garis tepi bawah tegas."""
     S_ = 4
@@ -874,7 +895,44 @@ def clean_edge(a, x, y):
 
 
 _face = None
+BROW_RF = (14, 70)          # isi ulang di balik alis: pelebaran tapak, panjang pudar ke bawah
+BROW_FLAT = (45, 85)        # sisa bayangan merah muda di bawah alis: lebar goresan terbesar yang diratakan (px), jangkauan ke bawah alis (px)
+
+
+def brow_shade_flat(img, x, y):
+    """Goresan bayangan merah muda yang di gambar asli menempel di bawah alis (tampak sebagai coretan di dahi begitu alis bergerak) diratakan
+    ke warna kulit sekitarnya. Hanya di daerah alis sampai tepat di atas kelopak; garis tinta (tepi wajah) tidak disentuh."""
+    a = np.array(img).astype(np.float32); h, w = a.shape[:2]; k, reach = BROW_FLAT
+    base = cv2.morphologyEx(a[..., :3], cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    base = cv2.GaussianBlur(base, (0, 0), 6.0)
+    reg = np.zeros((h, w), np.float32)
+    for side in ("L", "R"):
+        b, bx, by = L(f"Eyebrow_{side}"); lid = np.array(EYE_GEO[side]["lid"], np.float32)
+        x0, x1 = bx - 30 - x, bx + b.width + 30 - x; y0 = by - 18 - y; y1 = min(by + b.height + reach, int(lid[:, 1].min()) - 6) - y
+        reg[max(y0, 0):max(y1, 0), max(x0, 0):max(x1, 0)] = 1.0
+    reg = cv2.GaussianBlur(reg, (0, 0), 7.0)
+    lumv = a[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
+    ink = cv2.dilate(((lumv < 150.0) | (a[..., 3] < 250)).astype(np.uint8), np.ones((13, 13), np.uint8)).astype(np.float32)
+    wgt = (reg * (1.0 - cv2.GaussianBlur(ink, (0, 0), 2.0)))[..., None]
+    a[..., :3] = a[..., :3] * (1 - wgt) + base * wgt
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+
+
 def face_clean():
+    """Face bersih + kulit di BALIK alis diisi ulang dan sisa bayangan di bawah alis diratakan (tampak begitu alis bergerak)."""
+    global _FACE_RF
+    if _FACE_RF is None:
+        from brow_refill import refill_behind_brows
+        img, x, y = _face_clean_raw()
+        r = refill_behind_brows(img, x, y, [L("Eyebrow_L"), L("Eyebrow_R")], grow=BROW_RF[0], down=BROW_RF[1], ink_lum=110.0)
+        _FACE_RF = (brow_shade_flat(r[0], x, y),) + tuple(r[1:])
+    return _FACE_RF[0].copy(), _FACE_RF[1], _FACE_RF[2]
+
+
+_FACE_RF = None
+
+
+def _face_clean_raw():
     """Face tanpa noda abu di sudut luar mata kanan-layar (tampak saat berkedip) dan tanpa bekas mulut/dagu terbuka."""
     global _face
     if _face is not None: return _face[0].copy(), _face[1], _face[2]
@@ -1108,8 +1166,8 @@ def hair_mid():
 
 
 STACK = (
-    [("topwear 9", lambda: cleaned("Hair_Back"), "braid"),             # rambut bob di belakang semuanya
-     ("topwear 8", hair_mid, "braid"),
+    # (lapis Hair_Back DIBUANG: isinya salinan utuh seluruh rambut; karena berayun sendiri, tampak seperti kepala kedua di belakang)
+    [("topwear 8", hair_mid, "braid"),
      ("handwear-l 2", arm_right, "armL"),                              # kedua lengan di belakang badan
      ("handwear-r 1", arm_back, "armR"),
      ("topwear 5", collar_back, None),
@@ -1118,10 +1176,10 @@ STACK = (
      S("facedetail-r 2", "Ear_L"),
      ("face", face_head, "face")]
     + eyes("R", "l") + eyes("L", "r")
-    + [("facedetail 10", lower_lip, "mouthLower"),
-       ("facedetail 11", mouth_open, "mouthCavity"),
-       ("facedetail 14", mouth_teeth, "mouthTeeth"),
-       ("facedetail 16", upper_lip, "mouthRef"),
+    + [("facedetail 10", lambda: mouth_level(lower_lip()), "mouthLower"),
+       ("facedetail 11", lambda: mouth_level(mouth_open()), "mouthCavity"),
+       ("facedetail 14", lambda: mouth_level(mouth_teeth()), "mouthTeeth"),
+       ("facedetail 16", lambda: mouth_level(upper_lip()), "mouthRef"),
        S("eyebrow-l", "Eyebrow_R"), S("eyebrow-r", "Eyebrow_L"),
        ("facedetail 18", lambda: cleaned("Hair_Under"), "braidAnchor"),   # pangkal rambut belakang mengikuti lapis ini
        ("facedetail-l 3", lambda: cleaned("Hair_Front_R", 0.01, 6), "hair"),

@@ -1,0 +1,211 @@
+{"type":"root","options":{
+
+},"size":{"width":2400,"height":1080},"children":[{"name":"nam planet","type":"group","options":{
+
+},"offset":{"left":261,"top":109},"size":{"width":702,"height":923},"relativePath":"nam planet","children":[{"name":"Group 12","type":"group","options":{
+
+},"offset":{"left":261,"top":547},"size":{"width":702,"height":485},"relativePath":"nam planet/Group 12","children":[{"name":"Back","type":"png","options":{
+
+},"offset":{"left":261,"top":547},"size":{"width":110,"height":110},"relativePath":"nam planet/Group 12/Back","children":[
+
+]},{"name":"Next","type":"png","options":{
+
+},"offset":{"left":853,"top":547},"size":{"width":110,"height":110},"relativePath":"nam planet/Group 12/Next","children":[
+
+]},{"name":"AR","type":"png","options":{
+
+},"offset":{"left":459,"top":932},"size":{"width":307,"height":100},"relativePath":"nam planet/Group 12/AR","children":[
+
+]}]},{"name":"Group 20","type":"group","options":{
+
+},"offset":{"left":411,"top":109},"size":{"width":402,"height":193},"relativePath":"nam planet/Group 20","children":[{"name":"Deskripsi","type":"group","options":{
+
+},"offset":{"left":411,"top":109},"size":{"width":402,"height":193},"relativePath":"nam planet/Group 20/Deskripsi","children":[{"name":"planet_desc","type":"text","options":{"opacity":100,"textContents":"Deskripsi tata surya sedikit!","textFont":"Calibri","textSize":35.43,"textColor":{"red":255,"green":255,"blue":255}},"offset":{"left":436,"top":245},"size":{"width":360,"height":30},"relativePath":"nam planet/Group 20/Deskripsi/planet_desc","children":[
+
+]},{"name":"spark_namaplanet","type":"png","options":{
+
+},"offset":{"left":411,"top":109},"size":{"width":402,"height":193},"relativePath":"nam planet/Group 20/Deskripsi/spark_namaplanet","children":[
+
+]}]},{"name":"Nama planet","type":"group","options":{
+
+},"offset":{"left":490,"top":149},"size":{"width":253,"height":89},"relativePath":"nam planet/Group 20/Nama planet","children":[{"name":"planet_title","type":"text","options":{"opacity":100,"textContents":"Halley","textFont":"DidotLTStd-Roman","textSize":88.57,"textColor":{"red":255,"green":255,"blue":255}},"offset":{"left":490,"top":149},"size":{"width":253,"height":89},"relativePath":"nam planet/Group 20/Nama planet/planet_title","children":[
+
+]}]}]}]},{"name":"Group 18","type":"group","options":{
+
+},"offset":{"left":976,"top":167},"size":{"width":1144,"height":757},"relativePath":"Group 18","children":[{"name":"Group 19","type":"group","options":{
+
+},"offset":{"left":1000,"top":213},"size":{"width":1102,"height":653},"relativePath":"Group 18/Group 19","children":[{"name":"Header tombol","type":"group","options":{
+
+},"offset":{"left":1000,"top":213},"size":{"width":1102,"height":96},"relativePath":"Group 18/Group 19/Header tombol","children":[{"name":"Biru (non aktif)","type":"png","options":{
+
+},"offset":{"left":1746,"top":219},"size":{"width":349,"height":83},"relativePath":"Group 18/Group 19/Header tombol/Biru (non aktif)","children":[
+
+]},{"name":"Kuning (aktif)","type":"png","options":{
+
+},"offset":{"left":1738,"top":213},"size":{"width":364,"height":96},"relativePath":"Group 18/Group 19/Header tombol/Kuning (aktif)","children":[
+
+]},{"name":"Ikon Tahukah Kamu","type":"png","options":{
+
+},"offset":{"left":1760,"top":229},"size":{"width":318,"height":53},"relativePath":"Group 18/Group 19/Header tombol/Ikon Tahukah Kamu","children":[
+
+]},{"name":"Ikon Satelit","type":"png","options":{
+
+},"offset":{"left":1456,"top":236},"size":{"width":184,"height":47},"relativePath":"Group 18/Group 19/Header tombol/Ikon Satelit","children":[
+
+]},{"name":"Ikon Informasi","type":"png","options":{
+
+},"offset":{"left":1046,"top":237},"size":{"width":260,"height":44},"relativePath":"Group 18/Group 19/Header tombol/Ikon Informasi","children":[
+
+]},{"name":"Position","type":"group","options":{
+
+},"offset":{"left":1000,"top":219},"size":{"width":1096,"height":83},"relativePath":"Group 18/Group 19/Header tombol/Position","children":[{"name":"Tahukah kamu","type":"png","options":{
+
+},"offset":{"left":1746,"top":219},"size":{"width":350,"height":83},"relativePath":"Group 18/Group 19/Header tombol/Position/Tahukah kamu","children":[
+
+]},{"name":"Satelit","type":"png","options":{
+
+},"offset":{"left":1373,"top":219},"size":{"width":349,"height":83},"relativePath":"Group 18/Group 19/Header tombol/Position/Satelit","children":[
+
+]},{"name":"Informasi","type":"png","options":{
+
+},"offset":{"left":1000,"top":219},"size":{"width":349,"height":83},"relativePath":"Group 18/Group 19/Header tombol/Position/Informasi","children":[
+
+]}]}]},{"name":"Header3","type":"group","options":{
+
+},"offset":{"left":1020,"top":333},"size":{"width":1058,"height":505},"relativePath":"Group 18/Group 19/Header3","children":[{"name":"Tombol_refresh","type":"png","options":{
+
+},"offset":{"left":1965,"top":342},"size":{"width":99,"height":98},"relativePath":"Group 18/Group 19/Header3/Tombol_refresh","children":[
+
+]},{"name":"satelit_trivia","type":"text","options":{"opacity":100,"textContents":"Teks Teks","textFont":"Calibri","textSize":53.63,"textColor":{"red":255,"green":255,"blue":255}},"offset":{"left":1451,"top":444},"size":{"width":196,"height":37},"relativePath":"Group 18/Group 19/Header3/satelit_trivia","children":[
+
+]},{"name":"BG_trivia","type":"png","options":{
+
+},"offset":{"left":1020,"top":333},"size":{"width":1058,"height":505},"relativePath":"Group 18/Group 19/Header3/BG_trivia","children":[
+
+]}]},{"name":"Header2","type":"group","options":{
+
+},"offset":{"left":1018,"top":338},"size":{"width":1061,"height":528},"relativePath":"Group 18/Group 19/Header2","children":[{"name":"Group 13","type":"group","options":{
+
+},"offset":{"left":1018,"top":338},"size":{"width":1060,"height":118},"relativePath":"Group 18/Group 19/Header2/Group 13","children":[{"name":"jumlah_satelit_khusus","type":"text","options":{"opacity":100,"textContents":"101+","textFont":"Calibri-Bold","textSize":47.72,"textColor":{"red":241,"green":216,"blue":74}},"offset":{"left":1916,"top":395},"size":{"width":93,"height":32},"relativePath":"Group 18/Group 19/Header2/Group 13/jumlah_satelit_khusus","children":[
+
+]},{"name":"Jumlah satelit_desc","type":"text","options":{"opacity":100,"textContents":"Jumlah satelit","textFont":"Calibri-Light","textSize":26.61,"textColor":{"red":255,"green":255,"blue":255}},"offset":{"left":1889,"top":369},"size":{"width":145,"height":18},"relativePath":"Group 18/Group 19/Header2/Group 13/Jumlah satelit_desc","children":[
+
+]},{"name":"satelit_desc_text","type":"text","options":{"opacity":100,"textContents":"Jupiter texttext","textFont":"Calibri-Light","textSize":32.18,"textColor":{"red":255,"green":255,"blue":255}},"offset":{"left":1144,"top":414},"size":{"width":193,"height":27},"relativePath":"Group 18/Group 19/Header2/Group 13/satelit_desc_text","children":[
+
+]},{"name":"satelit_desc_name","type":"text","options":{"opacity":100,"textContents":"Satelit Jupiter","textFont":"OptimaLTStd-DemiBold","textSize":44.69,"textColor":{"red":255,"green":255,"blue":255}},"offset":{"left":1140,"top":357},"size":{"width":253,"height":44},"relativePath":"Group 18/Group 19/Header2/Group 13/satelit_desc_name","children":[
+
+]},{"name":"BG_popup_trivia","type":"png","options":{
+
+},"offset":{"left":1018,"top":338},"size":{"width":1060,"height":118},"relativePath":"Group 18/Group 19/Header2/Group 13/BG_popup_trivia","children":[
+
+]}]},{"name":"Group 17","type":"group","options":{
+
+},"offset":{"left":1018,"top":685},"size":{"width":1061,"height":181},"relativePath":"Group 18/Group 19/Header2/Group 17","children":[{"name":"Group 14 copy","type":"group","options":{
+
+},"offset":{"left":1059,"top":701},"size":{"width":296,"height":148},"relativePath":"Group 18/Group 19/Header2/Group 17/Group 14 copy","children":[{"name":"outline_icon_satelit","type":"png","options":{
+
+},"offset":{"left":1062,"top":701},"size":{"width":293,"height":148},"relativePath":"Group 18/Group 19/Header2/Group 17/Group 14 copy/outline_icon_satelit","children":[
+
+]},{"name":"Gambar_replacer","type":"png","options":{
+
+},"offset":{"left":1059,"top":701},"size":{"width":296,"height":148},"relativePath":"Group 18/Group 19/Header2/Group 17/Group 14 copy/Gambar_replacer","children":[
+
+]},{"name":"inline_icon_satelit","type":"png","options":{
+
+},"offset":{"left":1062,"top":701},"size":{"width":293,"height":148},"relativePath":"Group 18/Group 19/Header2/Group 17/Group 14 copy/inline_icon_satelit","children":[
+
+]}]},{"name":"Deksripsi satelit II","type":"group","options":{
+
+},"offset":{"left":1383,"top":707},"size":{"width":202,"height":75},"relativePath":"Group 18/Group 19/Header2/Group 17/Deksripsi satelit II","children":[{"name":"satelit_name","type":"text","options":{"opacity":100,"textContents":"Nama Satelit","textFont":"OptimaLTStd-DemiBold","textSize":35.75,"textColor":{"red":255,"green":255,"blue":255}},"offset":{"left":1383,"top":707},"size":{"width":192,"height":26},"relativePath":"Group 18/Group 19/Header2/Group 17/Deksripsi satelit II/satelit_name","children":[
+
+]},{"name":"satelit_desc","type":"text","options":{"opacity":100,"textContents":"Deksripsi satelit","textFont":"Calibri-Light","textSize":32.18,"textColor":{"red":255,"green":255,"blue":255}},"offset":{"left":1386,"top":754},"size":{"width":199,"height":28},"relativePath":"Group 18/Group 19/Header2/Group 17/Deksripsi satelit II/satelit_desc","children":[
+
+]}]},{"name":"BG_popup_trivia2","type":"png","options":{
+
+},"offset":{"left":1018,"top":685},"size":{"width":1061,"height":181},"relativePath":"Group 18/Group 19/Header2/Group 17/BG_popup_trivia2","children":[
+
+]}]},{"name":"List_satelit","type":"group","options":{
+
+},"offset":{"left":1070,"top":478},"size":{"width":192,"height":191},"relativePath":"Group 18/Group 19/Header2/List_satelit","children":[{"name":"satelit_button","type":"text","options":{"opacity":100,"textContents":"Satelit","textFont":"Calibri","textSize":43.62,"textColor":{"red":255,"green":255,"blue":255}},"offset":{"left":1114,"top":625},"size":{"width":104,"height":30},"relativePath":"Group 18/Group 19/Header2/List_satelit/satelit_button","children":[
+
+]},{"name":"Group 14","type":"group","options":{
+
+},"offset":{"left":1070,"top":478},"size":{"width":192,"height":191},"relativePath":"Group 18/Group 19/Header2/List_satelit/Group 14","children":[{"name":"outline_pelapis","type":"png","options":{
+
+},"offset":{"left":1070,"top":478},"size":{"width":192,"height":191},"relativePath":"Group 18/Group 19/Header2/List_satelit/Group 14/outline_pelapis","children":[
+
+]},{"name":"Pelapis namasatelit","type":"png","options":{
+
+},"offset":{"left":1070,"top":589},"size":{"width":192,"height":80},"relativePath":"Group 18/Group 19/Header2/List_satelit/Group 14/Pelapis namasatelit","children":[
+
+]},{"name":"Replacer satelit","type":"png","options":{
+
+},"offset":{"left":1094,"top":494},"size":{"width":145,"height":146},"relativePath":"Group 18/Group 19/Header2/List_satelit/Group 14/Replacer satelit","children":[
+
+]},{"name":"Rectangle 6","type":"png","options":{
+
+},"offset":{"left":1070,"top":478},"size":{"width":192,"height":191},"relativePath":"Group 18/Group 19/Header2/List_satelit/Group 14/Rectangle 6","children":[
+
+]}]}]}]},{"name":"Header1","type":"group","options":{
+
+},"offset":{"left":1002,"top":337},"size":{"width":1084,"height":445},"relativePath":"Group 18/Group 19/Header1","children":[{"name":"Contoh isi","type":"group","options":{
+
+},"offset":{"left":1002,"top":337},"size":{"width":530,"height":128},"relativePath":"Group 18/Group 19/Header1/Contoh isi","children":[{"name":"Text-value info-info","type":"group","options":{
+
+},"offset":{"left":1134,"top":363},"size":{"width":194,"height":70},"relativePath":"Group 18/Group 19/Header1/Contoh isi/Text-value info-info","children":[{"name":"isi_value","type":"text","options":{"opacity":100,"textContents":"139.820 km","textFont":"Calibri","textSize":46.13,"textColor":{"red":247,"green":226,"blue":67}},"offset":{"left":1134,"top":402},"size":{"width":194,"height":31},"relativePath":"Group 18/Group 19/Header1/Contoh isi/Text-value info-info/isi_value","children":[
+
+]},{"name":"judul_value","type":"text","options":{"opacity":100,"textContents":"Diameter","textFont":"OptimaLTStd-Medium","textSize":26.81,"textColor":{"red":255,"green":255,"blue":255}},"offset":{"left":1135,"top":363},"size":{"width":103,"height":19},"relativePath":"Group 18/Group 19/Header1/Contoh isi/Text-value info-info/judul_value","children":[
+
+]}]},{"name":"Group 11","type":"png","options":{
+
+},"offset":{"left":1002,"top":337},"size":{"width":530,"height":128},"relativePath":"Group 18/Group 19/Header1/Contoh isi/Group 11","children":[
+
+]}]},{"name":"Ikon Jumlah satelit","type":"png","options":{
+
+},"offset":{"left":1586,"top":679},"size":{"width":472,"height":85},"relativePath":"Group 18/Group 19/Header1/Ikon Jumlah satelit","children":[
+
+]},{"name":"Group 11 copy 5","type":"png","options":{
+
+},"offset":{"left":1556,"top":654},"size":{"width":530,"height":128},"relativePath":"Group 18/Group 19/Header1/Group 11 copy 5","children":[
+
+]},{"name":"Ikon Jarak ke Matahari","type":"png","options":{
+
+},"offset":{"left":1592,"top":526},"size":{"width":480,"height":69},"relativePath":"Group 18/Group 19/Header1/Ikon Jarak ke Matahari","children":[
+
+]},{"name":"Group 11 copy 4","type":"png","options":{
+
+},"offset":{"left":1556,"top":496},"size":{"width":530,"height":127},"relativePath":"Group 18/Group 19/Header1/Group 11 copy 4","children":[
+
+]},{"name":"Ikon Kala rotasi","type":"png","options":{
+
+},"offset":{"left":1588,"top":358},"size":{"width":470,"height":91},"relativePath":"Group 18/Group 19/Header1/Ikon Kala rotasi","children":[
+
+]},{"name":"Group 11 copy 3","type":"png","options":{
+
+},"offset":{"left":1556,"top":337},"size":{"width":530,"height":128},"relativePath":"Group 18/Group 19/Header1/Group 11 copy 3","children":[
+
+]},{"name":"Ikon Suhu permukaan","type":"png","options":{
+
+},"offset":{"left":1051,"top":679},"size":{"width":441,"height":82},"relativePath":"Group 18/Group 19/Header1/Ikon Suhu permukaan","children":[
+
+]},{"name":"Group 11 copy 2","type":"png","options":{
+
+},"offset":{"left":1002,"top":654},"size":{"width":530,"height":128},"relativePath":"Group 18/Group 19/Header1/Group 11 copy 2","children":[
+
+]},{"name":"Ikon Kala revolusi","type":"png","options":{
+
+},"offset":{"left":1037,"top":522},"size":{"width":481,"height":84},"relativePath":"Group 18/Group 19/Header1/Ikon Kala revolusi","children":[
+
+]},{"name":"Group 11 copy","type":"png","options":{
+
+},"offset":{"left":1002,"top":496},"size":{"width":530,"height":127},"relativePath":"Group 18/Group 19/Header1/Group 11 copy","children":[
+
+]},{"name":"Ikon Diameter","type":"png","options":{
+
+},"offset":{"left":1035,"top":354},"size":{"width":462,"height":95},"relativePath":"Group 18/Group 19/Header1/Ikon Diameter","children":[
+
+]}]}]},{"name":"BG header","type":"png","options":{
+
+},"offset":{"left":976,"top":167},"size":{"width":1144,"height":757},"relativePath":"Group 18/BG header","children":[
+
+]}]}]}

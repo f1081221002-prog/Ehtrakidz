@@ -5,6 +5,161 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 
+## [5-r.6.2] - 2026-11-26
+
+### Added
+
+* Add the `RenderingInterceptorModels` sample scene.
+  * It places a model at runtime and draws it partway through another model using rendering interception.
+
+### Fixed
+
+* Fix an issue where a model drawn by rendering interception was not rendered correctly when it used masks, blend modes added in Cubism 5.3 or offscreen drawing.
+  * Its clipping-mask atlas was never rendered, and its frame buffer was not reset to the render target of the group it was drawn into.
+  * The render textures it needed were not allocated unless a model in the group needed them as well.
+  * When `CubismRenderPassFeature.EnableDirectRendering` is enabled, direct rendering is turned off only for the group such a model is drawn into while it needs the intermediate `RenderTexture`.
+    * Direct rendering is turned off for every group when the model uses the `ZDepth` mode, whose group is not known before drawing, or when `CubismRenderControllerGroup.IsCopiedToCameraTexture` is disabled.
+* Fix an issue where a part or drawable of a model drawn by rendering interception stayed hidden once it was hidden, even after a motion made it visible again.
+* Fix an issue where render order changes made by animation were not applied to a model drawn by rendering interception.
+* Fix an issue where the drawables of a model drawn by rendering interception were drawn in an undefined order when its `SortingMode` was a depth sorting mode.
+  * The drawables are now sorted by their distance to the camera as well, as they are for a normal model, and follow camera moves.
+* Fix an issue where skipping empty offscreens and limiting offscreen composites to the area they cover were not applied to a model drawn by rendering interception.
+* Fix an issue where a model drawn by rendering interception was still drawn while its `CubismRenderController` was disabled.
+* Fix an issue where a model was drawn twice, through rendering interception and as a normal model, when `CubismRenderingInterceptController` was added to it after the model was enabled.
+  * A model whose `CubismRenderingInterceptController` is disabled is now drawn as a normal model.
+
+
+## [5-r.6.1] - 2026-10-29
+
+### Changed
+
+* Change dynamic batch processing to parallel processing using `Unity.Jobs`.
+* Change parallel processing in `CubismTaskableModel` from `System.Threading` to parallel processing using `Unity.Jobs`.
+* Change the model update to always run on a worker thread, so the rendered result is one frame behind the parameters.
+  * Previously, the model was updated synchronously on the main thread within the same frame unless `CubismBuiltinAsyncTaskHandler` was activated.
+  * The update is scheduled after `PreLateUpdate` and its result is applied at `PreUpdate` of the next frame.
+  * The first frame after the model is enabled and `CubismModel.ForceUpdateNow()` still update the model synchronously.
+* Change vertex information updates from CubismCore to parallel processing using `Unity.Jobs`.
+  * Also changed the method to read values directly from pointers using `NativeArray`.
+  * Mark `CubismDynamicDrawableData.VertexPositions` as obsoleted.
+    * It is no longer allocated or updated, so it always returns `null`. Use `CubismDrawable.VertexPositions` instead.
+* Change the access modifier of `UnmanagedFixedAddress` in the class in `CubismUnmanagedArrayView.cs` to `internal`.
+* Change the return type of `CubismModel.AllDrawObjectsRenderOrder` from `CubismUnmanagedIntArrayView` to a managed snapshot of type `int[]`.
+* Change reads of dynamic draw object data to prevent a data race with the worker-thread model update.
+  * `CubismDrawable.VertexPositions` / `MultiplyColor` / `ScreenColor` and `CubismOffscreen.Opacity` / `MultiplyColor` / `ScreenColor` now complete the in-flight update before reading the native buffers.
+  * `CubismModel.AllDrawObjectsRenderOrder` is captured as a snapshot when the update completes.
+* Change the access modifier of the backing field `CubismDrawable._screenColor` from `public` to `private`.
+* Change the background copy used by blend modes that read their backdrop to cover only the area the drawable occupies.
+* Change the clear of an offscreen render texture to be independent of the area its composite is limited to.
+* Change to reduce the main-thread cost of rendering by omitting redundant native property accesses, vertex color uploads and per-draw object recalculations.
+* Change the high-precision mask texture created on `RenderGraph` to not inherit the MSAA sample count of the camera color target.
+
+### Fixed
+
+* Fix an issue where the common and temporary render textures created without `RenderGraph` did not match the MSAA sample count of the camera depth buffer they are rendered with.
+* Fix an issue where rendering interception allocated a closure and a delegate for every draw object in every frame.
+* Fix an issue where the per-camera state held by `CubismRenderingInterceptController` was never released, so it grew every time a camera was destroyed and recreated.
+  * The cost of the per-draw object lookup grew with it.
+* Fix an issue where a renderer without a `CubismRenderController` was not excluded from rendering.
+* Fix an issue where comparing offscreen frame buffers acquired an unnecessary render texture from the pool.
+* Fix an issue where the name of a model placed in a scene was reverted to the name of its `.moc3` when the scene was played.
+
+### Removed
+
+* Remove the following classes that performed asynchronous processing using `System.Threading`.
+  * `Assets/Live2D/Cubism/Core/ICubismTask.cs`
+  * `Assets/Live2D/Cubism/Core/CubismTaskQueue.cs`
+  * `Assets/Live2D/Cubism/Framework/Tasking/CubismBuiltinAsyncTaskHandler.cs`
+* Remove files no longer used by the sample.
+  * `Assets/Live2D/Cubism/Samples/AsyncBenchmark/AsyncToggler.cs`
+
+
+## [5-r.6] - 2026-10-20
+
+### Added
+
+* Add a window to configure settings when importing texture atlases.
+* Add a mask render cache that reuses the mask texture when consecutive drawables share the same mask set within a single frame. Controlled by `CubismRenderController.EnableMaskCache` (defaults to on, Drawable-only). Hit/miss are exposed via the `CubismMaskCache` profiler markers.
+* Add a direct rendering mode that draws eligible models straight to the camera color target, skipping the intermediate `RenderTexture` blit to save fill rate and VRAM.
+  * Controlled by `CubismRenderPassFeature.EnableDirectRendering` (defaults to off). Models that use blend modes or offscreen drawing automatically fall back to the conventional `RenderTexture` path. The setting is evaluated at initialization and is not intended to be toggled at runtime.
+* Add `CubismTime` class to allow simulating fixed frame rates for verification against Native environments, and update related components to use `CubismTime.DeltaTime` instead of `Time.deltaTime`.
+* Add breathing component to match the behavior of `Cubism SDK for Native`.
+  * Add `CubismBreathController` and `CubismBreathParameter`.
+* Add an inspector to `CubismRenderController` to check the current render order.
+* Add preprocessing mask method.
+  * Add `CubismMaskTextureController` component.
+    * Attached when importing models that use masks.
+    * Manages the resolution, size, and number of mask textures per model.
+  * Implement explicit switching between high-precision mask methods.
+* Add a feature that enables rendering in environments where `RenderGraph` cannot be used.
+  * This feature can be used in `Tuanjie` or `Unity 2022`.
+
+### Changed
+
+* Change the initial settings when importing texture atlases as follows:
+  * Enable mipmaps.
+  * Set FilterMode to Trilinear.
+* Change to update the render order of child draw objects when the parent's offscreen render order is modified.
+* Consolidate usage of `MeshRenderer.GetPropertyBlock()` and `MeshRenderer.SetPropertyBlock()` calls.
+* Change the `Assets/Live2D/Cubism/Samples/AsyncBenchmark/AutomaticAsyncBenchmark.unity` scene.
+  * Add background to text UI.
+  * Change target fps to 30fps on mobile environments.
+  * Change `Enable Async` to be disabled by default.
+* Change blit operation in blend mode for ArtMesh to perform only with necessary area.
+* Change the `Assets/Live2D/Cubism/Samples/OriginalWorkflow/Pose.unity` scene.
+* Change the `Assets/Live2D/Cubism/Samples/OriginalWorkflow/Motion.unity` scene.
+* Change to omit unnecessary frame buffer clears.
+* Change to replace render texture reference rather than redrawing original render texture after offscreen rendering.
+* Change to skip offscreen rendering when no rendering is necessary.
+* Change clear and draw operation in offscreen rendering to perform only with necessary area.
+* Change mask rectangle calculation to be based on the mask Drawable when HighPrecisionMask is enabled.
+  * Change the masked drawing shaders to clip fragments outside the mask rectangle.
+* Change to generate common textures only when necessary.
+* Change visibility determination based on opacity and component enabled state to run once per frame instead of once per camera.
+* Change the description of the `Assets/Live2D/Cubism/Samples/MultipleModels` sample to cover the drawing order settings for multiple models.
+
+### Fixed
+
+* Fix an issue where the same array search process in `CubismRenderController.OnDynamicDrawableData()` was being called multiple times in the same frame.
+* Fix an issue where a `MeshFilter` used only for Scene View picking in the Editor remained in builds and caused unnecessary draw calls.
+* Fix an issue where enable the creation of prefabs even when required keys are missing from the JSON files for cdi3, physic3 and userdata3.
+* Fix an issue where the rendering interception order set by `CubismRenderingInterceptController` was not applied before entering Play Mode.
+* Fix an issue where multiple rendering interceptors invoked at the same rendering timing were rendered in registration order instead of `SortingOrder` order.
+* Fix an issue where models are not affected by changes to the Transform of their parent GameObject.
+* Fix an issue where using the frame debugger in GameView would cause Cubism models to flicker or fail to render.
+* Fix an issue where expressions are applied one frame faster than in other `ICubismUpdatable` component.
+* Fix an issue where the reference to the Animator Controller is removed when reimport the model.
+* Fix to avoid delegate assignment per frame in render-data lookups. by [@FMsongX2](https://github.com/Live2D/CubismUnityComponents/pull/94)
+* Fix an issue where model prefabs in the Editor did not correctly reflect initial drawable visibility and render order.
+* Fix an issue where reimporting a model prefab containing deleted components caused an error and prevented the prefab from being regenerated correctly.
+* Fix an issue where Cubism model GameObjects added to the scene during Play Mode could not be picked in the Scene View.
+* Fix an issue where physics calculations behaved differently from `Original Workflow` environments.
+* Fix an issue where fade processing does not work properly on certain platforms due to `float.Epsilon` being rounded to zero.
+* Fix an issue where blending between transparent elements was not supported during mask generation.
+* Fix an issue where changes to opacity, multiply color, and screen color for Drawables and Offscreens were applied out of sync with mesh updates delayed by double buffering.
+* Fix a duplicate blend calculation in `CubismParameterExtensionMethods.BlendToValue()`.
+* Fix an issue where MotionFade did not work properly when multiple layers were set in Animator.
+* Fix an issue where the model layout in the RenderingInterceptor scene was broken.
+* Fix an issue where opacity was not applied to the starting frame.
+* Fix an issue where the model snapped to the last frame of the previous motion when switching away from a looping motion that had already played through at least once.
+* Fix an issue where an invalid `TextureHandle` could remain referenced.
+* Fix an issue where multiple `CubismRenderer` components were attached when using AssetBundles.
+* Fix compile errors on `Unity 6.6` caused by `Object.GetInstanceID()` and `AssetDatabase.GetAssetPath(int)` becoming obsolete errors. by [@koichiyamashita](https://github.com/Live2D/CubismUnityComponents/pull/96)
+* Fix an issue that caused errors when reimporting a model whose prefab instance was placed in the Hierarchy.
+* Fix an issue where switching away from a looping motion whose motion length is zero fell into an infinite loop.
+* Fix an issue where changing `Grouped Sorting Index` during Play Mode drew the model in front of the other models regardless of the value.
+* Fix an issue where the `Assets/Live2D/Cubism/Samples/Raycasting/Raycasting.unity` scene did not work with the `Input System` package.
+* Fix an issue where shader compilation failed on certain platforms due to texture variables being declared inside the `UnityPerMaterial` constant buffer.
+* Fix an issue where `CubismRenderingInterceptController` allocated memory for every draw object on every frame, increasing GC pressure in scenes using rendering interceptors.
+* Fix an issue where `CubismRenderingInterceptController` kept referencing destroyed cameras, growing its internal camera list without bound.
+
+### Removed
+
+* Remove the unnecessary function call `ApplyVertexColors()` in `CubismRenderer.DrawDrawable()`.
+* Remove the `Assets/Live2D/Cubism/Samples/ModelSorting` sample.
+  * Because its role overlapped with the `Assets/Live2D/Cubism/Samples/MultipleModels` sample.
+
+
 ## [5-r.5] - 2026-04-02
 
 ### Added
@@ -586,6 +741,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 * Fix issue where Priority value was not reset after playing motion with CubismMotionController.
 
 
+[5-r.6.2]: https://github.com/Live2D/CubismUnityComponents/compare/5-r.6.1...5-r.6.2
+[5-r.6.1]: https://github.com/Live2D/CubismUnityComponents/compare/5-r.6...5-r.6.1
+[5-r.6]: https://github.com/Live2D/CubismUnityComponents/compare/5-r.5...5-r.6
 [5-r.5]: https://github.com/Live2D/CubismUnityComponents/compare/5-r.5-beta.3...5-r.5
 [5-r.5-beta.3]: https://github.com/Live2D/CubismUnityComponents/compare/5-r.5-beta.2...5-r.5-beta.3
 [5-r.5-beta.2]: https://github.com/Live2D/CubismUnityComponents/compare/5-r.5-beta.1...5-r.5-beta.2

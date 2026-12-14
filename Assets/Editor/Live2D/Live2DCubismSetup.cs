@@ -14,8 +14,11 @@ using UnityEngine.UI;
 ///  3. menaruhnya di scene 'Live2D testing' dan menonaktifkan CHARACTER versi rig C# (tetap ada sebagai cadangan)
 /// Idempotent. Batch: Unity -batchmode -executeMethod Live2DCubismSetup.BatchSetup
 /// </summary>
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Unity 7 siap: statis di sini aman/di-reset sendiri (lihat README)
 public static class Live2DCubismSetup
 {
+    /// <summary>Scene tempat karakter Live2D dipasang/diuji oleh perintah batch.</summary>
+    public const string ScenePath = "Assets/Scenes/Live2D Source alter 2.unity";
     const string UrpAssetPath = "Assets/Settings/UniversalRP.asset";
     const string CubismRendererPath = "Assets/Live2D/Cubism/Rendering/URP/CubismURPRenderer.asset";
     public const string ViewPrefabPath = "Assets/Prefabs/Ethrakidz_Live2D_Cubism.prefab";
@@ -77,7 +80,7 @@ public static class Live2DCubismSetup
 
     public static void BatchSetup()
     {
-        var scene = EditorSceneManager.OpenScene(Live2DRigBuilder.ScenePath, OpenSceneMode.Single);
+        var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         Setup(FromArgs());
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
@@ -87,7 +90,7 @@ public static class Live2DCubismSetup
     /// Unity -batchmode -quit -executeMethod Live2DCubismSetup.BatchApplyRect -l2dChar used1</summary>
     public static void BatchApplyRect()
     {
-        var scene = EditorSceneManager.OpenScene(Live2DRigBuilder.ScenePath, OpenSceneMode.Single);
+        var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         var c = FromArgs(); var go = FindIncludingInactive(c.objectName);
         if (go != null)
         {
@@ -100,7 +103,7 @@ public static class Live2DCubismSetup
     /// <summary>Batch: aktif/sembunyikan satu karakter di berkas scene. Unity -batchmode -quit -executeMethod Live2DCubismSetup.BatchSetActive -l2dChar used8 -l2dActive 0</summary>
     public static void BatchSetActive()
     {
-        var scene = EditorSceneManager.OpenScene(Live2DRigBuilder.ScenePath, OpenSceneMode.Single);
+        var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         var go = FindIncludingInactive(FromArgs().objectName);
         if (go != null) go.SetActive(Arg("-l2dActive") != "0");
         EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
@@ -113,25 +116,22 @@ public static class Live2DCubismSetup
         var prefab = BuildViewPrefab(c, rendererIndex);
 
         // taruh di scene
-        var canvas = Object.FindFirstObjectByType<Canvas>();
+        var canvas = Object.FindAnyObjectByType<Canvas>();
         var existing = FindIncludingInactive(c.objectName);
-        bool createdNow = false;
         if (existing == null && canvas != null)
         {
             existing = (GameObject)PrefabUtility.InstantiatePrefab(prefab, canvas.transform);
             existing.name = c.objectName;
-            createdNow = true;
         }
         // Status aktif/sembunyi objek di scene MILIK USER: objek yang sudah ada tidak diubah (hide/unhide di Hierarchy dihormati).
         // Hanya objek yang baru dibuat yang aktif.
-        if (c == Ethrakidz && createdNow) { var old = Live2DRigBuilder.FindCharacter(); if (old != null) old.SetActive(false); }   // rig C# lama tetap tersimpan sebagai cadangan
         EditorSceneManager.MarkAllScenesDirty();
         Debug.Log("[Live2D] Cubism terpasang: " + c.key + ". rendererIndex=" + rendererIndex + ", prefab=" + c.viewPrefab);
     }
 
     static GameObject FindIncludingInactive(string name)
     {
-        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
             if (t.name == name && t.gameObject.scene.IsValid()) return t.gameObject;
         return null;
     }
@@ -217,7 +217,6 @@ public static class Live2DCubismSetup
         var rig = go.AddComponent<Live2DRig>(); rig.rigRoot = rt; rig.ResetToDefaults();
         go.AddComponent<Live2DLipSync>();
         var anim = go.AddComponent<Live2DAnimator>();
-        var dbg = go.AddComponent<Live2DDebugPanel>(); dbg.animator = anim;
         var view = go.AddComponent<Live2DCubismView>();
         view.modelPrefab = model; view.display = raw; view.rendererIndex = rendererIndex; view.fxMapName = c.fxMap; view.textureHeight = c.textureHeight;
 

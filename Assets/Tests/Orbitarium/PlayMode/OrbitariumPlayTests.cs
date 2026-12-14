@@ -2,6 +2,8 @@ using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 #if UNITY_EDITOR
@@ -20,7 +22,8 @@ namespace Ethrakidz.Orbitarium.Tests
 
         private SimulationClock clock;
         private OrbitCameraController controller;
-        private OrbitariumUI ui;
+        private OrbitariumView view;
+        private OrbitariumInfoUI info;
         private Camera cam;
 
         [UnitySetUp]
@@ -34,13 +37,23 @@ namespace Ethrakidz.Orbitarium.Tests
             for (int i = 0; i < 5; i++) yield return null;
             clock = Object.FindAnyObjectByType<SimulationClock>();
             controller = Object.FindAnyObjectByType<OrbitCameraController>();
-            ui = Object.FindAnyObjectByType<OrbitariumUI>();
+            view = Object.FindAnyObjectByType<OrbitariumView>();
+            info = Object.FindAnyObjectByType<OrbitariumInfoUI>();
             cam = controller.GetComponent<Camera>();
-            Assert.IsNotNull(clock); Assert.IsNotNull(controller); Assert.IsNotNull(ui);
+            Assert.IsNotNull(clock); Assert.IsNotNull(controller); Assert.IsNotNull(view); Assert.IsNotNull(info);
         }
 
         private static PlanetBody Planet(string id) =>
             Object.FindObjectsByType<PlanetBody>().First(p => p.Data.bodyId == id);
+
+        /// <summary>Objek harus berada di tengah ruang kosong di samping panel informasi.</summary>
+        private void AssertInInfoArea(Vector3 viewport)
+        {
+            var center = info.Area3DViewport.center;
+            Assert.AreEqual(center.x, viewport.x, 0.02f, "x di ruang objek 3D");
+            Assert.AreEqual(center.y, viewport.y, 0.02f, "y di ruang objek 3D");
+            Assert.Greater(viewport.z, 0f);
+        }
 
         private static IEnumerator WaitSeconds(float s)
         {
@@ -65,27 +78,107 @@ namespace Ethrakidz.Orbitarium.Tests
             Assert.Greater(Vector3.Distance(pos, earth.transform.position), 1e-3f);
         }
 
+        /// <summary>Kecepatan normal: Bumi berputar sekali dalam 225 detik; tidak ada planet yang membuat mual di tombol mana pun.</summary>
         [UnityTest]
-        public IEnumerator PauseButton_TogglesClock()
+        public IEnumerator NormalSpeed_EarthTurnsOnceIn225Seconds()
         {
-            Assert.IsFalse(clock.IsPaused);
-            ui.PauseButton.onClick.Invoke();
-            yield return null;
-            Assert.IsTrue(clock.IsPaused);
-            ui.PauseButton.onClick.Invoke();
-            yield return null;
-            Assert.IsFalse(clock.IsPaused);
+            var earth = Planet("Earth");
+            yield return new WaitForSeconds(1f);   // lewati frame awal yang tersendat saat scene baru dimuat
+            var clouds = earth.GetComponent<PlanetCloudLayer>();
+            float drift = clouds.Drift;
+            double turns = earth.SpinTurns, days = clock.DaysSinceJ2000;
+            float start = Time.time;
+            yield return new WaitForSeconds(6f);
+            float seconds = Time.time - start;
+            Assert.AreEqual(225.0, seconds / (earth.SpinTurns - turns), 4, "detik per putaran Bumi");
+            Assert.AreEqual(225.0, seconds / (clock.DaysSinceJ2000 - days), 4, "detik per hari simulasi");
+            Assert.Less(Mathf.Abs(clouds.Drift - drift) / 360f, (earth.SpinTurns - turns) * 0.1, "awan tidak boleh melaju sendiri");
+            foreach (var button in Object.FindAnyObjectByType<TimeControls>().Buttons)
+                foreach (var p in Object.FindObjectsByType<PlanetBody>())
+                    Assert.Less(clock.Settings.VisualSpinRate(button.DaysPerSecond * 24.0 / Mathf.Abs(p.Data.siderealRotationHours), out _), 0.1,
+                        p.Data.bodyId + " di " + button.name);
         }
 
+        /// <summary>Seperti Google Earth: titik permukaan yang disentuh bergerak searah jari.</summary>
         [UnityTest]
-        public IEnumerator SpeedSlider_ChangesDaysPerSecond()
+        public IEnumerator Drag_SurfaceFollowsFinger()
         {
-            ui.SpeedSlider.value = 1f;
+            clock.Pause();
+            var earth = Planet("Earth");
+            controller.FocusOn(earth);
             yield return null;
-            Assert.That(clock.DaysPerSecond, Is.EqualTo(clock.Settings.maxDaysPerSecond).Within(0.5f));
-            ui.SpeedSlider.value = 0f;
-            yield return null;
-            Assert.That(clock.DaysPerSecond, Is.EqualTo(clock.Settings.minDaysPerSecond).Within(0.01f));
+            foreach (var drag in new[] { new Vector2(0, 40), new Vector2(0, -40), new Vector2(40, 0), new Vector2(-40, 0) })
+            {
+                controller.FocusOn(earth);
+                controller.SnapImmediately();
+                Vector3 center = earth.transform.position;
+                Vector3 touched = center + (cam.transform.position - center).normalized * earth.DisplayRadius;
+                Vector2 before = cam.WorldToScreenPoint(touched);
+                controller.Rotate(drag);
+                controller.SnapImmediately();
+                Vector2 moved = (Vector2)cam.WorldToScreenPoint(touched) - before;
+                Assert.Greater(Vector2.Dot(moved, drag) / drag.sqrMagnitude, 0.6f, $"usap {drag} → permukaan bergerak {moved}");
+                Assert.Less(Vector2.Angle(moved, drag), 15f, $"usap {drag} → permukaan bergerak {moved}");
+            }
+        }
+
+        /// <summary>Arah kamera dilihat dari Bumi.</summary>
+        private Vector3 Side(PlanetBody body) => (cam.transform.position - body.transform.position).normalized;
+
+        [UnityTest]
+        public IEnumerator Swipe_RespondsQuickly_GlidesAndStops([Values(1f, 0.45f)] float zoom)
+        {
+            clock.Pause();
+            var earth = Planet("Earth");
+            controller.FocusOn(earth);
+            view.SetInfoHidden(true);
+            yield return WaitSeconds(1.5f);
+            controller.Zoom(zoom);
+            yield return WaitSeconds(1f);
+
+            // Editor yang tidak aktif di depan mengabaikan input perangkat; izinkan selama tes ini saja.
+            var background = InputSystem.settings.backgroundBehavior;
+            var editorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            var screen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                // Usap sejauh 25% lebar layar selama 0,25 detik, lalu angkat jari.
+                Vector2 from = new Vector2(Screen.width * 0.4f, Screen.height * 0.5f), pos = from;
+                Vector3 start = Side(earth);
+                InputSystem.QueueStateEvent(screen, new TouchState { touchId = 1, phase = UnityEngine.InputSystem.TouchPhase.Began, position = from });
+                yield return null;
+                yield return null;
+                Assert.AreEqual(1, UnityEngine.InputSystem.EnhancedTouch.Touch.activeTouches.Count, "sentuhan terbaca");
+                Assert.IsFalse(controller.IsOverUI(from), "titik usap tidak di atas UI");
+                float begin = Time.realtimeSinceStartup, t = 0f;
+                while (t < 1f)
+                {
+                    t = Mathf.Min(1f, (Time.realtimeSinceStartup - begin) / 0.25f);
+                    Vector2 next = from + new Vector2(Screen.width * 0.25f * t, 0f);
+                    InputSystem.QueueStateEvent(screen, new TouchState { touchId = 1, phase = UnityEngine.InputSystem.TouchPhase.Moved, position = next, delta = next - pos });
+                    pos = next;
+                    yield return null;
+                }
+                float during = Vector3.Angle(start, Side(earth));
+                InputSystem.QueueStateEvent(screen, new TouchState { touchId = 1, phase = UnityEngine.InputSystem.TouchPhase.Ended, position = pos });
+                yield return WaitSeconds(2.5f);
+                Vector3 rest = Side(earth);
+                float total = Vector3.Angle(start, rest);
+                yield return WaitSeconds(0.5f);
+                Debug.Log($"[Usapan] zoom {zoom}: saat diusap {during:0.0}°, setelah meluncur {total:0.0}°");
+                Assert.Greater(during, zoom < 1f ? 40f : 70f, "langsung mengikuti jari");
+                Assert.Greater(total, during + 10f, "meluncur setelah jari diangkat");
+                Assert.Less(Vector3.Angle(rest, Side(earth)), 0.2f, "luncuran berhenti");
+                Assert.AreSame(earth.transform, controller.Target);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(screen);
+                InputSystem.settings.backgroundBehavior = background;
+                InputSystem.settings.editorInputBehaviorInPlayMode = editorInput;
+            }
         }
 
         [UnityTest]
@@ -98,8 +191,7 @@ namespace Ethrakidz.Orbitarium.Tests
             float dist = Vector3.Distance(cam.transform.position, earth.transform.position);
             Assert.That(dist, Is.InRange(earth.DisplayRadius * 2f, earth.DisplayRadius * 8f), "jarak fokus");
             var vp = cam.WorldToViewportPoint(earth.transform.position);
-            // y sedikit di atas tengah (bingkai menghindari panel tombol bawah).
-            Assert.That(vp.x, Is.InRange(0.4f, 0.6f)); Assert.That(vp.y, Is.InRange(0.45f, 0.7f)); Assert.Greater(vp.z, 0f);
+            AssertInInfoArea(vp);
             // Sisi siang: kamera berada di belahan yang menghadap Matahari.
             Vector3 toCam = (cam.transform.position - earth.transform.position).normalized;
             Vector3 toSun = (Vector3.zero - earth.transform.position).normalized;
@@ -107,17 +199,63 @@ namespace Ethrakidz.Orbitarium.Tests
         }
 
         [UnityTest]
-        public IEnumerator Focus_FollowsMovingPlanet_AndStaysOnDaySide()
+        public IEnumerator Focus_FollowsMovingPlanet_AndStaysLit()
         {
             clock.SetDaysPerSecond(60f);
             var mars = Planet("Mars");
             controller.FocusOn(mars);
             yield return WaitSeconds(3.0f);
             var vp = cam.WorldToViewportPoint(mars.transform.position);
-            Assert.That(vp.x, Is.InRange(0.35f, 0.65f)); Assert.That(vp.y, Is.InRange(0.4f, 0.75f));
+            AssertInInfoArea(vp);
             Vector3 toCam = (cam.transform.position - mars.transform.position).normalized;
-            Vector3 toSun = (-mars.transform.position).normalized;
-            Assert.Greater(Vector3.Dot(toCam, toSun), 0.5f);
+            Vector3 toLight = (Object.FindAnyObjectByType<SunBody>().LightPosition - mars.transform.position).normalized;
+            Assert.Greater(Vector3.Dot(toCam, toLight), 0.5f);
+        }
+
+        /// <summary>Kamera yang dibiarkan harus diam terhadap ruang, jadi permukaan terlihat berputar; cahayanya tidak menyapu/berkedip.</summary>
+        [UnityTest]
+        public IEnumerator LockedCamera_StaysStill_WhileBodyRotates([Values("Earth", "Mercury", "Jupiter")] string id, [Values(10f, 365f)] float speed)
+        {
+            var body = Planet(id);
+            var sun = Object.FindAnyObjectByType<SunBody>();
+            controller.FocusOn(body);
+            yield return WaitSeconds(2f);
+            clock.SetDaysPerSecond(speed);
+            yield return null; yield return null;
+            Vector3 Light() => (sun.LightPosition - body.transform.position).normalized;
+            Vector3 side = Side(body), light = Light();
+            // Titik permukaan yang menghadap kamera: sudut putarnya dilihat dari kamera.
+            Quaternion seen = Quaternion.Inverse(cam.transform.rotation) * body.SpinRoot.rotation;
+            float begin = Time.realtimeSinceStartup, turned = 0f, worstLight = 0f, worstSide = 0f;
+            while (Time.realtimeSinceStartup < begin + 3f)
+            {
+                yield return null;
+                var now = Quaternion.Inverse(cam.transform.rotation) * body.SpinRoot.rotation;
+                turned = Quaternion.Angle(seen, now);   // < 180° selama 3 detik
+                worstSide = Mathf.Max(worstSide, Vector3.Angle(side, Side(body)));
+                worstLight = Mathf.Max(worstLight, Vector3.Angle(light, Light()));
+            }
+            float perSecond = turned / (Time.realtimeSinceStartup - begin);
+            double expected = 360.0 * clock.Settings.VisualSpinRate(speed * 24.0 / Mathf.Abs(body.Data.siderealRotationHours), out _);
+            Debug.Log($"[Kunci] {id} {speed} hari/dtk: putaran terlihat {perSecond:0.00} derajat/dtk (seharusnya {expected:0.00}), kamera bergeser {worstSide:0.000}, cahaya {worstLight:0.0}");
+            Assert.Less(worstSide, 0.1f, "kamera diam");
+            Assert.AreEqual(expected, perSecond, expected * 0.1, "putaran terlihat penuh");
+            Assert.Less(worstLight, 1f, "cahaya tidak menyapu");
+        }
+
+        [UnityTest]
+        public IEnumerator NormalSpeed_LightComesFromRealSun()
+        {
+            controller.FocusOn(Planet("Earth"));
+            yield return WaitSeconds(1f);
+            var sun = Object.FindAnyObjectByType<SunBody>();
+            Assert.Less(Vector3.Distance(sun.LightPosition, sun.transform.position), 1e-3f);
+            clock.SetDaysPerSecond(365f);
+            yield return WaitSeconds(0.4f);
+            Assert.Greater(Vector3.Distance(sun.LightPosition, sun.transform.position), 1f, "ditahan saat waktu cepat");
+            controller.ShowOverview();
+            yield return null; yield return null;
+            Assert.Less(Vector3.Distance(sun.LightPosition, sun.transform.position), 1e-3f, "keseluruhan: arah asli");
         }
 
         [UnityTest]
@@ -125,7 +263,7 @@ namespace Ethrakidz.Orbitarium.Tests
         {
             controller.FocusOn(Planet("Saturn"));
             yield return WaitSeconds(1.0f);
-            ui.OverviewButton.onClick.Invoke();
+            view.BackButton.onClick.Invoke();
             yield return WaitSeconds(2.5f);
             Assert.IsNull(controller.Target);
             foreach (var p in Object.FindObjectsByType<PlanetBody>())
@@ -153,9 +291,9 @@ namespace Ethrakidz.Orbitarium.Tests
         public IEnumerator TouchOverUI_IsDetected_NotOverEmptySpace()
         {
             yield return null;
-            var rt = (RectTransform)ui.PauseButton.transform;
+            var rt = (RectTransform)Object.FindAnyObjectByType<TimeControls>().Buttons[0].transform;
             Vector3 center = rt.TransformPoint(rt.rect.center);   // Canvas Screen Space Overlay: dunia = layar
-            Assert.IsTrue(controller.IsOverUI(center), "tombol jeda harus terdeteksi sebagai UI");
+            Assert.IsTrue(controller.IsOverUI(center), "tombol henti waktu harus terdeteksi sebagai UI");
             Assert.IsFalse(controller.IsOverUI(new Vector2(Screen.width * 0.5f, Screen.height * 0.55f)), "tengah layar bukan UI");
         }
     }

@@ -35,6 +35,8 @@ namespace Ethrakidz.Orbitarium
         public SatelliteBody Satellite => satellite;
         public Mesh RibbonMesh => mesh;
         public float CurrentU { get; private set; }
+        /// <summary>0 = garis tidak terlihat, 1 = penuh; dipakai untuk memunculkan garis perlahan.</summary>
+        public float Fade { get; set; } = 1f;
 
         public void Configure(PlanetData planetData, SimulationSettings simulationSettings, SimulationClock simulationClock, Material material)
         {
@@ -123,7 +125,7 @@ namespace Ethrakidz.Orbitarium
         {
             if (clock == null || !Valid) return;
             if (meshRenderer != null && !meshRenderer.enabled) return;   // disembunyikan (satelit jauh)
-            PushProperties(clock.DaysSinceJ2000);
+            PushProperties(satellite != null ? satellite.DisplayDays : clock.DaysSinceJ2000);
         }
 
         private void PushProperties(double days)
@@ -142,7 +144,7 @@ namespace Ethrakidz.Orbitarium
             block.SetFloat(PlanetUId, CurrentU);
             block.SetVector(StyleId, new Vector4(settings.orbitWidthPixels * Mathf.Lerp(0.75f, 1f, styleScale), settings.orbitGlowPixels * styleScale,
                 settings.orbitBaseAlpha * Mathf.Lerp(0.8f, 1f, styleScale), settings.orbitGlowAlpha * styleScale));
-            block.SetVector(StyleBId, new Vector4(settings.orbitTrailLength, settings.orbitPlanetFadeRadii, 0f, 0f));
+            block.SetVector(StyleBId, new Vector4(settings.orbitTrailLength, settings.orbitPlanetFadeRadii, 1f - Fade, 0f));
             meshRenderer.SetPropertyBlock(block);
         }
     }

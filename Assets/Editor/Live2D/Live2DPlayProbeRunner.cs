@@ -6,10 +6,10 @@ public static class Live2DPlayProbeRunner
 {
     public static void Run()
     {
-        EditorSceneManager.OpenScene(Live2DRigBuilder.ScenePath, OpenSceneMode.Single);
+        EditorSceneManager.OpenScene(Live2DCubismSetup.ScenePath, OpenSceneMode.Single);
         // Karakter yang diuji harus aktif selama Play (hanya di memori, scene tidak disimpan) - status di berkas scene tidak diubah.
         var spec = Live2DCubismSetup.FromArgs();
-        foreach (var t in UnityEngine.Object.FindObjectsByType<UnityEngine.Transform>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+        foreach (var t in UnityEngine.Object.FindObjectsByType<UnityEngine.Transform>(UnityEngine.FindObjectsInactive.Include))
             if (t.name == spec.objectName) t.gameObject.SetActive(true);
         EditorApplication.EnterPlaymode();
     }

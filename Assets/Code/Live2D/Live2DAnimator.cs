@@ -103,6 +103,44 @@ namespace Ethrakidz.Live2D
         [Tooltip("Tanpa audio: mulut langsung berbicara (prosedural) sejak scene mulai.")]
         public bool talkOnStart = true;
 
+        [Header("Gaya gerak & emosi")]
+        [Tooltip("Klasik = drift terus-menerus + gesture acak (perilaku lama). PoseKePose = seperti animasi Live2D game (Tears of Themis/Nikki): pose ditahan, lalu berpindah halus dengan pegas, tatapan mendahului kepala.")]
+        public MotionStyle motionStyle = MotionStyle.Klasik;
+        [Tooltip("Emosi aktif. Bisa diganti dari Inspector saat Play, atau dari kode: SetEmotion(Live2DEmotion.Marah) / SetEmotion(\"marah\").")]
+        public Live2DEmotion emotion = Live2DEmotion.Biasa;
+        [Tooltip("Lama cross-fade antar emosi (detik).")]
+        public float emotionFade = 0.45f;
+        [Tooltip("Lama menahan satu pose idle (detik, acak di antara x..y). Saat bicara dikali 0.65.")]
+        public Vector2 poseHold = new Vector2(1.8f, 4.2f);
+        [Tooltip("Besar sudut pose idle (pengali).")]
+        public float poseRange = 1f;
+        [Tooltip("Aturan bawaan per emosi (diisi otomatis bila kosong). Ubah di sini untuk menyetel ekspresi.")]
+        public Live2DEmotionPreset[] emotionPresets;
+
+        public enum MotionStyle { Klasik, PoseKePose }
+
+        /// <summary>true = bentuk mulut (senyum/cemberut) & kemiringan alis dikerjakan sebagai deformasi (Fx Cubism).
+        /// Otomatis true saat mode PoseKePose atau setelah SetEmotion dipanggil; false menjaga perilaku lama scene lain.</summary>
+        public bool FaceDeform => motionStyle == MotionStyle.PoseKePose || emotionUsed || emotion != Live2DEmotion.Biasa;
+        bool emotionUsed;
+        /// <summary>Ukuran iris saat ini (dibaca Live2DCubismView -> Fx). 1 = normal.</summary>
+        public float IrisScale { get; private set; } = 1f;
+        /// <summary>Pengali bukaan mulut maksimum (dibaca View -> Fx). 1 = normal.</summary>
+        public float MouthWide { get; private set; } = 1f;
+        /// <summary>Kadar iris dipusatkan ke tengah mata saat mengecil (0..1), dan kadar mulut disempitkan jadi "O" (0..1). Dibaca View -> Fx.</summary>
+        public float IrisCenter { get; private set; }
+        /// <summary>0..1: emosi sedang memakai lirikan tetap (Kikuk). Dibaca Live2DCubismFx untuk menambah jangkauan iris.</summary>
+        public float LookAmt { get; private set; }
+        /// <summary>Pengali lirikan tetap per karakter (diisi Live2DCubismView dari FxMap: lookX, lookY).</summary>
+        [System.NonSerialized] public Vector2 lookAsideScale = Vector2.one;
+        public float MouthNarrow { get; private set; }
+        /// <summary>Kadar air mata emosi saat ini (0..1), ikut cross-fade emosi.</summary>
+        public float Tears { get; private set; }
+        /// <summary>Kadar tetes keringat di pelipis dan rona pipi (0..1) emosi saat ini (Kikuk), ikut cross-fade emosi.</summary>
+        public float Sweat { get; private set; }
+        public float Blush { get; private set; }
+        Spring sIris, sWide;
+
         [Header("Fisika")]
         public bool physicsEnabled = true;
         public SpringChannel hairBack = new SpringChannel(1.5f, 0.30f, 0.040f, 0.30f, 0.35f, 9f);
@@ -220,6 +258,44 @@ namespace Ethrakidz.Live2D
 
         public void AddImpulse(float strength) { impulse += strength; }
 
+        // ---------------------------------------------------------------- emosi
+        public Live2DEmotion CurrentEmotion => emotion;
+
+        /// <summary>Pasang emosi (cross-fade halus + aksen bawaannya). Aman dipanggil tiap baris dialog.</summary>
+        public void SetEmotion(Live2DEmotion e, bool playReaction = true)
+        {
+            EnsureInit();
+            emotion = e; emotionUsed = true;
+            ApplyEmotionChange(playReaction);
+        }
+
+        /// <summary>Pasang emosi dari nama: "marah", "sedih", "tertawa", "biasa", "bingung", "terkejut"/"kaget", "bahagia"/"senang", "senyum", "kikuk"/"salah tingkah".</summary>
+        public bool SetEmotion(string emotionName, bool playReaction = true)
+        {
+            if (!Live2DEmotionPreset.TryParse(emotionName, out var e)) { Debug.LogWarning("[Live2D] Emosi tidak dikenal: " + emotionName); return false; }
+            SetEmotion(e, playReaction);
+            return true;
+        }
+
+        /// <summary>Aturan yang dipakai untuk satu emosi (bisa diubah langsung lewat kode).</summary>
+        public Live2DEmotionPreset GetPreset(Live2DEmotion e)
+        {
+            EnsurePresets();
+            foreach (var p in emotionPresets) if (p != null && p.emotion == e) return p;
+            return emotionPresets[0];
+        }
+
+        /// <summary>Putar aksen gerak sekali jalan tanpa mengganti emosi.</summary>
+        public void PlayReaction(Live2DReaction r, float strength = 1f)
+        {
+            if (r == Live2DReaction.None) return;
+            reac = r; reacT = 0f; reacK = strength; reacSide = Random.value < 0.5f ? -1f : 1f;
+            reacDur = ReactionDuration(r);
+            if (r == Live2DReaction.Kaget) AddImpulse(reacSide * 70f * strength);
+            else if (r == Live2DReaction.Hentak) AddImpulse(reacSide * 45f * strength);
+            else if (r == Live2DReaction.TawaLepas || r == Live2DReaction.Mantul) AddImpulse(reacSide * 30f * strength);
+        }
+
         // ====================================================================== unity
         void Reset()
         {
@@ -250,6 +326,9 @@ namespace Ethrakidz.Live2D
             hairBack.seed = 1.3f; hairFront.seed = 7.1f; hairBangs.seed = 11.9f; hairStrands.seed = 17.3f;
             hairSide.seed = 23.7f; accessory.seed = 31.1f; ribbon.seed = 41.9f; arm.seed = 53.3f; hand.seed = 61.7f;
             BuildGestures();
+            EnsurePresets();
+            emo = GetPreset(emotion).Clone(); emoFrom = emo.Clone(); emoTo = GetPreset(emotion); emoT = 99f; appliedEmotion = emotion;
+            poseTimer = Random.Range(0.6f, 1.5f);
             if (talkOnStart && lipSync != null) lipSync.StartTalking();
         }
 
@@ -300,7 +379,7 @@ namespace Ethrakidz.Live2D
             breathPhase += dt / Mathf.Max(0.5f, period);
             if (breathPhase > 1f) breathPhase -= 1f;
             float b = 0.5f - 0.5f * Mathf.Cos(breathPhase * Mathf.PI * 2f);
-            float breathAmp = Mathf.Clamp(0.78f + 0.14f * Noise(time * 0.07f, 5f) + gBreath, 0f, 1f);
+            float breathAmp = Mathf.Clamp(0.78f + 0.14f * Noise(time * 0.07f, 5f) + gBreath + breathKick, 0f, 1.2f);
             float breathVal = Mathf.Pow(b, 1.15f) * breathAmp * (1f + 0.15f * talk);
 
             // ----- kedip -----
@@ -314,11 +393,6 @@ namespace Ethrakidz.Live2D
             float t = time;
             const float TAU = 6.2831853f;
             float ms = motionScale * k;
-            float s1 = Mathf.Sin(t * TAU / 6.7f), s2 = Mathf.Sin(t * TAU / 4.3f + 1.3f), s3 = Mathf.Sin(t * TAU / 9.1f + 2.1f);
-            float nx = s3 * 4.0f + Noise(t * 0.25f, 10f) * 3.5f + Noise(t * 0.62f, 20f) * 1.2f;
-            float ny = s2 * 3.2f + Noise(t * 0.22f, 30f) * 3.0f + Noise(t * 0.55f, 40f) * 1.0f;
-            float nz = s1 * 3.0f + Noise(t * 0.20f, 50f) * 3.0f + Noise(t * 0.48f, 60f) * 1.0f;
-
             float env = lipSync != null ? lipSync.Envelope : 0f;
             float emph = lipSync != null ? lipSync.Emphasis : 0f;
 
@@ -337,50 +411,263 @@ namespace Ethrakidz.Live2D
             browX = browAmp * Pulse(browT, browDuration);
             tiltX = tiltAmp * Pulse(tiltT, tiltDuration);
 
-            float talkX = (Noise(t * 1.1f, 70f) * 5.5f + Mathf.Sin(t * TAU / 2.3f) * 2.5f) * talk;
-            float talkZ = (Noise(t * 0.9f, 80f) * 4.5f + tiltX) * talk;
-            float talkY = (Noise(t * 1.5f, 90f) * 1.5f - 5.0f * env - 2.0f * emph + nodX) * talk;
+            // ----- emosi (cross-fade) + aksen + tawa -----
+            StepEmotion(dt);
+            var E = emo;
+            StepReaction(dt, E.snap);
+            float laughA = E.laugh * (0.75f + 0.25f * Noise(t * 0.6f, 150f));
+            laughPh += dt * TAU * 2.1f; mouthPh += dt * TAU * 4.3f;
+            float laughHead = laughA * 3.6f * Mathf.Sin(laughPh), laughBody = laughA * 1.4f * Mathf.Sin(laughPh + 0.6f);
+            float laughMouth = laughA * (0.10f + 0.25f * (0.5f + 0.5f * Mathf.Sin(mouthPh))) * (1f - 0.5f * talk);   // 'ha-ha' di atas bukaan dasar yang lebar
+            breathVal *= E.breath; breathVal += laughA * 0.18f * (0.5f + 0.5f * Mathf.Sin(mouthPh));
 
-            float headX = (nx * ms) + headFollow.x * headFollowX + gHeadX + talkX * ms;
-            float headY = (ny * ms) + headFollow.y * headFollowY + gHeadY + talkY * ms;
-            float headZ = (nz * ms) + gHeadZ + talkZ * ms + bodyZPrev * 0.45f;   // kepala miring SEARAH condongnya badan
+            float headX, headY, headZ, bodyX, bodyZ, browL, browR, browAngL, browAngR, form, open, mouthBase;
+            float browBlink = -0.10f * blink;
+            if (motionStyle == MotionStyle.PoseKePose)
+            {
+                // Pose ditahan 1,8–4,2 s lalu berpindah dengan pegas orde-2 (ease-in/out alami + sedikit follow-through).
+                poseTimer -= dt;
+                if (poseTimer <= 0f) NewPose(talk, E);
+                // target pose sendiri bergerak ease-in/out (smoothstep), pegas di belakangnya memberi follow-through -> tidak menyentak di awal
+                poseBlend += dt / Mathf.Max(0.05f, poseDur);
+                float pb = Smooth01(poseBlend);
+                pose = Vector3.Lerp(poseFrom, poseTo, pb); poseBody = Vector2.Lerp(poseBodyFrom, poseBodyTo, pb);
+                float sc = ms * poseRange * E.motionScale;
+                float micro = 0.5f * ms;     // hidup tapi nyaris tak terlihat (bukan drift)
+                float talkTilt = (tiltX + Noise(t * 0.5f, 80f) * 1.2f) * talk;
+                float talkNod = (nodX - 1.2f * env - 1.0f * emph) * talk;
+                float tx = pose.x * sc + E.headX + headFollow.x * headFollowX * 0.3f + gHeadX + Noise(t * 0.33f, 10f) * micro;
+                float ty = pose.y * sc + E.headY + headFollow.y * headFollowY * 0.3f + gHeadY + talkNod * ms + Noise(t * 0.29f, 30f) * micro;
+                float tz = pose.z * sc + E.headZ + gHeadZ + talkTilt * ms + Noise(t * 0.25f, 50f) * micro;
+                float fh = 1.25f * E.snap, fb = 0.8f * E.snap;
+                headX = sHX.Step(tx, fh, 0.78f, dt);
+                headY = sHY.Step(ty, fh * 1.1f, 0.80f, dt);
+                headZ = sHZ.Step(tz, fh * 0.9f, 0.78f, dt) + bodyZPrev * 0.35f;
+                bodyZ = sBZ.Step(poseBody.y * sc + E.bodyZ + gBodyZ, fb, 0.85f, dt) + breathVal * 0.6f;
+                bodyX = sBX.Step(poseBody.x * sc + E.bodyX + gBodyX, fb, 0.85f, dt) + headX * 0.2f;
 
-            // ----- badan: ayunan berat badan + napas + ikut gerak kepala -----
-            float bodyZ = (Mathf.Sin(t * TAU / 5.3f) * 3.2f + Noise(t * 0.18f, 100f) * 2.0f) * ms + breathVal * 0.6f + gBodyZ + talk * Noise(t * 0.8f, 105f) * 1.2f;
-            float bodyX = (Mathf.Sin(t * TAU / 7.7f + 0.7f) * 2.8f + Noise(t * 0.15f, 110f) * 1.5f) * ms + headX * 0.25f + gBodyX;
+                float ff = 2.4f * Mathf.Sqrt(E.snap);
+                float browTalk = (Mathf.Clamp01(emph * 4f) * 0.45f + browX) * talk;
+                float browN = Noise(t * 0.3f, 120f) * 0.10f * ms;
+                browL = sBrL.Step(E.browL + gBrowL + browTalk + browN + rBrow.x, ff, 0.9f, dt);
+                browR = sBrR.Step(E.browR + gBrowR + browTalk * 0.9f + browN * 0.7f + rBrow.x, ff, 0.9f, dt);
+                browAngL = sBaL.Step(E.browAngL + gBrowAngL, ff, 0.9f, dt);
+                browAngR = sBaR.Step(E.browAngR + gBrowAngR, ff, 0.9f, dt);
+                form = sForm.Step((lipSync != null ? lipSync.Form * 0.5f : 0f) + gForm + E.mouthForm, ff, 0.95f, dt);
+                open = sOpen.Step(Mathf.Clamp01(E.eyeOpen - gSquint - rSquint.x), ff, 1f, dt);
+                mouthBase = sMouth.Step(E.mouthOpen * (1f - (0.7f - 0.4f * E.laugh) * talk) + gMouth, ff, 1f, dt);
+            }
+            else
+            {
+                float s1 = Mathf.Sin(t * TAU / 6.7f), s2 = Mathf.Sin(t * TAU / 4.3f + 1.3f), s3 = Mathf.Sin(t * TAU / 9.1f + 2.1f);
+                float nx = s3 * 4.0f + Noise(t * 0.25f, 10f) * 3.5f + Noise(t * 0.62f, 20f) * 1.2f;
+                float ny = s2 * 3.2f + Noise(t * 0.22f, 30f) * 3.0f + Noise(t * 0.55f, 40f) * 1.0f;
+                float nz = s1 * 3.0f + Noise(t * 0.20f, 50f) * 3.0f + Noise(t * 0.48f, 60f) * 1.0f;
+                float em = E.motionScale;
+
+                float talkX = (Noise(t * 1.1f, 70f) * 5.5f + Mathf.Sin(t * TAU / 2.3f) * 2.5f) * talk;
+                float talkZ = (Noise(t * 0.9f, 80f) * 4.5f + tiltX) * talk;
+                float talkY = (Noise(t * 1.5f, 90f) * 1.5f - 5.0f * env - 2.0f * emph + nodX) * talk;
+
+                headX = (nx * ms * em) + headFollow.x * headFollowX + gHeadX + talkX * ms + E.headX;
+                headY = (ny * ms * em) + headFollow.y * headFollowY + gHeadY + talkY * ms + E.headY;
+                headZ = (nz * ms * em) + gHeadZ + talkZ * ms + bodyZPrev * 0.45f + E.headZ;   // kepala miring SEARAH condongnya badan
+
+                // ----- badan: ayunan berat badan + napas + ikut gerak kepala -----
+                bodyZ = (Mathf.Sin(t * TAU / 5.3f) * 3.2f + Noise(t * 0.18f, 100f) * 2.0f) * ms * em + breathVal * 0.6f + gBodyZ + talk * Noise(t * 0.8f, 105f) * 1.2f + E.bodyZ;
+                bodyX = (Mathf.Sin(t * TAU / 7.7f + 0.7f) * 2.8f + Noise(t * 0.15f, 110f) * 1.5f) * ms * em + headX * 0.25f + gBodyX + E.bodyX;
+
+                // ----- alis -----
+                float browN = (Noise(t * 0.35f, 120f) * 0.28f + Mathf.Sin(t * TAU / 5.1f + 0.4f) * 0.12f) * ms;
+                float browTalk = (Mathf.Clamp01(emph * 4f) * 0.7f + browX) * talk;
+                browL = browN + browTalk + gBrowL + E.browL + rBrow.x;
+                browR = browN * 0.6f + browTalk * 0.9f + gBrowR + E.browR + rBrow.x;
+                float browAngN = Noise(t * 0.3f, 125f) * 0.25f * ms;
+                browAngL = gBrowAngL + browAngN + E.browAngL;
+                browAngR = gBrowAngR - browAngN + E.browAngR;
+                form = (lipSync != null ? lipSync.Form * 0.8f : 0f) + gForm + E.mouthForm;
+                open = Mathf.Clamp01(E.eyeOpen - gSquint - rSquint.x);
+                mouthBase = gMouth + E.mouthOpen * (1f - 0.7f * talk);
+            }
             bodyZPrev = Mathf.Lerp(bodyZPrev, bodyZ, 1f - Mathf.Exp(-3f * dt));
 
-            // ----- alis -----
-            float browN = (Noise(t * 0.35f, 120f) * 0.28f + Mathf.Sin(t * TAU / 5.1f + 0.4f) * 0.12f) * ms;
-            float browTalk = (Mathf.Clamp01(emph * 4f) * 0.7f + browX) * talk;
-            float browBlink = -0.10f * blink;
-            float browL = browN + browTalk + browBlink + gBrowL;
-            float browR = browN * 0.6f + browTalk * 0.9f + browBlink + gBrowR;
-            float browAngN = Noise(t * 0.3f, 125f) * 0.25f * ms;
+            // aksen (sudah dihaluskan pegas cepat) & tawa ditambahkan di atas
+            headX += rHead.x.x; headY += rHead.y.x + laughHead; headZ += rHead.z.x;
+            bodyZ += rBodyZ.x + laughBody;
+            form += rForm.x;
+
+            IrisScale = sIris.Step(E.irisScale, 3f * Mathf.Sqrt(E.snap), 0.9f, dt);
+            MouthWide = sWide.Step(E.mouthWide, 3f, 1f, dt);
+            IrisCenter = E.irisCenter; MouthNarrow = E.mouthNarrow;      // E sudah hasil cross-fade emosi -> halus
+            Tears = E.tears; Sweat = E.sweat; Blush = E.blush;
 
             // ----- mulut -----
-            float mouth = (lipSync != null ? lipSync.Mouth : 0f) + gMouth;
-            float form = (lipSync != null ? lipSync.Form * 0.8f : 0f) + gForm;
+            float mouth = (lipSync != null ? lipSync.Mouth : 0f) * E.talkMouth + mouthBase + laughMouth + rMouth.x;
 
             // ----- tulis ke rig -----
-            float open = Mathf.Clamp01(1f - gSquint);
             rig[L2D.AngleX] = Mathf.Clamp(headX, -18f, 18f);   // batas aman: tanpa celah di tepi wajah
             rig[L2D.AngleY] = Mathf.Clamp(headY, -18f, 18f);
             rig[L2D.AngleZ] = Mathf.Clamp(headZ, -22f, 22f);
             rig[L2D.BodyAngleX] = Mathf.Clamp(bodyX, -10f, 10f);
             rig[L2D.BodyAngleZ] = Mathf.Clamp(bodyZ, -10f, 10f);
-            rig[L2D.Breath] = breathVal;
+            rig[L2D.Breath] = Mathf.Clamp01(breathVal);
             rig[L2D.EyeLOpen] = open * (1f - blink);
             rig[L2D.EyeROpen] = open * (1f - Mathf.Clamp01(blink * 1.04f - 0.02f)); // sedikit asimetris = lebih alami
             rig[L2D.EyeBallX] = Mathf.Clamp(gaze.x, -1f, 1f);
             rig[L2D.EyeBallY] = Mathf.Clamp(gaze.y, -1f, 1f);
-            rig[L2D.BrowLY] = Mathf.Clamp(browL, -1f, 1f);
-            rig[L2D.BrowRY] = Mathf.Clamp(browR, -1f, 1f);
-            rig[L2D.BrowLAngle] = Mathf.Clamp(gBrowAngL + browAngN, -1f, 1f);
-            rig[L2D.BrowRAngle] = Mathf.Clamp(gBrowAngR - browAngN, -1f, 1f);
+            rig[L2D.BrowLY] = Mathf.Clamp(browL + browBlink, -1f, 1f);
+            rig[L2D.BrowRY] = Mathf.Clamp(browR + browBlink, -1f, 1f);
+            rig[L2D.BrowLAngle] = Mathf.Clamp(browAngL, -1f, 1f);
+            rig[L2D.BrowRAngle] = Mathf.Clamp(browAngR, -1f, 1f);
             rig[L2D.MouthOpenY] = Mathf.Clamp01(mouth);
             rig[L2D.MouthForm] = Mathf.Clamp(form, -1f, 1f);
         }
+
+        // ---------------------------------------------------------------- pose-ke-pose
+        /// <summary>Pegas orde-2 (massa-pegas-redaman): perpindahan pose ber-ease alami, tanpa loncatan walau target berubah mendadak.</summary>
+        struct Spring
+        {
+            public float x, v; bool init;
+            public float Step(float target, float freqHz, float zeta, float dt)
+            {
+                if (!init) { x = target; v = 0f; init = true; return x; }
+                float w = 6.2831853f * freqHz;
+                int n = Mathf.Max(1, Mathf.CeilToInt(dt * 240f)); float h = dt / n;   // sub-langkah: stabil walau frame lambat
+                for (int i = 0; i < n; i++) { v += (w * w * (target - x) - 2f * zeta * w * v) * h; x += v * h; }
+                return x;
+            }
+        }
+        struct Spring3 { public Spring x, y, z; }
+
+        Spring sHX, sHY, sHZ, sBX, sBZ, sBrL, sBrR, sBaL, sBaR, sForm, sOpen, sMouth;
+        Spring3 rHead; Spring rBodyZ, rForm, rMouth, rSquint, rBrow;
+        Vector3 pose, poseFrom, poseTo; Vector2 poseBody, poseBodyFrom, poseBodyTo; float poseTimer, poseSide = 1f, poseBlend = 1f, poseDur = 0.5f;
+        float laughPh, mouthPh;
+
+        void NewPose(float talk, Live2DEmotionPreset E)
+        {
+            float r = Random.value;
+            // kadang kembali ke tengah, lebih sering ke satu sisi (berganti sisi), seperti 'acting' karakter di video referensi
+            poseFrom = pose; poseBodyFrom = poseBody; poseBlend = 0f;
+            Vector3 np;
+            if (r < 0.30f) np = new Vector3(Random.Range(-2.5f, 2.5f), Random.Range(-1.5f, 2f), Random.Range(-2f, 2f));
+            else
+            {
+                if (Random.value < 0.65f) poseSide = -poseSide;
+                float x = poseSide * Random.Range(3.5f, 8.5f);
+                np = new Vector3(x, Random.Range(-3.5f, 4f), x * Random.Range(0.15f, 0.45f) + Random.Range(-3f, 3f));
+            }
+            poseTo = np;
+            poseBodyTo = new Vector2(np.x * Random.Range(0.25f, 0.4f), Random.Range(-3f, 3f));
+            float dist = (poseTo - poseFrom).magnitude;
+            poseDur = Mathf.Clamp(0.35f + dist * 0.025f, 0.4f, 0.8f) / Mathf.Sqrt(Mathf.Max(0.3f, E.snap));   // jauh = sedikit lebih lama
+            poseTimer = Random.Range(poseHold.x, poseHold.y) * E.holdScale * (talk > 0.5f ? 0.65f : 1f);
+            // tatapan mendahului kepala: mata pindah dulu, kepala menyusul lewat pegas
+            if (!manualLook)
+            {
+                gazeTarget = new Vector2(pose.x / 14f * 0.55f + Random.Range(-0.08f, 0.08f), pose.y / 14f * 0.45f) * (1f - 0.4f * talk);
+                saccadeTimer = Random.Range(0.7f, Mathf.Max(0.8f, poseTimer));
+            }
+        }
+
+        // ---------------------------------------------------------------- emosi
+        Live2DEmotionPreset emo, emoFrom, emoTo; float emoT = 99f; Live2DEmotion appliedEmotion;
+        Live2DReaction reac; float reacT = 99f, reacDur = 1f, reacK = 1f, reacSide = 1f;
+
+        void EnsurePresets()
+        {
+            var def = Live2DEmotionPreset.Defaults();
+            if (emotionPresets == null || emotionPresets.Length == 0) { emotionPresets = def; return; }
+            // tambahkan emosi yang belum ada (mis. setelah enum bertambah), tanpa menimpa setelan pengguna
+            var l = new List<Live2DEmotionPreset>(emotionPresets);
+            foreach (var d in def) if (!l.Exists(p => p != null && p.emotion == d.emotion)) l.Add(d);
+            if (l.Count != emotionPresets.Length) emotionPresets = l.ToArray();
+        }
+
+        void ApplyEmotionChange(bool playReaction)
+        {
+            if (emo == null) return;
+            emoFrom = emo.Clone(); emoTo = GetPreset(emotion); emoT = 0f; appliedEmotion = emotion;
+            if (playReaction) PlayReaction(emoTo.reaction, emoTo.reactionStrength);
+            if (motionStyle == MotionStyle.PoseKePose) poseTimer = Mathf.Min(poseTimer, Random.Range(0.25f, 0.6f));   // ganti sikap tak lama setelah emosi berganti
+        }
+
+        void StepEmotion(float dt)
+        {
+            if (emo == null) { EnsurePresets(); emo = GetPreset(emotion).Clone(); emoFrom = emo.Clone(); emoTo = GetPreset(emotion); appliedEmotion = emotion; }
+            if (emotion != appliedEmotion) ApplyEmotionChange(true);       // diganti dari Inspector
+            emoT += dt;
+            emoTo = GetPreset(emotion);                                     // ikut perubahan preset di Inspector saat Play
+            Live2DEmotionPreset.Lerp(emoFrom, emoTo, Smooth01(emoT / Mathf.Max(0.01f, emotionFade)), emo);
+        }
+
+        static float ReactionDuration(Live2DReaction r)
+        {
+            switch (r)
+            {
+                case Live2DReaction.Angguk: return 1.1f;
+                case Live2DReaction.Mantul: return 1.0f;
+                case Live2DReaction.TawaLepas: return 1.6f;
+                case Live2DReaction.Desah: return 2.6f;
+                case Live2DReaction.Hentak: return 0.8f;
+                case Live2DReaction.Miring: return 1.4f;
+                case Live2DReaction.Kaget: return 1.4f;
+            }
+            return 1f;
+        }
+
+        void StepReaction(float dt, float snap)
+        {
+            float hx = 0f, hy = 0f, hz = 0f, bz = 0f, br = 0f, mo = 0f, fo = 0f, sq = 0f;
+            if (reacT < reacDur)
+            {
+                reacT += dt;
+                float u = Mathf.Clamp01(reacT / reacDur), K = reacK, sd = reacSide;
+                switch (reac)
+                {
+                    case Live2DReaction.Angguk:
+                        hy = -6f * K * Key(u, 0f, 0f, 0.30f, 1f, 0.55f, 0.1f, 0.75f, 0.35f, 1f, 0f);
+                        break;
+                    case Live2DReaction.Mantul:
+                        hy = 5f * K * Key(u, 0f, 0f, 0.22f, 1f, 0.45f, -0.35f, 0.70f, 0.35f, 1f, 0f);
+                        bz = sd * 1.5f * K * Env(u, 0.25f, 0.5f); br = 0.25f * K * Env(u, 0.2f, 0.5f);
+                        break;
+                    case Live2DReaction.TawaLepas:
+                        hy = 7f * K * Key(u, 0f, 0f, 0.18f, 1f, 0.55f, 0.6f, 1f, 0f);
+                        hz = sd * 5f * K * Env(u, 0.2f, 0.5f); bz = sd * 2f * K * Env(u, 0.25f, 0.5f);
+                        mo = 0.35f * K * Env(u, 0.12f, 0.5f); sq = 0.25f * K * Env(u, 0.15f, 0.5f);
+                        break;
+                    case Live2DReaction.Desah:
+                        hy = K * Key(u, 0f, 0f, 0.30f, 3f, 0.62f, -5f, 1f, 0f);
+                        mo = 0.18f * K * Key(u, 0f, 0f, 0.45f, 0f, 0.6f, 1f, 0.85f, 0f, 1f, 0f);
+                        sq = 0.25f * K * Key(u, 0f, 0f, 0.5f, 0f, 0.68f, 1f, 1f, 0f);
+                        breathKick = 0.25f * K * Key(u, 0f, 0f, 0.3f, 1f, 0.6f, 0f, 1f, 0f);
+                        break;
+                    case Live2DReaction.Hentak:
+                        hy = -6f * K * Key(u, 0f, 0f, 0.18f, 1f, 0.5f, 0.55f, 1f, 0f);
+                        hx = sd * 3f * K * Key(u, 0f, 0f, 0.18f, 1f, 0.6f, 0.4f, 1f, 0f);
+                        br = -0.25f * K * Env(u, 0.15f, 0.5f);
+                        break;
+                    case Live2DReaction.Miring:
+                        hz = sd * 7f * K * Env(u, 0.3f, 0.4f); hx = -sd * 3f * K * Env(u, 0.3f, 0.4f);
+                        break;
+                    case Live2DReaction.Kaget:
+                        hy = 9f * K * Key(u, 0f, 0f, 0.10f, 1f, 0.45f, 0.65f, 1f, 0f);
+                        hz = -sd * 3f * K * Key(u, 0f, 0f, 0.10f, 1f, 1f, 0f);
+                        br = 0.45f * K * Key(u, 0f, 0f, 0.08f, 1f, 0.6f, 0.5f, 1f, 0f);
+                        mo = 0.30f * K * Key(u, 0f, 0f, 0.08f, 1f, 0.55f, 0.4f, 1f, 0f);
+                        breathKick = 0.30f * K * Key(u, 0f, 0f, 0.08f, 1f, 0.5f, 0f, 1f, 0f);
+                        break;
+                }
+            }
+            else breathKick = 0f;
+            // pegas cepat: aksen tetap 'tajam' tapi tanpa loncatan, juga bila aksen baru memotong aksen lama
+            float f = 3.2f * Mathf.Sqrt(Mathf.Max(0.3f, snap));
+            rHead.x.Step(hx, f, 0.62f, dt); rHead.y.Step(hy, f, 0.62f, dt); rHead.z.Step(hz, f, 0.65f, dt);
+            rBodyZ.Step(bz, f * 0.8f, 0.7f, dt); rBrow.Step(br, f * 1.2f, 0.8f, dt);
+            rMouth.Step(mo, f * 1.5f, 0.85f, dt); rForm.Step(fo, f, 0.9f, dt); rSquint.Step(sq, f, 0.9f, dt);
+        }
+        float breathKick;
 
         // ---------------------------------------------------------------- kedip
         float StepBlink(float dt, float talk)
@@ -452,7 +739,9 @@ namespace Ethrakidz.Live2D
                 saccadeTimer = Random.Range(saccadeInterval.x, saccadeInterval.y) * (1f + 0.5f * talk);
             }
 
-            Vector2 target = gazeTarget;
+            float lookAmt = LookAmt = Mathf.Clamp01(emo.lookAside.magnitude * 1.6f);
+            Vector2 target = gazeTarget * (1f - 0.85f * Mathf.Max(IrisCenter, lookAmt));      // terkejut: tatapan terkunci ke depan; kikuk: terkunci ke lirikan
+            target += Vector2.Scale(emo.lookAside, lookAsideScale);
             if (manualLook) target = ToModelSide(manualLookDir);
             else if (havePointer) target = ToModelSide(pointerDir * pointerStrength);
             target += new Vector2(gGazeX, gGazeY);
@@ -617,7 +906,7 @@ namespace Ethrakidz.Live2D
                 return;
             }
 
-            if (!gesturesEnabled || !autoPose) return;
+            if (!gesturesEnabled || !autoPose || motionStyle == MotionStyle.PoseKePose) return;   // pose-ke-pose punya pemilih pose sendiri
             gestureTimer -= dt;
             if (gestureTimer <= 0f) BeginGesture(PickGesture());
         }

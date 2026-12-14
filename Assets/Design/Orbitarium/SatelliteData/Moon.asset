@@ -28,8 +28,9 @@ MonoBehaviour:
   meanAnomalyJ2000Deg: 134.9633
   orbitalPeriodDays: 27.321661
   referencePlane: 1
+  lunarEphemeris: 1
   surfaceMaterial: {fileID: 2100000, guid: 6ff4a63c3c818f64099e53e9e27abc54, type: 2}
   atmosphereMaterial: {fileID: 0}
   atmosphereScale: 1.06
   orbitColor: {r: 0.85, g: 0.88, b: 0.95, a: 1}
-  sourceNotes: 'Ukuran/periode: dokumen profil planet (Archinal dkk. 2018, dkk.). Elemen orbit rata-rata: JPL SSD. Fase: elemen rata-rata J2000 (Meeus).'
+  sourceNotes: 'Ukuran/periode: dokumen profil planet (Archinal dkk. 2018, dkk.). Elemen orbit rata-rata: JPL SSD. Fase: elemen rata-rata J2000 (Meeus). Posisi: teori Bulan Meeus bab 47 (gerhana sesuai tanggal); elemen J2000 untuk garis orbit.'

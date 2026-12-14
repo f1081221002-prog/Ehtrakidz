@@ -31,14 +31,14 @@ Unity otomatis membuat ulang prefab model lewat importer SDK.
 2. `python Tools/Live2DCubism/make_preview.py` - memaksa import ulang `model3.json` (**importer SDK tidak jalan bila hanya moc3/tekstur yang berubah -> prefab model basi -> mata/bibir/alis "hancur"**), menyambung prefab, merender gambar preview, memasangnya.
 - `Neck` dipecah: bagian atas (armor + panel rahang) ditandai `facedetail` (ikut wajah, 1 gerak), ekor-V ditandai `neckwear` (terkunci ke badan). Helai rambut samping (`Side_Hair`) juga `facedetail`.
 - Tampilan di Editor (tanpa Play): `RawImage` memegang `Ethrakidz_Preview.png` (pose diam dari model sungguhan); saat Play diganti RenderTexture live dan dikembalikan saat Stop. Folder `Assets/Live2D/` dikecualikan dari `Psd2UnityPngSingle`.
-- Cek tampilan Editor tanpa membuka Unity: `Live2DEditModeShot.Run` (`-l2dShotOut file.png`).
 
 ## Play berulang (Domain Reload dimatikan di project ini)
-Static milik SDK (terutama `CommandBuffer` cache di `CubismRenderPass`) bertahan antar-Play -> Play ke-2 dst. kosong. `Live2DCubismView.ResetStatics` mereset semuanya sebelum scene dimuat. Uji: `Unity -batchmode -executeMethod Live2DMultiPlayTest.Run -l2dMultiOut <folder> -l2dMultiCount 3` (tanpa -quit) -> log `[L2DMulti] play #N piksel terisi=...` harus >0 di tiap Play.
+Static milik SDK (terutama `CommandBuffer` cache di `CubismRenderPass`) bertahan antar-Play -> Play ke-2 dst. kosong. `Live2DCubismView.ResetStatics` mereset semuanya sebelum scene dimuat.
 
 ## Gerak sekunder (Live2DCubismFx)
 Tidak ada di rig PSD2Live; dikerjakan di Unity dengan memodifikasi vertex SETELAH deformer Cubism (kait `ICubismVertexModifier` yang ditambahkan ke `CubismRenderController` - tambalan SDK #2):
 - Lengan: sleeve + bracer + tangan ditekuk oleh SATU medan kontinu (bahu -> siku -> pergelangan -> jari) sehingga tak pernah terpisah; gestur tangan ke dada tiap 9-17 dtk (jarang kedua tangan).
+- Semat sambungan lengan-badan (`Fx.seamPin`, sejak 10-12-2026, berlaku untuk ke-13 karakter): tepi dalam lengan atas (garis sambungan lengan-badan, mis. garis diagonal bahu Used#3, garis raglan Used#5) tidak ikut berputar bersama bahu, karena dulu garis itu tampak patah terhadap badan yang diam. Bobot dihitung otomatis per vertex saat inisialisasi (`InitSeamPin`, lengan lurus maupun bersendi): 1 di tepi dalam, memudar ke dalam lengan sampai `seamBand` (0,45 lebar lengan) dan ke arah siku dari 55% sampai `seamReach` (0,9) jarak bahu-siku. Siluet luar, siku, lengan bawah, dan tangan tetap bergerak. Uji (gestur q=0,75 dan q=1,0, animasi dibekukan): garis sambungan Used#3/#5 tidak bergeser lagi, tanpa lipatan atau sobekan; goyangan badan (BodyAngle/Breath) memang tidak menggeser sambungan. Di Used#8 sisi kiri layar dan di kepang Used#2, tepi dalam lengan tertutup lapis lain sehingga sambungan yang terlihat memang sudah diam.
 - Pita sash berayun; poni & helai depan bergoyang (angin + kelembaman kepala); mulut dibuka lebih lebar (tetap lambat); iris ikut arah kepala; leher bawah dikunci ke badan (bobot per baris, sama dengan rig C#).
 - Telinga, Front_Hair, poni, helai, aksesori, rahang besi, rambut samping semuanya ditandai `facedetail` -> satu deformer dengan wajah.
 - Peta peran -> ID drawable dibuat otomatis: `make_fxmap.py` (dipanggil `make_preview.py`) -> `Assets/Live2D/Resources/Ethrakidz_FxMap.json`. Setelan ada di Inspector `Live2DCubismView` (Gerak sekunder).
@@ -53,7 +53,7 @@ Penyebab yang ditemukan & diperbaiki:
 - Fx membaca posisi vertex dari memori unmanaged = hasil frame SEBELUMNYA, sedangkan vertex yang dimodifikasi dari frame ini -> leher/kelopak/mulut tertinggal 1 frame saat kepala bergerak. Sekarang dibaca lewat kait `BeginFrame` (data frame yang sama, tanpa salin/alokasi).
 - Level kualitas awal V-Sync 0 -> Editor melaju tanpa batas, ritme frame tidak rata. `Live2DCubismView.targetFrameRate=60` (hanya bila V-Sync 0) + `smoothTime` (animasi memakai smoothDeltaTime).
 - Kedip sedikit diperlambat (tutup ~100 dtk, buka ~165 dtk) supaya tidak terlihat "snap" pada FPS rendah.
-Uji: `Unity -batchmode -executeMethod Live2DPerfTest.Run -l2dPerfOut file.txt -l2dPerfSecs 60` (tanpa -quit): waktu frame, jumlah GC, dan deteksi lompatan parameter/mesh antar-frame.
+(Alat uji `Live2DPerfTest` sudah dihapus.)
 
 ## Karakter kedua: Used#8 (`--char used8`)
 - Sumber: `Assets/Design/Live2D/Used#8/Used_8_Live2D.psd` (+ `-assets`, `-structure.json`). Dirakit oleh `build_used8_psd.py` (potong 2043x4150 px = rasio 568x1154, skala 0.6667) -> `out/Used8_Cubism.psd` + `out/Used8_roles.json`.
@@ -63,7 +63,7 @@ Uji: `Unity -batchmode -executeMethod Live2DPerfTest.Run -l2dPerfOut file.txt -l
 - `layer_sheet.py` = lembar kontak layer untuk inspeksi.
 
 ## Ketajaman (pecah/kabur)
-- Atlas model (4096x4096) dulu ikut diimpor dengan Max Size 2048 (bawaan Unity) -> setengah resolusi -> kabur/kotak-kotak pada rambut & garis tipis. `Live2DTextureImporter` (AssetPostprocessor, Assets/Editor/Live2D) memaksa semua `Assets/Live2D/Models/**/texture_*.png` ke 4096, kompresi HQ (ASTC 4x4 / BC7), tanpa mipmap. Paksa impor ulang: `Live2DReimportTextures.Run`.
+- Atlas model (4096x4096) dulu ikut diimpor dengan Max Size 2048 (bawaan Unity) -> setengah resolusi -> kabur/kotak-kotak pada rambut & garis tipis. `Live2DTextureImporter` (AssetPostprocessor, Assets/Editor/Live2D) memaksa semua `Assets/Live2D/Models/**/texture_*.png` ke 4096, kompresi HQ (ASTC 4x4 / BC7), tanpa mipmap.
 - Game view dengan Scale < 1 (mis. 0,44x karena jendela kecil) memperkecil gambar dengan filter kasar -> bergerigi/berkedip, terutama pada yang bergerak. Pakai "Play Maximized" atau Scale >= 1 untuk menilai kualitas.
 - `ScenePlayShot.Run` (-shotScene -shotOut) merender scene apa pun 1920x1080 saat Play untuk diperiksa.
 - Status aktif/sembunyi `CHARACTER_Cubism` / `CHARACTER_Used8` di scene = milik user: `Live2DCubismSetup`/`make_preview.py` TIDAK mengubahnya (hanya objek yang baru dibuat aktif). Alat uji memakai `-l2dChar <kunci>` untuk memilih karakter (`Live2DCubismView.FindTarget`) dan mengaktifkannya hanya di memori. Batch ubah status: `Live2DCubismSetup.BatchSetActive -l2dChar used8 -l2dActive 0|1`.
@@ -98,7 +98,7 @@ Python sistem sudah 3.15 tanpa paket. Jalankan semua skrip dengan venv `C:\Users
 - Rongga/gigi/lidah dipotong di TENGAH goresan gelap bibir atas (`dark_center`) agar tersembunyi di balik garis; memotong di tepi bawah layer (arsiran pucat ikut terhitung) meninggalkan celah kulit di sudut mulut.
 - Hiasan kepala satu layer (`Kind.Ornament`, parameter `ornP`): ekor kain berpendulum, bulu bergoyang halus dari pangkalnya.
 - Leher: `neckBend` (lihat di bawah). Cara lama (`neck`/`neckExtra`, bobot per node pada beberapa lapis) membuat leher tampak patah - jangan dipakai lagi.
-- Uji performa satu karakter: `Live2DPerfTest.Run ... -l2dChar used1 -l2dSolo` (sendirian ~16,7 ms/frame; dengan 4 karakter aktif ~33 ms).
+- Hasil uji performa lama (alat ujinya sudah dihapus): satu karakter sendirian ~16,7 ms/frame; dengan 4 karakter aktif ~33 ms.
 
 ## Karakter kelima: Used#2 (`--char used2`, UI 684x1265)
 - Sumber `Assets/Design/Live2D/Used#2/Used#2.psd` (2796x5340, TIDAK diubah) -> `build_used2_psd.py` (layer mask diterapkan, cache `work/used2`), skala 0.55. Perintah: `run_pipeline.py --char used2` lalu `make_preview.py --char used2`. Objek scene `CHARACTER_Used2` @ (0,368), peta `Used2_FxMap.json`, prefab `Used2_Live2D_Cubism.prefab`.

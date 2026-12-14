@@ -54,6 +54,8 @@
   0.1,
   0.34
  ],
+ "mouthSmallGain": 1.5,
+ "mouthWideMax": 1.25,
  "face": "ArtMeshFace",
  "neckBend": [
   "ArtMeshTopwear4"
@@ -89,5 +91,8 @@
  "glowBase": "ArtMeshFaceDetail3",
  "glowPeriod": 1.5,
  "glowMax": 1.0,
- "glowDimMax": 0.92
+ "glowDimMax": 0.92,
+ "mouthNarrowGain": 0.0,
+ "sweatGain": 0.0,
+ "blushGain": 0.0
 }

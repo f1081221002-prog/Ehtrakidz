@@ -7,13 +7,17 @@ namespace Ethrakidz.Orbitarium.EditorTools
     /// Aturan import tekstur planet (hanya folder Assets/Design/Orbitarium/Textures/).
     /// Berjalan SETELAH Psd2UnityPngSingle (yang memaksa semua tekstur menjadi Sprite tanpa mipmap),
     /// sehingga tekstur planet tetap Default/NormalMap dengan mipmap. File proyek lain tidak diubah.
-    /// Nama file menentukan jenis: *_Normal_* = normal map, *_Masks_* = data linear, selain itu = warna (sRGB).
+    /// Nama file menentukan jenis: *_Normal_* = normal map, *_Masks_* = data linear, *_Height_* = peta ketinggian
+    /// (satu kanal, linear), *_Detail_* = detail berulang (linear, berulang di kedua arah), selain itu = warna (sRGB).
     /// </summary>
     internal class OrbitariumTexturePostprocessor : AssetPostprocessor
     {
         public const string Root = "Assets/Design/Orbitarium/Textures/";
 
         public override int GetPostprocessOrder() => 1000;
+
+        private static TextureImporterFormat AndroidFormat(bool normal, bool ring, bool height, bool detail) =>
+            height ? TextureImporterFormat.EAC_R : normal || ring || detail ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6;
 
         /// <summary>True jika setelan importer sudah sesuai aturan (dipakai builder untuk memutuskan reimport).</summary>
         public static bool Matches(TextureImporter ti, string path)
@@ -22,12 +26,21 @@ namespace Ethrakidz.Orbitarium.EditorTools
             bool normal = file.Contains("_Normal");
             bool ring = file.Contains("_Ring");
             bool sky = file.StartsWith("Sky_");
-            var expectedType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            bool height = file.Contains("_Height");
+            bool detail = file.Contains("_Detail");
+            var expectedType = normal ? TextureImporterType.NormalMap : height ? TextureImporterType.SingleChannel : TextureImporterType.Default;
             var expectedAlpha = ring ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
             var android = ti.GetPlatformTextureSettings("Android");
-            var expectedFormat = normal || ring ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6;
+            bool linearOk = !(height || detail) || !ti.sRGBTexture;
+            bool wrapOk = !detail || ti.wrapModeV == TextureWrapMode.Repeat;
+            if (height)
+            {
+                var st = new TextureImporterSettings();
+                ti.ReadTextureSettings(st);
+                linearOk &= st.singleChannelComponent == TextureImporterSingleChannelComponent.Red;
+            }
             return ti.textureType == expectedType && ti.alphaSource == expectedAlpha && ti.mipmapEnabled == !sky
-                   && android.overridden && android.format == expectedFormat;
+                   && android.overridden && android.format == AndroidFormat(normal, ring, height, detail) && linearOk && wrapOk;
         }
 
         private void OnPreprocessTexture()
@@ -39,17 +52,27 @@ namespace Ethrakidz.Orbitarium.EditorTools
             bool linear = file.Contains("_Masks");
             bool ring = file.Contains("_Ring");      // strip radial cincin (RGBA)
             bool sky = file.StartsWith("Sky_");     // skybox: sampel LOD 0, tanpa mipmap
+            bool height = file.Contains("_Height"); // peta ketinggian (LOLA/MOLA): satu kanal linear, untuk bayangan relief
+            bool detail = file.Contains("_Detail"); // detail dekat: RG normal + B albedo, diulang di kedua arah
             int size = file.Contains("_4k") ? 4096 : file.Contains("_1k") ? 1024 : 2048;
 
-            ti.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            ti.textureType = normal ? TextureImporterType.NormalMap : height ? TextureImporterType.SingleChannel : TextureImporterType.Default;
+            if (height)
+            {
+                // Kanal tunggal diambil dari R (PNG abu-abu tanpa alpha; bawaan Unity = alpha).
+                var st = new TextureImporterSettings();
+                ti.ReadTextureSettings(st);
+                st.singleChannelComponent = TextureImporterSingleChannelComponent.Red;
+                ti.SetTextureSettings(st);
+            }
             ti.textureShape = TextureImporterShape.Texture2D;
-            ti.sRGBTexture = !normal && !linear;
+            ti.sRGBTexture = !normal && !linear && !height && !detail;
             ti.alphaSource = ring ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
             ti.alphaIsTransparency = ring;
             ti.mipmapEnabled = !sky;
             ti.mipmapFilter = TextureImporterMipFilter.KaiserFilter;
             ti.wrapModeU = ring ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;   // bujur menyambung tanpa seam
-            ti.wrapModeV = ring ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;   // kutub tidak bocor
+            ti.wrapModeV = ring || detail ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;   // kutub tidak bocor
             ti.filterMode = FilterMode.Trilinear;
             ti.anisoLevel = 2;
             ti.maxTextureSize = size;
@@ -60,7 +83,7 @@ namespace Ethrakidz.Orbitarium.EditorTools
             var android = ti.GetPlatformTextureSettings("Android");
             android.overridden = true;
             android.maxTextureSize = size;
-            android.format = normal || ring ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6;
+            android.format = AndroidFormat(normal, ring, height, detail);
             android.compressionQuality = 50;
             ti.SetPlatformTextureSettings(android);
         }

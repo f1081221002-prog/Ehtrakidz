@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cf2d51cbc7c49e47b024ee46e51a20a, type: 3}
+  m_Name: Info_Earth
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.BodyInfo
+  bodyId: Earth
+  title: Bumi
+  shortDescription: Rumah kita yang penuh air
+  portrait: {fileID: 21300000, guid: bfb62ea0329aa86468b94595a4b21bba, type: 3}
+  diameter: 12.742 km
+  revolution: 365 hari
+  temperatureLabel: Suhu permukaan
+  temperature: "Rata-rata 14\xB0C"
+  rotation: 24 jam
+  sunDistance: 150 juta km
+  moonCount: 1
+  moonsDescription: Bumi hanya punya satu satelit, yaitu Bulan.
+  satellites:
+  - satelliteId: Moon
+    displayName: Bulan
+    nameSizeOffset: 0
+    description: Bulan yang kita lihat di malam hari. Manusia pernah berjalan di sana!
+    portrait: {fileID: 21300000, guid: d9316f6fe783e5b43ae1138efaf31517, type: 3}
+    photo: {fileID: 21300000, guid: 0022927d70129d24d84d8721c62c7e3a, type: 3}
+  trivia:
+  - text: Bumi adalah rumah kita. Hanya di Bumi kita tahu ada makhluk hidup.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bumi adalah planet ketiga dari Matahari.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bumi adalah planet terbesar kelima di Tata Surya.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bumi adalah planet berbatu yang paling besar.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Sebagian besar permukaan Bumi tertutup laut.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bumi punya banyak air. Karena itu, dari luar angkasa Bumi terlihat biru!
+    source: https://science.nasa.gov/earth/facts/
+  - text: Hampir semua air di Bumi adalah air laut.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bumi selalu berputar. Karena itu, ada siang dan malam.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bumi berputar satu kali dalam 24 jam. Itulah satu hari.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bagian Bumi yang menghadap Matahari mengalami siang. Bagian yang lain mengalami malam.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bumi mengelilingi Matahari satu kali dalam setahun.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Satu tahun di Bumi ada 365 hari.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Setiap empat tahun, bulan Februari punya 29 hari. Tahun itu disebut tahun kabisat.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bumi berputar agak miring. Karena itu, ada pergantian musim.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Saat Bumi bagian utara musim panas, bagian selatan justru musim dingin.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Cahaya Matahari butuh sekitar 8 menit untuk sampai ke Bumi.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bumi dikelilingi udara. Kita bernapas dengan udara itu.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Udara Bumi melindungi kita dari sinar Matahari yang berbahaya.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Batu luar angkasa yang jatuh ke Bumi biasanya terbakar habis di udara.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bintang jatuh bukan bintang! Itu batu luar angkasa yang terbakar di udara.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bagian dalam Bumi sangat panas.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bagian paling tengah Bumi adalah bola logam yang padat dan sangat panas.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bumi berlapis-lapis. Lapisan paling luar adalah tempat kita berpijak.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Permukaan Bumi terbagi menjadi lempeng besar, seperti potongan puzzle.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Lempeng Bumi bergerak sangat pelan, sepelan kuku jarimu tumbuh!
+    source: https://science.nasa.gov/earth/facts/
+  - text: Gempa bumi terjadi saat lempeng-lempeng Bumi saling bergesekan.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Saat dua lempeng Bumi bertabrakan, tanahnya bisa terangkat menjadi gunung.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Banyak gunung api di Bumi ada di bawah laut!
+    source: https://science.nasa.gov/earth/facts/
+  - text: Barisan gunung terpanjang di Bumi ada di dasar laut.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Gunung tertinggi di daratan Bumi adalah Gunung Everest.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bumi seperti punya magnet raksasa di dalamnya.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Jarum kompas menunjuk ke utara karena ada magnet Bumi.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Di langit dekat kutub Bumi kadang ada cahaya warna-warni. Namanya aurora.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Makhluk hidup pertama di Bumi hidup di laut.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bumi sudah sangat tua. Umurnya jauh lebih tua daripada dinosaurus!
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bumi hanya punya satu satelit, yaitu Bulan.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bulan membantu Bumi berputar dengan stabil.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Dulu sekali, batu raksasa menabrak Bumi. Pecahannya mungkin menjadi Bulan.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Jarak Bumi ke Bulan sangat jauh. Kira-kira 30 Bumi bisa berjajar di antaranya!
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bulan menjauh dari Bumi sedikit demi sedikit. Jangan khawatir, sangat pelan!
+    source: https://science.nasa.gov/moon/facts/
+  - text: Dari Bumi, kita selalu melihat sisi Bulan yang sama.
+    source: https://science.nasa.gov/moon/facts/
+  - text: Di Bulan, tubuhmu terasa lebih ringan. Kamu bisa melompat tinggi!
+    source: https://science.nasa.gov/moon/facts/
+  - text: Sudah ada dua belas orang yang pernah berjalan di Bulan.
+    source: https://science.nasa.gov/moons/facts/
+  - text: Tempat paling dingin di Bumi adalah Antarktika, di kutub selatan.
+    source: Dokumen "profil planet.docx" (El Fadli et al., 2013; Turner et al., 2009)
+  - text: "Suhu udara terpanas yang pernah tercatat di Bumi adalah 57\xB0C. Panas sekali!"
+    source: Dokumen "profil planet.docx" (El Fadli et al., 2013; Turner et al., 2009)
+  - text: Banyak satelit buatan manusia mengelilingi Bumi.
+    source: https://spaceplace.nasa.gov/all-about-earth/en/
+  - text: Satelit buatan membantu kita mengetahui cuaca.
+    source: https://spaceplace.nasa.gov/all-about-earth/en/
+  - text: Bumi tidak punya cincin.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Planet tetangga Bumi adalah Venus dan Mars.
+    source: https://science.nasa.gov/earth/facts/
+  - text: Bentuk Bumi bulat seperti bola.
+    source: https://science.nasa.gov/earth/facts/

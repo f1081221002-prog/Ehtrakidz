@@ -19,6 +19,7 @@ namespace Live2D.Cubism.Rendering.URP.RenderingInterceptor
     /// Base class for rendering interceptors.
     /// Place custom rendering logic by inheriting from this class.
     /// </summary>
+    [ExecuteInEditMode]
     public class CubismRenderingInterceptController : MonoBehaviour, ICubismUpdatable, ICubismRenderingInterceptor
     {
         /// <summary>
@@ -105,6 +106,39 @@ namespace Live2D.Cubism.Rendering.URP.RenderingInterceptor
         private int _renderPassCounter = 0;
 
         /// <summary>
+        /// Injection prediction for the rendering event currently being dispatched.
+        /// </summary>
+        /// <remarks>
+        /// <see cref="CubismRenderingInterceptorsManager"/> asks every interceptor for this prediction
+        /// before it dispatches the event, then hands the answer back when it does. Storing it here lets
+        /// <see cref="TryDraw"/> reuse the decision instead of running <see cref="ShouldDrawForMode"/> a
+        /// second time for the same event.
+        /// </remarks>
+        private bool _willInjectForCurrentEvent;
+
+        /// <summary>
+        /// Group sorting order for rendering.
+        /// </summary>
+        int ICubismRenderingInterceptor.RenderingGroupSortingOrder
+        {
+            get
+            {
+                return GroupSortingOrder;
+            }
+        }
+
+        /// <summary>
+        /// Sorting order for rendering.
+        /// </summary>
+        int ICubismRenderingInterceptor.RenderingSortingOrder
+        {
+            get
+            {
+                return SortingOrder;
+            }
+        }
+
+        /// <summary>
         /// Execution order of the interceptor.
         /// </summary>
         public virtual int ExecutionOrder
@@ -136,24 +170,40 @@ namespace Live2D.Cubism.Rendering.URP.RenderingInterceptor
         }
 
         /// <summary>
+        /// Render controller of the model this interceptor draws, or null when it draws a plain renderer.
+        /// </summary>
+        internal CubismRenderController InterceptedRenderController
+        {
+            get
+            {
+                return _renderController;
+            }
+        }
+
+        /// <summary>
         /// Called by Unity when the component is enabled.
         /// </summary>
         public void OnEnable()
         {
             _renderController = GetComponent<CubismRenderController>();
 
-            if (!_renderController)
+            if (_renderController)
+            {
+                // This interceptor draws the model from now on. Take it out of the common controller group,
+                // which it is in when this component is enabled after the render controller, for example
+                // when it is added at runtime. Otherwise, the model is drawn by both.
+                _renderController.UpdateRenderControllerGroupRegistration(null);
+            }
+            else
             {
                 _renderer = GetComponent<Renderer>();
 
                 _renderer.enabled = false;
-                _material = _renderer.material;
 
 #if UNITY_EDITOR
-                if (!Application.isPlaying)
-                {
-                    _material = _renderer.sharedMaterial;
-                }
+                _material = _renderer.sharedMaterial;
+#else
+                _material = _renderer.material;
 #endif
             }
 
@@ -180,6 +230,13 @@ namespace Live2D.Cubism.Rendering.URP.RenderingInterceptor
             CubismRenderingInterceptorsManager.GetInstance().RemoveInterceptors(this);
 
             RenderPipelineManager.beginContextRendering -= OnBeginContextRendering;
+
+            // This interceptor no longer draws the model. Hand it back to the common controller group unless
+            // another interceptor draws it or the model itself is disabled.
+            if (_renderController)
+            {
+                _renderController.UpdateRenderControllerGroupRegistration(this);
+            }
         }
 
         /// <summary>
@@ -188,6 +245,8 @@ namespace Live2D.Cubism.Rendering.URP.RenderingInterceptor
         private void OnBeginContextRendering(ScriptableRenderContext context, List<Camera> cameras)
         {
             _renderPassCounter++;
+
+            ReleaseDestroyedCameraDrawStatus();
         }
 
         /// <summary>
@@ -213,11 +272,58 @@ namespace Live2D.Cubism.Rendering.URP.RenderingInterceptor
         }
 
         /// <summary>
+        /// Gets the sorting index of the render controller group this interceptor draws into, when it can be told
+        /// before the groups are drawn.
+        /// </summary>
+        /// <param name="groupSortingIndex">Sorting index of the group. Valid only when this returns true.</param>
+        /// <returns>
+        /// True for <see cref="InterceptingMode.SortingOrder"/>, and for <see cref="InterceptingMode.Drawable"/>
+        /// when the target belongs to a model. False for <see cref="InterceptingMode.ZDepth"/>, which can draw
+        /// into any group depending on the camera.
+        /// </returns>
+        internal bool TryGetInterceptedGroupSortingIndex(out int groupSortingIndex)
+        {
+            switch (Mode)
+            {
+                case InterceptingMode.SortingOrder:
+                    groupSortingIndex = GroupSortingOrder;
+                    return true;
+
+                case InterceptingMode.Drawable:
+                {
+                    // The target is drawn in the group of its own model.
+                    var targetRenderer = _targetArtMesh
+                        ? _targetArtMesh.GetComponent<CubismRenderer>()
+                        : null;
+                    var targetRenderController = targetRenderer
+                        ? targetRenderer.RenderController
+                        : null;
+
+                    if (!targetRenderController)
+                    {
+                        groupSortingIndex = 0;
+                        return false;
+                    }
+
+                    groupSortingIndex = targetRenderController.GroupedSortingIndex;
+                    return true;
+                }
+
+                default:
+                    groupSortingIndex = 0;
+                    return false;
+            }
+        }
+
+        /// <summary>
         /// Called before rendering for each pass.
         /// </summary>
         /// <param name="args"> Event arguments. </param>
-        void ICubismRenderingInterceptor.OnPreRenderingForPass(CubismRenderedEventArgs args)
+        /// <param name="willInject"> The prediction the manager made for this event. </param>
+        void ICubismRenderingInterceptor.OnPreRenderingForPass(CubismRenderedEventArgs args, bool willInject)
         {
+            _willInjectForCurrentEvent = willInject;
+
             OnPreRendering(args);
         }
 
@@ -240,8 +346,11 @@ namespace Live2D.Cubism.Rendering.URP.RenderingInterceptor
         /// Called after rendering for each pass.
         /// </summary>
         /// <param name="args"> Event arguments. </param>
-        void ICubismRenderingInterceptor.OnPostRenderingForPass(CubismRenderedEventArgs args)
+        /// <param name="willInject"> The prediction the manager made for this event. </param>
+        void ICubismRenderingInterceptor.OnPostRenderingForPass(CubismRenderedEventArgs args, bool willInject)
         {
+            _willInjectForCurrentEvent = willInject;
+
             OnPostRendering(args);
         }
 
@@ -266,17 +375,15 @@ namespace Live2D.Cubism.Rendering.URP.RenderingInterceptor
         /// <param name="args"> Event arguments. </param>
         private void TryDraw(CubismRenderedEventArgs args)
         {
-            var currentCamera = args.PassData.CameraData.camera;
+            var currentCamera = args.PassData.CameraData.Camera;
 
             // Find or create camera draw status.
-            var statusIndex = Array.FindIndex(_cameraDrawStatus, status => status.Camera == currentCamera);
+            var statusIndex = FindCameraDrawStatusIndex(currentCamera);
 
-            // Create a new entry if not found.
+            // Create a new entry if not found, reusing one left behind by a camera that is gone.
             if (statusIndex < 0)
             {
-                // Create a new camera draw status entry.
-                Array.Resize(ref _cameraDrawStatus, _cameraDrawStatus.Length + 1);
-                statusIndex = _cameraDrawStatus.Length - 1;
+                statusIndex = AcquireCameraDrawStatusIndex();
 
                 // Initialize the new entry.
                 _cameraDrawStatus[statusIndex] = new CameraDrawStatus
@@ -292,54 +399,10 @@ namespace Live2D.Cubism.Rendering.URP.RenderingInterceptor
                 return;
             }
 
-            var doDraw = true;
-            switch (Mode)
-            {
-                case InterceptingMode.SortingOrder:
-                    // Decide whether to draw based on sorting order comparisons.
-                    if (args.GroupSortingOrder != GroupSortingOrder || args.SortingOrder < SortingOrder)
-                    {
-                        doDraw = false;
-                    }
-                    break;
-                case InterceptingMode.ZDepth:
-                    // Calculate the distance from the camera to the renderer.
-                    var directionToRenderer = transform.position - args.CameraPos;
-                    var projection = Vector3.Project(directionToRenderer, args.CameraForward);
-                    var distance = projection.magnitude;
-
-                    // Determine whether to draw based on distance comparisons.
-                    var canDraw = (args.Distance < distance || args.NextDistance > distance) &&
-                                !(distance > args.Distance && distance > args.NextDistance &&
-                                  distance > args.PreviousDistance);
-
-                    // Decide whether to draw.
-                    if (args.PreviousDistance != null
-                        && args.NextDistance != null
-                        && canDraw)
-                    {
-                        doDraw = false;
-                        break;
-                    }
-
-                    if (distance < args.Distance)
-                    {
-                        doDraw = false;
-                    }
-                    break;
-                case InterceptingMode.Drawable:
-                    if (!_targetArtMesh || args.Drawable != _targetArtMesh)
-                    {
-                        doDraw = false;
-                    }
-
-                    break;
-                default:
-                    // Skip drawing for unknown modes.
-                    break;
-            }
-
-            if (!doDraw)
+            // The manager already ran ShouldDrawForMode for this event when it asked for the injection
+            // prediction. Past the already-drawn check above, that prediction is exactly the mode
+            // decision, so reuse it instead of evaluating the mode a second time.
+            if (!_willInjectForCurrentEvent)
             {
                 return;
             }
@@ -351,24 +414,16 @@ namespace Live2D.Cubism.Rendering.URP.RenderingInterceptor
             }
             else
             {
-                for (var index = 0; index < _renderController.SortedRenderers.Length; index++)
+                // Interceptor-driven models opt out of the common controller group (see
+                // CubismRenderController.OnEnable), so the render pass never computed their skip flags either.
+                // Compute them with the same rules, which also hide the model while its controller is disabled.
+                // Nothing else needs preparing then, as every draw object of the model is skipped.
+                var isControllerInactive = CubismRenderPassFeature.CubismRenderPass.PrecomputeSkipRendering(_renderController);
+
+                if (!isControllerInactive)
                 {
-                    var targetRenderer = _renderController.SortedRenderers[index];
-
-                    // Check whether to skip rendering.
-                    CheckSkipRendering(targetRenderer);
-
-                    if (targetRenderer.SkipRendering)
-                    {
-                        continue;
-                    }
-
-                    // Draw the object.
-                    targetRenderer.DrawObject(args.CommandBuffer, args.PassData);
+                    DrawRenderController(args);
                 }
-
-                // Submit offscreen draws.
-                _renderController.SubmitDrawOffscreen(args.CommandBuffer, args.PassData);
             }
 
             // Mark as drawn.
@@ -376,91 +431,238 @@ namespace Live2D.Cubism.Rendering.URP.RenderingInterceptor
         }
 
         /// <summary>
-        /// Checks whether to skip rendering for the given renderer.
+        /// Draws the model of <see cref="_renderController"/> into the group being drawn.
+        /// Call after the skip flags of the model are computed.
         /// </summary>
-        /// <param name="targetRenderer"> The target renderer. </param>
-        private void CheckSkipRendering(CubismRenderer targetRenderer)
+        /// <param name="args"> Event arguments. </param>
+        private void DrawRenderController(CubismRenderedEventArgs args)
         {
-            targetRenderer.SkipRendering |= !targetRenderer
-                                                    || !targetRenderer.gameObject.activeSelf
-                                                    || !targetRenderer.MeshRenderer
-                                                    || !targetRenderer.MeshRenderer.enabled;
+            // The render pass never captured the root transform of the model either.
+            // Capture it here, just before drawing, so the per-drawable transform paths read valid values
+            // instead of the default (zero-scale / zero-rotation) snapshot, which would collapse the mesh.
+            _renderController.CaptureRootTransform();
 
-            switch (targetRenderer.DrawObjectType)
+            // For the same reason the render pass never prepared the rest of its per-pass state either.
+            // Point the model at the render target of the group it is drawn into and leave any offscreen
+            // stack from the previous pass. Otherwise, its draws read a stale frame buffer.
+            _renderController.CurrentFrameBuffer = args.PassData.CurrentGroup.FrameBuffer;
+            _renderController.CurrentOffscreenUnmanagedIndex = -1;
+
+            // Render the clipping-mask atlas, which the render pass only does for the grouped controllers
+            // before the draw loop. Without it the masked drawables sample an atlas nothing was drawn into.
+            var didRenderMaskAtlas = _renderController.PrepareMaskAtlas(args.CommandBuffer, args.PassData.CameraTextureSize);
+
+            // Rendering the atlas leaves the render target on it. Bind the group's target again, as the render
+            // pass does after rendering the atlases. Otherwise, when nothing of the model is drawn below, the
+            // draws that follow in the same event and do not bind a target themselves land in the atlas.
+            if (didRenderMaskAtlas)
             {
-                case CubismModelTypes.DrawObjectType.Drawable:
-                    targetRenderer.SkipRendering |= targetRenderer.Opacity <= 0.0f;
-                    break;
-                case CubismModelTypes.DrawObjectType.Offscreen:
-                    targetRenderer.SkipRendering |= targetRenderer.Offscreen.Opacity <= 0.0f;
+                var groupFrameBuffer = args.PassData.CurrentGroup.FrameBuffer;
 
-                    if (!targetRenderer.SkipRendering)
+                if (groupFrameBuffer)
+                {
+                    args.CommandBuffer.SetRenderTarget(groupFrameBuffer, args.PassData.CameraDepthTextureHandle);
+                }
+                else
+                {
+                    // Nothing resolves to a RenderTexture when the camera renders straight to the backBuffer,
+                    // so bind the camera handle itself, which stays a valid render target in that case.
+                    args.CommandBuffer.SetRenderTarget(args.PassData.CameraTextureHandle, args.PassData.CameraDepthTextureHandle);
+                }
+            }
+
+            // Follow render order changes made by animation, and camera moves in a depth sorting mode.
+            // The render pass only sorts the grouped models.
+            _renderController.UpdateSortedRenderers(args.PassData.CameraData.Camera, args.PassData.CameraData.WorldSpaceCameraPos);
+
+            // Finish the offscreen state that depends on the skip flags, as the render pass does for the
+            // grouped models. Skipping empty offscreens and the regions their composites are limited to.
+            CubismRenderPassFeature.CubismRenderPass.PrepareInterceptedOffscreens(_renderController, args.PassData);
+
+            var sortedRenderers = _renderController.SortedRenderers;
+            for (var index = 0; index < sortedRenderers.Length; index++)
+            {
+                var targetRenderer = sortedRenderers[index];
+
+                if (!targetRenderer
+                    || targetRenderer.SkipRendering)
+                {
+                    continue;
+                }
+
+                // Draw the object.
+                targetRenderer.DrawObject(args.CommandBuffer, args.PassData);
+            }
+
+            // Submit offscreen draws.
+            _renderController.SubmitDrawOffscreen(args.CommandBuffer, args.PassData);
+        }
+
+        /// <summary>
+        /// Looks up the <see cref="CameraDrawStatus"/> entry for the given camera.
+        /// </summary>
+        /// <remarks>
+        /// Deliberately a plain loop instead of <see cref="Array.FindIndex{T}(T[], Predicate{T})"/>: the lookup runs
+        /// once per drawable per interceptor from the render pass, and a predicate capturing the camera would
+        /// allocate a closure and a delegate on every call.
+        /// </remarks>
+        /// <param name="camera"> The camera to look up. </param>
+        /// <returns> The index of the matching entry, or -1 when the camera is not registered yet.</returns>
+        private int FindCameraDrawStatusIndex(Camera camera)
+        {
+            for (var index = 0; index < _cameraDrawStatus.Length; index++)
+            {
+                if (_cameraDrawStatus[index].Camera != camera)
+                {
+                    continue;
+                }
+
+                return index;
+            }
+
+            return -1;
+        }
+
+        /// <summary>
+        /// Reserves a <see cref="CameraDrawStatus"/> slot for a camera that is not registered yet.
+        /// </summary>
+        /// <remarks>
+        /// Slots left free by <see cref="ReleaseDestroyedCameraDrawStatus"/> are reused before the array grows,
+        /// so the array settles at the number of cameras alive at the same time instead of counting every camera
+        /// that ever rendered this interceptor.
+        /// </remarks>
+        /// <returns>The index of the reserved slot.</returns>
+        private int AcquireCameraDrawStatusIndex()
+        {
+            for (var index = 0; index < _cameraDrawStatus.Length; index++)
+            {
+                if (_cameraDrawStatus[index].Camera)
+                {
+                    continue;
+                }
+
+                return index;
+            }
+
+            Array.Resize(ref _cameraDrawStatus, _cameraDrawStatus.Length + 1);
+
+            return _cameraDrawStatus.Length - 1;
+        }
+
+        /// <summary>
+        /// Frees the <see cref="CameraDrawStatus"/> entries whose camera was destroyed.
+        /// </summary>
+        /// <remarks>
+        /// The surviving entries are packed to the front and the array is shrunk to match, so the references to
+        /// the destroyed cameras are dropped and <see cref="FindCameraDrawStatusIndex"/> only ever scans cameras
+        /// that are still rendering. Nothing is allocated while every entry is alive, which is the steady state.
+        /// This runs once per context rendering rather than from the lookup itself, which is called once per draw
+        /// object per interceptor and is kept free of the extra alive check.
+        /// </remarks>
+        private void ReleaseDestroyedCameraDrawStatus()
+        {
+            var aliveCount = 0;
+            for (var index = 0; index < _cameraDrawStatus.Length; index++)
+            {
+                if (!_cameraDrawStatus[index].Camera)
+                {
+                    continue;
+                }
+
+                _cameraDrawStatus[aliveCount] = _cameraDrawStatus[index];
+                aliveCount++;
+            }
+
+            if (aliveCount == _cameraDrawStatus.Length)
+            {
+                return;
+            }
+
+            Array.Resize(ref _cameraDrawStatus, aliveCount);
+        }
+
+        /// <summary>
+        /// Pure predicate equivalent of the mode/timing checks inside <see cref="TryDraw"/>.
+        /// Determines whether the configured <see cref="Mode"/> wants this drawable to trigger an injection.
+        /// </summary>
+        /// <remarks>
+        /// Side-effect free. Mirrors the doDraw decision in the original switch — keep these in sync
+        /// when adding new modes.
+        /// </remarks>
+        /// <param name="args"> Event arguments. </param>
+        /// <returns>True when the mode would let <see cref="TryDraw"/> proceed to inject draws.</returns>
+        private bool ShouldDrawForMode(CubismRenderedEventArgs args)
+        {
+            switch (Mode)
+            {
+                case InterceptingMode.SortingOrder:
+                    return args.GroupSortingOrder == GroupSortingOrder
+                        && args.SortingOrder >= SortingOrder;
+
+                case InterceptingMode.ZDepth:
+                {
+                    // Calculate the distance from the camera to the renderer.
+                    var directionToRenderer = transform.position - args.CameraPos;
+                    var projection = Vector3.Project(directionToRenderer, args.CameraForward);
+                    var distance = projection.magnitude;
+
+                    // Determine whether to draw based on distance comparisons.
+                    var canDraw = (args.Distance < distance || args.NextDistance > distance) &&
+                                !(distance > args.Distance && distance > args.NextDistance &&
+                                  distance > args.PreviousDistance);
+
+                    if (args.PreviousDistance != null
+                        && args.NextDistance != null
+                        && canDraw)
                     {
-                        break;
+                        return false;
                     }
 
-                    // Skip rendering for all child drawables and offscreens of the offscreen part.
-                    var parts = targetRenderer.RenderController.Model.Parts;
-                    CubismPart part = null;
-                    for (var partIndex = 0; partIndex < parts.Length; partIndex++)
-                    {
-                        if (parts[partIndex].UnmanagedIndex != targetRenderer.Offscreen.OwnerIndex)
-                        {
-                            continue;
-                        }
+                    return distance >= args.Distance;
+                }
 
-                        part = parts[partIndex];
-                        break;
-                    }
+                case InterceptingMode.Drawable:
+                    return _targetArtMesh && args.Drawable == _targetArtMesh;
 
-                    if (!part)
-                    {
-                        break;
-                    }
-
-                    // Skip rendering for all child drawables and offscreens of the offscreen part.
-                    for (var drawablesIndex = 0; drawablesIndex < part.AllChildDrawables?.Length; drawablesIndex++)
-                    {
-                        var childDrawable = part.AllChildDrawables[drawablesIndex];
-
-                        for (var rendererIndex = 0; rendererIndex < targetRenderer.RenderController.Renderers.Length; rendererIndex++)
-                        {
-                            var checkedRenderer = targetRenderer.RenderController.Renderers[rendererIndex];
-
-                            if (checkedRenderer.DrawObjectType != CubismModelTypes.DrawObjectType.Drawable
-                                || checkedRenderer.Drawable.UnmanagedIndex != childDrawable.UnmanagedIndex)
-                            {
-                                continue;
-                            }
-
-                            checkedRenderer.SkipRendering = true;
-                            break;
-                        }
-                    }
-
-                    for (var offscreensIndex = 0; offscreensIndex < part.AllChildOffscreens?.Length; offscreensIndex++)
-                    {
-                        var childOffscreen = part.AllChildOffscreens[offscreensIndex];
-
-                        for (var j = 0; j < targetRenderer.RenderController.Renderers.Length; j++)
-                        {
-                            var checkedRenderer = targetRenderer.RenderController.Renderers[j];
-
-                            if (checkedRenderer.DrawObjectType != CubismModelTypes.DrawObjectType.Offscreen
-                                || checkedRenderer.Offscreen.UnmanagedIndex != childOffscreen.UnmanagedIndex)
-                            {
-                                continue;
-                            }
-
-                            checkedRenderer.SkipRendering = true;
-                            break;
-                        }
-                    }
-                    break;
                 default:
-                    targetRenderer.SkipRendering = true;
-                    break;
+                    // Preserve original TryDraw behaviour: unknown modes do not short-circuit doDraw.
+                    return true;
             }
         }
+
+        /// <summary>
+        /// Predicts whether this interceptor would inject draw commands for the given event.
+        /// </summary>
+        /// <remarks>
+        /// Used by the URP render pass to flush the drawable batcher around drawables that trigger
+        /// an injection so injected DrawRenderer calls remain correctly ordered against batched
+        /// drawables. Side-effect free: must not mutate <see cref="_cameraDrawStatus"/>.
+        /// </remarks>
+        /// <param name="args"> Event arguments. </param>
+        /// <returns>True when <see cref="OnPreRendering"/>/<see cref="OnPostRendering"/> would call <see cref="TryDraw"/> and reach the injection step.</returns>
+        bool ICubismRenderingInterceptor.WillInjectDraws(CubismRenderedEventArgs args)
+        {
+            // Only the configured timing actually invokes TryDraw — the other timing returns early.
+            switch (InvokeTimingSetting)
+            {
+                case InvokeTiming.PreRendering:
+                case InvokeTiming.PostRendering:
+                    break;
+                default:
+                    return false;
+            }
+
+            // If we have already drawn for this pass on this camera, OnPre/OnPost will early-return.
+            var currentCamera = args.PassData.CameraData.Camera;
+            var statusIndex = FindCameraDrawStatusIndex(currentCamera);
+            if (statusIndex >= 0
+                && _cameraDrawStatus[statusIndex].LastRenderedPassCount == _renderPassCounter)
+            {
+                return false;
+            }
+
+            return ShouldDrawForMode(args);
+        }
+
     }
 }

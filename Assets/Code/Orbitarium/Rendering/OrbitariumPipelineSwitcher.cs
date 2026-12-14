@@ -12,6 +12,7 @@ namespace Ethrakidz.Orbitarium
     /// Tidak menulis apa pun ke QualitySettings/GraphicsSettings di disk.
     /// </summary>
     [DefaultExecutionOrder(-1000)]
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Unity 7 siap: statis di sini aman/di-reset sendiri (lihat README)
     public class OrbitariumPipelineSwitcher : MonoBehaviour
     {
         public const string KeywordLow = "ORBITARIUM_TIER_LOW";

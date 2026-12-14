@@ -860,7 +860,18 @@ def cut_stub(a, x, y):
 
 
 _face = None
+_FACE_RF = None
 def face_clean():
+    """Face bersih + kulit di BALIK alis diisi ulang (sisa bentuk alis & bayangan yang menempel di bawahnya tampak begitu alis bergerak).
+    Semua pemakai Face (lapis wajah, bingkai kedip, dsb.) memakai versi yang sama supaya warnanya tetap cocok."""
+    global _FACE_RF
+    if _FACE_RF is None:
+        from brow_refill import refill_behind_brows
+        img, x, y = _face_clean_raw()
+        _FACE_RF = refill_behind_brows(img, x, y, [L("Eyebrow_L"), L("Eyebrow_R")], grow=8, down=40, ink_lum=110.0)
+    return _FACE_RF[0].copy(), _FACE_RF[1], _FACE_RF[2]
+
+def _face_clean_raw():
     """Face tanpa noda abu di sudut luar mata kanan-layar (tampak saat berkedip) dan tanpa bekas mulut/dagu terbuka."""
     global _face
     if _face is not None: return _face[0].copy(), _face[1], _face[2]

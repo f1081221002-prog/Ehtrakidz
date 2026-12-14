@@ -47,11 +47,11 @@ EYE_GEO = {
     "L": {"top": ((1343, 941), (1348, 935), (1356, 928.5), (1366, 922.5), (1376, 917.5), (1386, 914), (1396, 911), (1408, 908.5), (1420, 907.5), (1435, 908), (1448, 911), (1458, 917.5), (1466, 924), (1474, 932), (1480.5, 945)),
           "low": ((1343, 941), (1344, 948), (1349, 957), (1355, 967), (1363, 976), (1372, 982.5), (1384, 987), (1395, 989), (1407, 990.3), (1420, 991), (1435, 990.5), (1448, 989), (1460, 986), (1470, 980), (1476.5, 972), (1479.5, 962), (1480.5, 945)),
           "lid": ((1324.5, 938), (1330, 931), (1338, 923), (1346, 917), (1356, 910), (1366, 904), (1376, 899.5), (1386, 896.5), (1396, 894.8), (1408, 894), (1420, 893.6), (1434, 894.8), (1446, 898), (1456, 903), (1466, 910), (1474, 918), (1481, 924), (1488, 928.5)),
-          "tail": ((1481.5, 929.5), (1484.5, 936.5), (1487.5, 946), (1482, 942.5)), "wedge": ((1336, 944), (1327, 940)), "line": (1374, 1463)},
+          "tail": ((1481.5, 929.5), (1484.5, 936.5), (1487.5, 946), (1482, 942.5)), "wedge": ((1336, 944), (1327, 940)), "line": (1345, 1463)},
     "R": {"top": ((1619, 949.5), (1624, 941), (1630, 933.5), (1637, 927), (1646, 920), (1655, 915), (1665, 911.5), (1675, 909.5), (1683, 910), (1691, 912.5), (1699, 918), (1705, 925), (1708.5, 934)),
           "low": ((1619, 949.5), (1620, 956), (1621.5, 967), (1625, 975.5), (1630, 983), (1637, 987), (1645, 989.5), (1655, 991), (1665, 990.5), (1674, 989), (1682, 986.5), (1689, 982), (1695, 975), (1700, 967), (1704, 955), (1707.5, 944), (1708.5, 934)),
           "lid": ((1619, 948), (1624, 937), (1630, 926.5), (1637, 917), (1646, 908.5), (1656, 901.5), (1666, 896.8), (1676, 894.8), (1684, 894.5), (1693, 896.3), (1701, 900), (1709, 907), (1715, 914), (1720, 922), (1723, 930)),
-          "tail": ((1721, 934), (1712, 935.5)), "wedge": (), "line": (1634, 1692)},
+          "tail": ((1721, 934), (1712, 935.5)), "wedge": (), "line": (1634, 1708)},
 }
 LID_CLOSED = {   # tepi bawah bulu mata tertutup (gambar artist)
     "L": ((1325, 950), (1333, 951), (1341, 953), (1349, 957), (1357, 962), (1369, 969), (1381, 972), (1397, 976), (1413, 978), (1429, 977), (1445, 975), (1461, 970), (1473, 964.5), (1485, 963), (1489, 963)),
@@ -69,6 +69,8 @@ IRIS_TOP_N = {"L": 2.1, "R": 2.15}
 IRIS_DARK = (10, 9, 9)
 LOWER_INK = (82, 46, 38)
 LOWER_W = 4.4
+# pudar ujung garis kelopak bawah (px) [awal, akhir]: di sudut LUAR tiap mata garis diteruskan sampai menyatu dengan ujung bulu mata atas
+LOWER_FADE = {"L": (2.0, 8.0), "R": (12.0, 2.0)}   # mata kiri: ujung dalam dibiarkan terbuka (kalau ditutup penuh jadi seperti bingkai kacamata)
 LID_THICK = 12.0                                    # tebal bulan sabit bulu mata saat hampir tertutup
 BLINK_AT = [0.2, 0.42, 0.64, 0.83, 1.0]
 BLINK_SHADE = 0.45
@@ -277,6 +279,48 @@ def upper_bottom(side):
     return cv2.GaussianBlur(out.astype(np.float32).reshape(1, -1), (0, 0), 1.0).ravel(), x
 
 
+LASH_EXT = {}     # ujung bulu mata atas yang diteruskan ke bawah sampai garis bulu mata bawah
+LASH_EXT_W = (9.0, 4.0)                                          # tebal di pangkal (bulu mata atas) -> di sambungan (garis bawah)
+
+
+def lash_extend(res, side):
+    """Ujung bulu mata ATAS dipanjangkan mengikuti tepi bukaan mata (kurva 'low') sampai bertemu garis bulu mata bawah, meruncing,
+    supaya garis atas dan bawah tidak terputus."""
+    if side not in LASH_EXT: return res
+    mode, xl, pre = LASH_EXT[side]; pts = spline(EYE_GEO[side]["low"])
+    pts = pts[pts[:, 0] >= xl][::-1] if mode == "end" else pts[pts[:, 0] <= xl]        # urut: dari bulu mata atas -> ke garis bawah
+    if len(pts) < 2: return res
+    pts = np.vstack([np.array(pre, np.float64), pts])             # pangkal: masuk ke dalam badan bulu mata atas
+    k = 6; pad = 8; x0 = int(pts[:, 0].min()) - pad; y0 = int(pts[:, 1].min()) - pad
+    w = int(pts[:, 0].max()) + pad - x0; h = int(pts[:, 1].max()) + pad - y0; m = np.zeros((h * k, w * k), np.uint8)
+    seg = np.r_[0.0, np.cumsum(np.hypot(*np.diff(pts, axis=0).T))]; t = seg / max(seg[-1], 1e-6)
+    for i in range(len(pts) - 1):
+        th = LASH_EXT_W[0] + (LASH_EXT_W[1] - LASH_EXT_W[0]) * t[i]
+        cv2.line(m, tuple(((pts[i] - (x0, y0)) * k).astype(int)), tuple(((pts[i + 1] - (x0, y0)) * k).astype(int)), 255, max(1, int(th * k)), cv2.LINE_AA)
+    cov = cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
+    tt = np.clip((np.arange(h)[:, None] + y0 - pts[:, 1].min()) / max(np.ptp(pts[:, 1]), 1.0), 0, 1)[..., None] ** 2.5
+    rgb = np.array(LID_LOW_INK, np.float32) * (1 - tt) + np.array(LOWER_INK, np.float32) * tt
+    ext = Image.fromarray(np.clip(np.dstack([np.broadcast_to(rgb, (h, w, 3)), cov]), 0, 255).astype(np.uint8), "RGBA")
+    img, x, y = res
+    return paste_at([(ext, x0, y0), (img.convert("RGBA"), x, y)])
+
+
+def lash_patch(res, side, lower=False):
+    """Sudut bulu mata hasil edit manual pengguna (overrides/mcm2/Lash_Patch_<sisi>.png = piksel editan, _mask.png = daerah yang diedit,
+    .json = posisi kanvas). Di daerah itu bulu mata ATAS diganti piksel editan (termasuk bagian yang dihapus pengguna) dan garis bulu mata
+    BAWAH dikosongkan, sehingga gabungan keduanya sama dengan gambar yang disetujui pengguna."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "overrides", "mcm2", f"Lash_Patch_{side}")
+    if not os.path.exists(f + ".png"): return res
+    px, py = json.load(open(f + ".json")); img, x, y = res
+    ed = Image.open(f + ".png").convert("RGBA"); mk = np.array(Image.open(f + "_mask.png").convert("L")).astype(np.float32) / 255.0
+    can, x0, y0 = paste_at([(img.convert("RGBA"), x, y), (Image.new("RGBA", ed.size, (0, 0, 0, 0)), px, py)])
+    a = np.array(can).astype(np.float32); sl = (slice(py - y0, py - y0 + ed.height), slice(px - x0, px - x0 + ed.width)); w = mk[..., None]
+    if True:   # sudut editan dipasang di KEDUA lapis: salinan di lapis bawah (diam) menutup celah saat bulu mata atas terangkat (mata melebar)
+        e = np.array(ed).astype(np.float32); pa = a[sl].copy(); pa[..., :3] *= pa[..., 3:4] / 255.0; e[..., :3] *= e[..., 3:4] / 255.0
+        o = pa * (1.0 - w) + e * w; o[..., :3] = o[..., :3] * 255.0 / np.maximum(o[..., 3:4], 1e-3); a[sl] = o
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA"), x0, y0
+
+
 def eye_upper_split(side):
     """Kelopak atas dipecah: (bulu mata yang bergerak, guratan lipatan lepas yang diam)."""
     img, x, y = L(f"Eyelid_Upper_{side}")
@@ -333,10 +377,12 @@ def eye_lower(side):
     a[..., 3] *= np.where((cols > xa) & (cols < xb), np.clip(rows - (low[None, :] - 1.5), 0, 1), 1.0)
     a = keep_components(a, min_frac=0.2, near=4)
     la, lb = EYE_GEO[side]["line"]; xs = np.linspace(la, lb, 200); ys = eye_curve(side, "low", xs) + 0.8
+    jn = EYE_GEO[side].get("join")                                  # titik sambung ke ujung bulu mata atas (garis diteruskan ke sana)
+    if jn: xs = np.append(xs, jn[0]); ys = np.append(ys, jn[1])
     ln = np.zeros((h * k, w * k), np.uint8)
     cv2.polylines(ln, [np.stack([(xs - x) * k, (ys - y) * k], 1).astype(np.int32)], False, 255, int(LOWER_W * k), cv2.LINE_AA)
     cov = cv2.resize(ln, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
-    cov *= (np.clip((cols - la) / 12.0, 0, 1) * np.clip((lb - cols) / 8.0, 0, 1))[None, :] * 0.9
+    cov *= (np.clip((cols - la) / LOWER_FADE[side][0], 0, 1) * (1.0 if jn else np.clip((lb - cols) / LOWER_FADE[side][1], 0, 1)))[None, :] * 0.9
     base = np.dstack([np.broadcast_to(np.array(LOWER_INK, np.float32), (h, w, 3)), cov * 255.0])
     out = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGBA"); out.alpha_composite(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA"))
     return crop_visible(np.array(out).astype(np.float32), x, y)
@@ -421,7 +467,7 @@ def blink_frame(side, c):
             xs = np.linspace(la, lb, 200); ys = np.interp(xs, cols, lower) + 0.8
             cv2.polylines(ln, [np.stack([(xs - x0) * k, (ys - y0) * k], 1).astype(np.int32)], False, 255, int(LOWER_W * k), cv2.LINE_AA)
             cov = cv2.resize(ln, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
-            cov *= (np.clip((cols - la) / 12.0, 0, 1) * np.clip((lb - cols) / 8.0, 0, 1))[None, :] * 0.9
+            cov *= (np.clip((cols - la) / LOWER_FADE[side][0], 0, 1) * np.clip((lb - cols) / LOWER_FADE[side][1], 0, 1))[None, :] * 0.9
             under = np.dstack([np.broadcast_to(np.array(LOWER_INK, np.float32), (h, w, 3)), cov * 255.0])
     if 0.8 <= c < 1.0:
         cl = spline(LID_CLOSED[side]); la_, lb_ = cl[0, 0], cl[-1, 0]; xs = np.linspace(la_ + 1, lb_ - 1, 160)
@@ -601,7 +647,18 @@ def mouth_teeth():
 
 
 # ----------------------------------------------------------------------------------------------- wajah, leher, baju
+_FACE_RF = None
 def face_clean():
+    """Face bersih + kulit di BALIK alis diisi ulang (sisa bentuk alis & bayangan yang menempel di bawahnya tampak begitu alis bergerak).
+    Semua pemakai Face (lapis wajah, bingkai kedip, dsb.) memakai versi yang sama supaya warnanya tetap cocok."""
+    global _FACE_RF
+    if _FACE_RF is None:
+        from brow_refill import refill_behind_brows
+        img, x, y = _face_clean_raw()
+        _FACE_RF = refill_behind_brows(img, x, y, [L("Eyebrow_L"), L("Eyebrow_R")], grow=8, down=45, ink_lum=110.0)
+    return _FACE_RF[0].copy(), _FACE_RF[1], _FACE_RF[2]
+
+def _face_clean_raw():
     """Face tanpa noda abu di sudut luar mata kanan-layar (tampak saat berkedip) dan tanpa kilap bibir ganda."""
     img, x, y = L("Face"); a = np.array(img).astype(np.float32)
     # kulit di sudut luar mata dibangun ulang dari satu baris bersih di atasnya, sejajar garis tepi wajah (rim terang tetap utuh)
@@ -863,8 +920,8 @@ def eyes(side, tag):
     return [
         (f"eyewhite-{tag}", lambda: eye_white(side), f"eyeWhite{tag.upper()}"),
         (f"irides-{tag}", lambda: iris(side), f"iris{tag.upper()}"),
-        (f"facedetail-{tag} 4", lambda: eye_lower(side), f"lid{tag.upper()}"),     # batas bawah putih mata saat menoleh
-        (f"eyelash-{tag}", lambda: eye_upper(side), None),
+        (f"facedetail-{tag} 4", lambda: lash_patch(eye_lower(side), side, lower=True), f"lid{tag.upper()}"),     # batas bawah putih mata saat menoleh
+        (f"eyelash-{tag}", lambda: lash_patch(lash_extend(eye_upper(side), side), side), None),
         (f"facedetail-{tag} 5", lambda: eye_crease(side), None),
     ] + [(f"facedetail-{tag} {11 + i}" if c < 1.0 else f"facedetail-{tag} 6", (lambda c=c: blink_frame(side, c)), f"blink{tag.upper()}")
          for i, c in enumerate(BLINK_AT)]

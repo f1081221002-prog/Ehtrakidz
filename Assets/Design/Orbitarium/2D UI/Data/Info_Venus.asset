@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cf2d51cbc7c49e47b024ee46e51a20a, type: 3}
+  m_Name: Info_Venus
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.BodyInfo
+  bodyId: Venus
+  title: Venus
+  shortDescription: Planet yang paling panas
+  portrait: {fileID: 21300000, guid: 43d11ea2c99dce6409f514e6b16700d1, type: 3}
+  diameter: 12.104 km
+  revolution: 225 hari
+  temperatureLabel: Suhu permukaan
+  temperature: "462\xB0C"
+  rotation: 243 hari
+  sunDistance: 108 juta km
+  moonCount: 0
+  moonsDescription: 
+  satellites: []
+  trivia:
+  - text: Venus adalah planet paling panas di Tata Surya.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Venus adalah planet kedua dari Matahari.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Venus sering disebut kembaran Bumi karena ukurannya hampir sama.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Bumi hanya sedikit lebih besar daripada Venus.
+    source: https://spaceplace.nasa.gov/all-about-venus/en/
+  - text: Venus lebih panas daripada Merkurius, padahal letaknya lebih jauh dari Matahari.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Udara Venus sangat tebal. Udara itu menahan panas seperti selimut.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Venus sangat panas. Beberapa logam bisa meleleh di sana!
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Venus berputar ke arah yang berlawanan dengan Bumi.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Di Bumi, Matahari terbit di timur. Di Venus, Matahari terbit di barat!
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Venus berputar sangat lambat. Sekali berputar butuh 243 hari!
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Satu tahun di Venus hanya 225 hari. Di Bumi, satu tahun ada 365 hari.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Waktu Venus untuk sekali berputar lebih lama daripada satu tahunnya. Unik, ya!
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Di malam hari, Venus terlihat sangat terang dari Bumi.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Benda paling terang di langit malam adalah Bulan. Setelah itu, Venus!
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Venus terlihat seperti bintang yang terang. Padahal, Venus adalah planet.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Venus sering disebut bintang pagi atau bintang sore.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Orang zaman dulu mengira Venus adalah dua bintang yang berbeda.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Venus selalu tertutup awan yang tebal.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Awan di Venus berbahaya. Isinya bukan air seperti awan di Bumi.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Manusia tidak bisa bernapas dengan udara Venus.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Udara di Venus menekan sangat kuat, seperti berada di laut yang sangat dalam.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Angin di awan Venus sangat kencang, secepat mobil balap!
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Di awan Venus ada garis-garis gelap. Ilmuwan belum tahu apa sebabnya.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Di tempat tinggi di antara awan Venus, udaranya tidak terlalu panas.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Cahaya Matahari butuh sekitar 6 menit untuk sampai ke Venus.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Dengan teleskop, Venus kadang terlihat seperti bulan sabit!
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Bentuk terang Venus bisa berubah, dari sabit sampai bulat, mirip Bulan.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Di Venus hampir tidak ada pergantian musim.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Venus tidak punya satelit.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Venus tidak punya cincin.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Ada batu luar angkasa yang selalu berada di sekitar Venus. Namanya Zoozve.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Nama Zoozve muncul karena orang salah membaca tulisan di poster anak-anak!
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Venus punya ribuan gunung api.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Di Venus ada gunung yang lebih tinggi daripada gunung tertinggi di Bumi!
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Ada gunung api di Venus yang bentuknya bulat dan datar, seperti kue dadar.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Di Venus ada dataran tinggi yang luasnya seperti benua Australia.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Dulu sekali, Venus mungkin pernah punya laut.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Permukaan Venus berupa batu yang kering dan panas.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Venus adalah planet berbatu, sama seperti Bumi.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Banyak kawah di Venus hilang karena tertutup lava dari gunung api.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Pesawat luar angkasa bernama Magellan pernah membuat peta Venus.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Pernah ada pesawat luar angkasa yang mendarat di Venus.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Pesawat yang mendarat di Venus cepat rusak, karena di sana sangat panas.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Pesawat luar angkasa paling kuat hanya bertahan dua jam di tanah Venus.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Foto dari Venus memperlihatkan tanah yang penuh batu.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Langit di Venus mungkin berwarna kekuningan.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Venus mudah dilihat tanpa teleskop.
+    source: https://spaceplace.nasa.gov/all-about-venus/en/
+  - text: Planet tetangga Venus adalah Merkurius dan Bumi.
+    source: https://spaceplace.nasa.gov/all-about-venus/en/
+  - text: Banyak tempat di Venus diberi nama perempuan.
+    source: https://science.nasa.gov/venus/venus-facts/
+  - text: Venus sangat panas, baik siang maupun malam.
+    source: https://science.nasa.gov/venus/venus-facts/

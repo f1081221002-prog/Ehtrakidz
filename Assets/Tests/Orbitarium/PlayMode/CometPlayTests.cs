@@ -55,7 +55,8 @@ namespace Ethrakidz.Orbitarium.Tests
             Assert.IsFalse(tail.IsVisible, "jauh dari Matahari → tidak ada koma/ekor");
             Assert.IsTrue(ui.CometJumpButton.gameObject.activeInHierarchy, "tombol komet muncul saat komet difokus");
             var vp = cam.WorldToViewportPoint(halley.transform.position);
-            Assert.That(vp.x, Is.InRange(0.35f, 0.65f)); Assert.That(vp.z, Is.GreaterThan(0f));
+            var area = Object.FindAnyObjectByType<OrbitariumInfoUI>().Area3DViewport;
+            Assert.AreEqual(area.center.x, vp.x, 0.02f, "di ruang objek 3D"); Assert.That(vp.z, Is.GreaterThan(0f));
 
             controller.FocusOn(Object.FindObjectsByType<PlanetBody>().First(p => p.Data.bodyId == "Earth"));
             yield return null;

@@ -6,6 +6,7 @@ using UnityEngine.UI;
 using System.Collections.Generic;
 
 [InitializeOnLoad]
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Unity 7 siap: statis di sini aman/di-reset sendiri (lihat README)
 public static class PlayVisibleOnly
 {
     // ============================================================

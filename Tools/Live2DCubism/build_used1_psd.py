@@ -248,7 +248,47 @@ def ear_rim():
 
 def face_head():
     cols, jaw = jaw_curve()
-    return neck_blend.cut_face(*L("Face"), cols, jaw)
+    img, x, y = neck_blend.cut_face(*L("Face"), cols, jaw)
+    return lid_specks_removed(img, x, y), x, y
+
+
+def lid_specks_removed(img, x, y):
+    """Bintik/goresan tinta kecil pada kulit kelopak di Face (tertutup bola mata saat terbuka, tetapi tampak saat mata terpejam:
+    tertawa/kedip). Hanya bercak GELAP kecil di sekitar mata yang ditambal dari kulit sekitarnya; bayangan lembut kelopak tetap."""
+    a = np.array(img.convert("RGBA")); rgb = a[..., :3].copy(); h, w = a.shape[:2]
+    lum = (0.3 * rgb[..., 0] + 0.59 * rgb[..., 1] + 0.11 * rgb[..., 2]).astype(np.float32)
+    base = cv2.medianBlur(np.clip(lum, 0, 255).astype(np.uint8), 31).astype(np.float32)
+    region = np.zeros((h, w), np.uint8)
+    for side in ("L", "R"):
+        m = lay[f"Eye_Closed_{side}"]; im = load(f"Eye_Closed_{side}")
+        x0, y0 = max(0, m["x"] - x - 12), max(0, m["y"] - y - 14); region[y0:min(h, m["y"] - y + im.height + 14), x0:min(w, m["x"] - x + im.width + 12)] = 1
+    dark = ((base - lum > 16) & (region > 0) & (a[..., 3] > 200)).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(dark, 8)
+    spot = np.zeros((h, w), np.uint8)
+    for i in range(1, n):
+        if st[i, 4] <= 260 and max(st[i, 2], st[i, 3]) <= 60: spot[lab == i] = 1          # bercak kecil saja; garis panjang (lipatan/tepi wajah) dibiarkan
+    spot = cv2.dilate(spot, np.ones((5, 5), np.uint8))
+    a[..., :3] = cv2.inpaint(rgb, spot, 5, cv2.INPAINT_TELEA)
+    return Image.fromarray(a, "RGBA")
+
+
+def eye_crease(side):
+    """Lipatan kelopak tanpa serpihan bulu mata. Layer aslinya juga memuat potongan tinta yang berimpit dengan cincin bulu mata (baji di sudut
+    luar, coretan di sudut dalam). Saat mata terbuka potongan itu rangkap dengan bulu mata; saat terpejam ia tertinggal sendirian sebagai
+    sayap ganda / coretan lepas. Piksel yang berimpit dengan tinta cincin bulu mata dibuang, serpihan kecil sisanya juga."""
+    img, x, y = L(f"Eyelid_Crease_{side}"); a = np.array(img).astype(np.float32); h, w = a.shape[:2]
+    lash, lx, ly = eye_lash(side); la = np.array(lash).astype(np.float32)
+    ink = ((la[..., 3] > 110) & (0.3 * la[..., 0] + 0.59 * la[..., 1] + 0.11 * la[..., 2] < 90)).astype(np.uint8)
+    on = np.zeros((h, w), np.uint8)
+    x0, y0 = max(x, lx), max(y, ly); x1, y1 = min(x + w, lx + ink.shape[1]), min(y + h, ly + ink.shape[0])
+    if x1 > x0 and y1 > y0: on[y0 - y:y1 - y, x0 - x:x1 - x] = ink[y0 - ly:y1 - ly, x0 - lx:x1 - lx]
+    on = cv2.dilate(on, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    a[..., 3] *= 1.0 - cv2.GaussianBlur(on.astype(np.float32), (0, 0), 0.8)
+    orig = np.array(img)[..., 3]
+    a = keep_components(a, min_frac=0.4)
+    if (a[..., 3] > 40).sum() < 0.3 * (orig > 40).sum():      # yang tersisa hanya serpihan (lipatan sisi ini sudah tergambar di Face):
+        a = np.array(img).astype(np.float32); a[..., 3] = np.where(orig > 4, 5.0, 0.0)   # lapis dipertahankan (urutan drawable tetap) tetapi tak terlihat
+    return crop_visible(a, x, y)
 
 
 def cleaned(name):
@@ -257,13 +297,42 @@ def cleaned(name):
     return crop_visible(keep_components(np.array(img).astype(np.float32), min_frac=0.03), x, y)
 
 
+def iris_synced(side):
+    """Iris dengan gradasi yang MENYATU dengan pupil. Di gambar asli bayangan kelopak dilukis pada iris (pita gelap di atas, berlekuk mengitari
+    pupil): saat mata melirik ke atas / iris mengecil, tepi bayangan itu ikut naik dan tampak seperti iris terpotong. Di sini warna iris
+    disusun ulang secara konsentris terhadap pusat pupil (profil warna diambil dari bagian bawah iris yang terang), lalu digelapkan halus ke
+    atas tanpa tepi keras. Bayangan kelopak yang sebenarnya tetap berasal dari Eye_Shadow (ikut kelopak, bukan ikut iris)."""
+    img, x, y = L(f"Iris_{side}"); a = np.array(img).astype(np.float32); h, w = a.shape[:2]
+    pim, px, py = L(f"Pupil_{side}")
+    pcx, pcy = px + pim.width / 2.0 - x, py + pim.height / 2.0 - y          # pusat pupil (koordinat layer iris)
+    cx, cy, R = w / 2.0, h / 2.0, min(w, h) / 2.0
+    rd = h - pcy                                                             # jarak pusat pupil -> tepi bawah iris
+    n = int(np.ceil(rd)) + 1; prof = np.zeros((n, 3), np.float32)
+    for r in range(n):                                                       # profil: median kipas sempit ke arah bawah
+        th = np.deg2rad(np.linspace(-22, 22, 23)); xs = np.clip(np.round(pcx + r * np.sin(th)).astype(int), 0, w - 1); ys = np.clip(np.round(pcy + r * np.cos(th)).astype(int), 0, h - 1)
+        ok = a[ys, xs, 3] > 200
+        prof[r] = np.median(a[ys, xs, :3][ok], axis=0) if ok.any() else prof[r - 1]
+    prof = cv2.GaussianBlur(prof.reshape(-1, 1, 3), (1, 0), 1.2, sigmaY=1.2).reshape(-1, 3)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); dx, dy = xx + 0.5 - pcx, yy + 0.5 - pcy
+    d = np.sqrt(dx * dx + dy * dy) + 1e-6; ux, uy = dx / d, dy / d
+    ox, oy = pcx - cx, pcy - cy; bq = ox * ux + oy * uy
+    edge = -bq + np.sqrt(np.maximum(bq * bq - (ox * ox + oy * oy - R * R), 0))   # jarak pupil -> tepi lingkaran iris pada arah ini
+    t = np.clip(d / np.maximum(edge, 1e-3), 0, 1) * (n - 1)
+    i0 = np.floor(t).astype(int); i1 = np.minimum(i0 + 1, n - 1); f = (t - i0)[..., None]
+    rgb = prof[i0] * (1 - f) + prof[i1] * f
+    up = np.clip((pcy - (yy + 0.5)) / max(pcy, 1.0), 0, 1)                   # 0 di pupil -> 1 di puncak iris
+    rgb *= ((0.52 + 0.48 * np.clip(uy, 0, 1) ** 1.2) * (1.0 - 0.6 * up ** 0.8))[..., None]   # terang hanya di sabit bawah (pantulan), gelap halus ke atas
+    out = np.dstack([rgb, a[..., 3]])
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA"), x, y
+
+
 # ----------------------------------------------------------------------------------------------- susunan (bawah -> atas)
 def eyes(side, tag):
     return [
         (f"eyewhite-{tag}", lambda: eye_white(side), f"eyeWhite{tag.upper()}"),
-        (f"irides-{tag}", lambda: paste_at([L(f"Iris_{side}"), L(f"Pupil_{side}"), L(f"Eye_Highlight_{side}")]), f"iris{tag.upper()}"),
+        (f"irides-{tag}", lambda: paste_at([iris_synced(side), L(f"Pupil_{side}"), L(f"Eye_Highlight_{side}")]), f"iris{tag.upper()}"),
         (f"eyelash-{tag}", lambda: eye_lash(side), f"lash{tag.upper()}"),
-        (f"facedetail-{tag} 5", lambda: L(f"Eyelid_Crease_{side}"), None),
+        (f"facedetail-{tag} 5", lambda: eye_crease(side), None),
         (f"facedetail-{tag} 6", lambda: eye_closed(side), f"closed{tag.upper()}"),   # tag facedetail: opasitasnya tidak dikunci PSD2Live
     ]
 

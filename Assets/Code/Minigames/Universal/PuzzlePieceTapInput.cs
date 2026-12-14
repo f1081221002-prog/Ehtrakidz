@@ -4,10 +4,10 @@ using UnityEngine.EventSystems;
 /// <summary>
 /// Interaksi TAP untuk piece minigame Tap Pou.
 ///
-/// Dipisah dari PuzzlePiece_PouTap (yang murni visual/data) supaya
+/// Dipisah dari PouTapPuzzlePiece (yang murni visual/data) supaya
 /// prefab piece bisa dipakai bersama minigame lain dengan cara
 /// interaksi berbeda (lihat PuzzlePieceDragInput untuk Connect Pou)
-/// tanpa PuzzlePiece_PouTap perlu tahu manager mana yang memakainya.
+/// tanpa PouTapPuzzlePiece perlu tahu manager mana yang memakainya.
 ///
 /// TapPouPuzzleManager memanggil SetManager(this) sendiri setelah
 /// membuat/menempatkan piece -- lihat PlacePiece() dan bagian smart
@@ -16,14 +16,14 @@ using UnityEngine.EventSystems;
 public class PuzzlePieceTapInput : MonoBehaviour, IPointerClickHandler
 {
     private TapPouPuzzleManager manager;
-    private PuzzlePiece_PouTap piece;
+    private PouTapPuzzlePiece piece;
 
     public void SetManager(TapPouPuzzleManager puzzleManager)
     {
         manager = puzzleManager;
 
         if (piece == null)
-            piece = GetComponent<PuzzlePiece_PouTap>();
+            piece = GetComponent<PouTapPuzzlePiece>();
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -32,7 +32,7 @@ public class PuzzlePieceTapInput : MonoBehaviour, IPointerClickHandler
             return;
 
         if (piece == null)
-            piece = GetComponent<PuzzlePiece_PouTap>();
+            piece = GetComponent<PouTapPuzzlePiece>();
 
         manager.OnPuzzleTapped(piece);
     }

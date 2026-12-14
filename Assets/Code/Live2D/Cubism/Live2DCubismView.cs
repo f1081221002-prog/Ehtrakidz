@@ -20,6 +20,7 @@ namespace Ethrakidz.Live2D
     /// </summary>
     [DisallowMultipleComponent]
     [AddComponentMenu("Ethrakidz/Live2D/Cubism View")]
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Unity 7 siap: statis di sini aman/di-reset sendiri (lihat README)
     public class Live2DCubismView : MonoBehaviour
     {
         [Header("Model")]
@@ -65,8 +66,8 @@ namespace Ethrakidz.Live2D
         [Header("Ketajaman tepi")]
         [Tooltip("RenderTexture memakai mipmap + trilinear agar tepi/garis tipis halus saat tampil lebih kecil dari RT.")]
         public bool smoothMinify = true;
-        [Tooltip("Bias mip (0 = tajam; 0.5-1 = lebih lembut, tepi lebih mulus saat diperkecil).")]
-        [Range(0f, 2f)] public float mipBias = 0.25f;
+        [Tooltip("Bias mip (0 = tajam; 0.5-1 = lebih lembut, tepi lebih mulus saat diperkecil). 0 = piksel 1:1 saat karakter tampil setengah tinggi RT (layar 1080p); 0.25 terukur lebih buram 13-17%.")]
+        [Range(0f, 2f)] public float mipBias = 0f;
         [Tooltip("MSAA pada RenderTexture karakter (1 = mati, 2, 4, 8).")]
         public int rtAntiAliasing = 1;
         int RtAA() { var a = System.Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-l2dRtAA" && int.TryParse(a[i + 1], out int v)) return v; return rtAntiAliasing; }
@@ -93,7 +94,13 @@ namespace Ethrakidz.Live2D
         [Tooltip("Batas bawah putih mata (mask iris) mengikuti kelopak bawah, supaya iris tidak melewatinya.")]
         public bool lidClamp = true;
 
+        [Tooltip("Air mata saat emosi sedih (kadar dari preset emosi). Matikan bila tidak diinginkan untuk karakter ini.")]
+        public bool tearsEnabled = true;
+
         public Live2DCubismFx Fx { get; private set; }
+        /// <summary>Lapisan air mata (dibuat saat pertama kali dibutuhkan).</summary>
+        public Live2DTears Tears { get; private set; }
+        Vector2 stageCenter, stageSize;   // pusat & ukuran bidang pandang kamera panggung, koordinat lokal model
 
         /// <summary>
         /// Untuk alat uji/batch: pilih tampilan karakter yang dimaksud argumen -l2dChar (cocok dengan awalan fxMapName, mis. "used8");
@@ -103,11 +110,11 @@ namespace Ethrakidz.Live2D
         {
             string key = null; var a = System.Environment.GetCommandLineArgs();
             for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-l2dChar") key = a[i + 1];
-            var all = FindObjectsByType<Live2DCubismView>(FindObjectsSortMode.None);
+            var all = FindObjectsByType<Live2DCubismView>();
             if (key != null) foreach (var v in all) if (v.fxMapName != null && v.fxMapName.StartsWith(key, System.StringComparison.OrdinalIgnoreCase)) return v;
             return all.Length > 0 ? all[0] : null;
         }
-        CubismParameter pGazeX, pGazeY, pMouth, pAngleX, pAngleY, pAngleZ, pBodyX, pBodyZ;
+        CubismParameter pGazeX, pGazeY, pMouth, pAngleX, pAngleY, pAngleZ, pBodyX, pBodyZ, pBrowL, pBrowR;
 
         public CubismModel Model { get; private set; }
         public Camera StageCamera { get; private set; }
@@ -166,6 +173,8 @@ namespace Ethrakidz.Live2D
             float cx = (canvas.CanvasWidth * 0.5f - canvas.CanvasOriginX) / ppu;
             float cy = (canvas.CanvasOriginY - canvas.CanvasHeight * 0.5f) / ppu;
 
+            stageCenter = new Vector2(cx, cy); stageSize = new Vector2(wUnits, hUnits);
+
             var camGo = new GameObject("Live2DCamera");
             camGo.transform.SetParent(stage.transform, false);
             camGo.transform.localPosition = slotOffset + new Vector3(cx, cy, -10f);
@@ -207,7 +216,10 @@ namespace Ethrakidz.Live2D
                 var rc = Model.GetComponent<CubismRenderController>();
                 if (ta != null && rc != null)
                 {
-                    Fx = new Live2DCubismFx(Model, JsonUtility.FromJson<Live2DCubismFxMap>(ta.text));
+                    var fxMap = JsonUtility.FromJson<Live2DCubismFxMap>(ta.text);
+                    Fx = new Live2DCubismFx(Model, fxMap);
+                    if (animator != null) animator.lookAsideScale = new Vector2(fxMap.lookX, fxMap.lookY);
+                    emoteMap = fxMap;
                     Fx.Install(rc);
                 }
                 else Debug.LogWarning("[Live2D] " + fxMapName + ".json tidak ada -> gerak sekunder mati (jalankan Tools/Live2DCubism/make_preview.py).");
@@ -227,6 +239,36 @@ namespace Ethrakidz.Live2D
             if (StageCamera == null) return;
             StageCamera.clearFlags = CameraClearFlags.SolidColor;
             StageCamera.backgroundColor = background;
+            UpdateTears();
+        }
+
+        /// <summary>Kotak di koordinat lokal model -> ruang uv RenderTexture (0..1).</summary>
+        Rect ModelToUv(Rect m) { return new Rect((m.xMin - stageCenter.x) / stageSize.x + 0.5f, (m.yMin - stageCenter.y) / stageSize.y + 0.5f, m.width / stageSize.x, m.height / stageSize.y); }
+
+        Live2DCubismFxMap emoteMap;
+
+        void UpdateTears()
+        {
+            bool on = tearsEnabled && animator != null && animator.FaceDeform && Fx != null;
+            float amount = on ? animator.Tears : 0f;
+            float sweat = on ? animator.Sweat : 0f, blush = on ? animator.Blush : 0f;      // emosi kikuk: tetes keringat di pelipis + rona pipi
+            if (emoteMap != null) { sweat *= emoteMap.sweatGain; blush *= emoteMap.blushGain; }
+            bool any = amount > 0.01f || sweat > 0.01f || blush > 0.01f;
+            if (Tears == null)
+            {
+                if (!any || display == null) return;
+                var go = new GameObject("Tears", typeof(RectTransform));
+                var rt = (RectTransform)go.transform; rt.SetParent(display.rectTransform, false);
+                rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+                go.layer = display.gameObject.layer;
+                Tears = go.AddComponent<Live2DTears>();
+            }
+            Rect a = default, b = default; bool ha = false, hb = false;
+            if (any) { ha = Fx.TryGetEyeBox(0, out a); hb = Fx.TryGetEyeBox(1, out b); }
+            Tears.sourceUv = display.uvRect;
+            Tears.sweat = sweat; Tears.blush = blush;
+            if (emoteMap != null) { Tears.sweatSide = emoteMap.sweatSide; Tears.sweatOffset = new Vector2(emoteMap.sweatX, emoteMap.sweatY); Tears.sweatSize = emoteMap.sweatSize; }
+            Tears.Tick(Time.deltaTime, amount, ModelToUv(a), ModelToUv(b), ha, hb, stageSize.x / stageSize.y);
         }
 
         /// <summary>Dipanggil dari rantai update SDK (setelah CubismModel membaca balik parameter, sebelum physics).</summary>
@@ -252,6 +294,7 @@ namespace Ethrakidz.Live2D
             if (pGazeX != null) pGazeX.Value = gx;
             if (pGazeY != null) pGazeY.Value = gy;
             if (pMouth != null) pMouth.Value = Mathf.Clamp01(pMouth.Value * mouthGain);
+            if (Fx != null && (animator.FaceDeform || Fx.BrowGain == 0f) && (Fx.BrowGain != 1f || Fx.BrowUpGain != 1f || Fx.BrowDownGain != 1f)) { if (pBrowL != null) pBrowL.Value *= pBrowL.Value > 0f ? Fx.BrowUpGain : Fx.BrowDownGain; if (pBrowR != null) pBrowR.Value *= pBrowR.Value > 0f ? Fx.BrowUpGain : Fx.BrowDownGain; }
 
             if (Fx != null && Fx.FxBlink) HoldEyesAndJelly(dt);
             if (Fx != null)
@@ -264,6 +307,11 @@ namespace Ethrakidz.Live2D
                     gazeX = gx, gazeY = gy, mouth = pMouth != null ? pMouth.Value : 0f,
                     animate = animator.autoPose,
                     eyeOpenR = rig.Get(L2D.EyeLOpen), eyeOpenL = rig.Get(L2D.EyeROpen),
+                    mouthForm = animator.FaceDeform ? rig.Get(L2D.MouthForm) : 0f,
+                    irisScale = animator.FaceDeform ? animator.IrisScale : 1f, mouthWide = animator.FaceDeform ? animator.MouthWide : 1f,
+                    irisCenter = animator.FaceDeform ? animator.IrisCenter : 0f, mouthNarrow = animator.FaceDeform ? animator.MouthNarrow : 0f, lookAmt = animator.LookAmt,
+                    browYL = animator.FaceDeform ? rig.Get(L2D.BrowRY) : 0f, browYR = animator.FaceDeform ? rig.Get(L2D.BrowLY) : 0f,
+                    browAngL = animator.FaceDeform ? rig.Get(L2D.BrowRAngle) : 0f, browAngR = animator.FaceDeform ? rig.Get(L2D.BrowLAngle) : 0f,   // sisi ditukar seperti BrowLY -> ParamBrowRY
                 });
             }
         }
@@ -292,13 +340,20 @@ namespace Ethrakidz.Live2D
             pAngleX = Model.Parameters.FindById("ParamAngleX"); pAngleY = Model.Parameters.FindById("ParamAngleY"); pAngleZ = Model.Parameters.FindById("ParamAngleZ");
             pBodyX = Model.Parameters.FindById("ParamBodyAngleX"); pBodyZ = Model.Parameters.FindById("ParamBodyAngleZ");
             pGazeX = Model.Parameters.FindById("ParamEyeBallX"); pGazeY = Model.Parameters.FindById("ParamEyeBallY"); pMouth = Model.Parameters.FindById("ParamMouthOpenY");
+            pBrowL = Model.Parameters.FindById("ParamBrowLY"); pBrowR = Model.Parameters.FindById("ParamBrowRY");
         }
+
+        // Panggung (model + kamera) berada di luar hierarki karakter. Ikut dimatikan saat karakter dinonaktifkan,
+        // supaya karakter yang tidak tampil tidak ikut dirender/dihitung (beban berlipat bila banyak karakter).
+        void OnEnable() { if (stage != null) stage.SetActive(true); }
+        void OnDisable() { if (stage != null) stage.SetActive(false); }
 
         void OnDestroy()
         {
             if (display != null) display.texture = previewTexture;   // jangan biarkan RawImage menunjuk RenderTexture yang sudah dihancurkan
             if (Texture != null) { Texture.Release(); Destroy(Texture); }
             if (stage != null) Destroy(stage);
+            if (Tears != null) Destroy(Tears.gameObject);
         }
     }
 }

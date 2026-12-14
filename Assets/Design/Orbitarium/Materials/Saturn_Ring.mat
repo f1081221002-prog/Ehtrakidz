@@ -32,8 +32,11 @@ Material:
     - _Ambient: 0.05
     - _Backlit: 0.35
     - _Brightness: 1.15
+    - _Forward: 0.8
     - _Opacity: 1
     - _ShadowStrength: 0.9
+    - _Sparkle: 0.8
+    - _SparkleScale: 150
     m_Colors:
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

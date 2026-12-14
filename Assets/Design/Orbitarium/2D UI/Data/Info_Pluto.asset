@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cf2d51cbc7c49e47b024ee46e51a20a, type: 3}
+  m_Name: Info_Pluto
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.BodyInfo
+  bodyId: Pluto
+  title: Pluto
+  shortDescription: Si kecil dengan pola hati
+  portrait: {fileID: 21300000, guid: d37e2475e6b0830428c76e48ed092d59, type: 3}
+  diameter: 2.377 km
+  revolution: 248 tahun
+  temperatureLabel: Suhu permukaan
+  temperature: "-233\xB0C"
+  rotation: 6 hari
+  sunDistance: 5,9 miliar km
+  moonCount: 5
+  moonsDescription: Pluto kecil, tetapi punya lima satelit!
+  satellites:
+  - satelliteId: Charon
+    displayName: Charon
+    nameSizeOffset: 0
+    description: Satelit terbesar Pluto. Lebarnya kira-kira setengah lebar Pluto.
+    portrait: {fileID: 21300000, guid: f06ad12d71693344aa500a53515e8d1f, type: 3}
+    photo: {fileID: 21300000, guid: ec6e2382f95d7bb4fa837586d3c08698, type: 3}
+  trivia:
+  - text: Pluto adalah planet katai. Katai artinya sangat kecil.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Dulu Pluto disebut planet. Sejak tahun 2006, Pluto disebut planet katai.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Pluto ditemukan pada tahun 1930.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Nama Pluto diusulkan oleh seorang anak berumur 11 tahun!
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Anak yang mengusulkan nama Pluto bernama Venetia.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Di Pluto ada daerah terang yang bentuknya seperti hati!
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Pluto berada di tempat yang sangat jauh, lebih jauh daripada Neptunus.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Di sekitar Pluto ada banyak benda es lain. Tempat itu disebut Sabuk Kuiper.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Pluto jauh lebih kecil daripada Bumi.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Pluto lebih kecil daripada Bulan kita.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Kalau 5 Pluto dijajarkan, panjangnya hampir sama dengan lebar Bumi.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Satu tahun di Pluto sama dengan 248 tahun di Bumi!
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Di Pluto, kamu harus menunggu 248 tahun untuk ulang tahun pertamamu!
+    source: https://spaceplace.nasa.gov/all-about-pluto/en/
+  - text: Pluto berputar lambat. Satu hari di sana sekitar 6 hari di Bumi.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Pluto sangat dingin. Jauh lebih dingin daripada kutub Bumi!
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Es di Pluto sekeras batu karena sangat dingin.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Cahaya Matahari butuh lebih dari 5 jam untuk sampai ke Pluto.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Dari Pluto, Matahari terlihat seperti titik yang sangat terang.
+    source: https://spaceplace.nasa.gov/all-about-pluto/en/
+  - text: Siang hari di Pluto redup, seperti sore menjelang malam di Bumi.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Pluto mengelilingi Matahari. Jalurnya lonjong seperti telur.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Kadang Pluto lebih dekat ke Matahari daripada Neptunus!
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Pluto berputar sambil miring, mirip Uranus.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Pluto berputar ke arah yang berlawanan dengan Bumi.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Pluto punya gunung dari es!
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Gunung es di Pluto hampir setinggi gunung-gunung tinggi di Pulau Jawa.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Pluto punya dataran luas yang tertutup es.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Pluto punya lembah yang panjang.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Pluto punya kawah, yaitu lubang besar bekas tabrakan batu.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Udara di Pluto sangat tipis. Kita tidak bisa bernapas di sana.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Saat Pluto menjauh dari Matahari, udaranya membeku dan turun seperti salju!
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Saat Pluto mendekati Matahari, sebagian esnya berubah menjadi gas.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Di dalam Pluto mungkin ada laut yang tersembunyi.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Bagian dalam Pluto mungkin berupa batu yang dibungkus es.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Di Pluto, tubuhmu akan terasa jauh lebih ringan!
+    source: https://spaceplace.nasa.gov/all-about-pluto/en/
+  - text: Baru satu pesawat luar angkasa yang pernah mengunjungi Pluto. Namanya New Horizons.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: New Horizons terbang lebih dari 9 tahun untuk sampai ke Pluto!
+    source: https://spaceplace.nasa.gov/all-about-pluto/en/
+  - text: New Horizons sampai di Pluto pada tahun 2015.
+    source: https://spaceplace.nasa.gov/all-about-pluto/en/
+  - text: New Horizons memotret Pluto dari dekat.
+    source: https://spaceplace.nasa.gov/all-about-pluto/en/
+  - text: Setelah melewati Pluto, New Horizons terus terbang makin jauh.
+    source: https://spaceplace.nasa.gov/all-about-pluto/en/
+  - text: Selain Pluto, ada planet katai lain. Salah satunya Ceres.
+    source: https://spaceplace.nasa.gov/all-about-pluto/en/
+  - text: Pluto tidak punya cincin.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Pluto punya lima satelit. Yang terbesar bernama Charon.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Lebar Charon kira-kira setengah lebar Pluto.
+    source: https://science.nasa.gov/dwarf-planets/pluto/moons/charon/
+  - text: Charon dan Pluto selalu saling berhadapan pada sisi yang sama.
+    source: https://science.nasa.gov/dwarf-planets/pluto/moons/charon/
+  - text: Dilihat dari Pluto, Charon selalu berada di tempat yang sama di langit.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Bagian atas Charon berwarna kemerahan.
+    source: https://science.nasa.gov/dwarf-planets/pluto/moons/charon/
+  - text: Charon butuh sekitar 6 hari untuk mengelilingi Pluto.
+    source: https://science.nasa.gov/dwarf-planets/pluto/moons/charon/
+  - text: Charon ditemukan pada tahun 1978.
+    source: https://science.nasa.gov/dwarf-planets/pluto/moons/charon/
+  - text: Satelit-satelit kecil Pluto bentuknya tidak bulat.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/
+  - text: Belum pernah ada manusia yang pergi ke Pluto.
+    source: https://science.nasa.gov/dwarf-planets/pluto/facts/

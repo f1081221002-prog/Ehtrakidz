@@ -26,6 +26,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _Ambient: 0.08
+    - _Facet: 0.7
+    - _LunarLambert: 0.9
     - _MaxScale: 120
     - _MinPixels: 1.3
     m_Colors:

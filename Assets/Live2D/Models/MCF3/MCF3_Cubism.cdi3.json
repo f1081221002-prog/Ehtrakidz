@@ -282,11 +282,15 @@
 			"Name": "face"
 		},
 		{
+			"Id": "ArtMeshTopwear2",
+			"Name": "topwear 8"
+		},
+		{
 			"Id": "ArtMeshFaceDetailR8",
 			"Name": "facedetail-r 2"
 		},
 		{
-			"Id": "ArtMeshTopwear2",
+			"Id": "ArtMeshTopwear3",
 			"Name": "topwear 1"
 		},
 		{
@@ -298,7 +302,7 @@
 			"Name": "handwear-l 2"
 		},
 		{
-			"Id": "ArtMeshTopwear3",
+			"Id": "ArtMeshTopwear4",
 			"Name": "topwear 7"
 		}
 	]

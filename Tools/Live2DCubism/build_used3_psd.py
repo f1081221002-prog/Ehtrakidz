@@ -142,6 +142,114 @@ def eye_parts(side):
     lash, lx, ly = paste_at([shadow, (up_d, upx, upy)])
     return dict(white=(white, wx, wy), lid=(lo_d, lox, loy), lash=(lash, lx, ly), crease=(up_l, upx, upy), closed=(cl_d, clx, cly))
 
+def _L(n): return load(n), lay[n]["x"], lay[n]["y"]
+
+def _grid(img, x, y, w, h, x0, y0):
+    out = np.zeros((h, w, 4), np.float32); a = np.array(img).astype(np.float32)
+    xa, ya = max(x, x0), max(y, y0); xb, yb = min(x + a.shape[1], x0 + w), min(y + a.shape[0], y0 + h)
+    if xb > xa and yb > ya: out[ya - y0:yb - y0, xa - x0:xb - x0] = a[ya - y:yb - y, xa - x:xb - x]
+    return out
+
+def eye_white_full(side):
+    """Putih mata user, DIPERLUAS sampai ke balik goresan kelopak atas & bawah di seluruh bukaan mata. Putih aslinya lebih kecil dari
+    bukaan, jadi ada baji warna kulit di antara putih mata dan bulu mata (terutama di sudut) dan iris terpotong sebelum mencapai kelopak."""
+    import cv2
+    parts = [_L(f"Eye_White_{side}"), _L(f"Eyelid_Upper_{side}"), _L(f"Eyelid_Lower_{side}")]
+    x0 = min(p[1] for p in parts) - 6; y0 = min(p[2] for p in parts) - 6
+    w = max(p[1] + p[0].width for p in parts) + 6 - x0; h = max(p[2] + p[0].height for p in parts) + 6 - y0
+    wh, up, lo = [_grid(*p, w, h, x0, y0) for p in parts]
+    W = wh[..., 3] > 128; iu = (up[..., 3] > 120) & (_lum(up) < 140); il = (lo[..., 3] > 120) & (_lum(lo) < 150)
+    rows = np.arange(h)[:, None]; cols = np.arange(w)
+    ub = np.where(iu.any(0), h - 1 - iu[::-1].argmax(0), -1); lt = np.where(il.any(0), il.argmax(0), -1)
+    wx = np.where(W.any(0))[0]
+    okc = (ub >= 0) & (lt >= 0) & (lt - ub > 1) & (cols >= wx.min() - 5) & (cols <= wx.max() + 5)
+    fill = okc[None, :] & (rows >= ub[None, :] - 2) & (rows <= lt[None, :] + 2)
+    # di kolom yang punya putih asli: sambungkan putih ke goresan terdekat di atas/bawahnya (celah tipis warna kulit)
+    wtop = np.where(W.any(0), W.argmax(0), 10 ** 6); wbot = np.where(W.any(0), h - 1 - W[::-1].argmax(0), -1)
+    fill |= (ub >= 0)[None, :] & W.any(0)[None, :] & (rows >= ub[None, :] - 2) & (rows <= wtop[None, :]) & ((wtop - ub) < 9)[None, :]
+    fill |= (lt >= 0)[None, :] & W.any(0)[None, :] & (rows <= lt[None, :] + 2) & (rows >= wbot[None, :]) & ((lt - wbot) < 9)[None, :]
+    full = W | fill
+    # serpihan putih di luar sudut mata (di antara goresan sayap) dibuang: bukaan morfologi lalu komponen terbesar
+    full = cv2.morphologyEx(full.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    nf, labf, stf, _c = cv2.connectedComponentsWithStats(full, 8)
+    full = (labf == 1 + int(np.argmax(stf[1:, 4]))) if nf > 1 else full > 0
+    rgb = cv2.inpaint(np.clip(wh[..., :3], 0, 255).astype(np.uint8), (~W).astype(np.uint8), 4, cv2.INPAINT_TELEA).astype(np.float32)
+    near = cv2.dilate(full.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    al = np.maximum(wh[..., 3] * near, cv2.GaussianBlur(full.astype(np.float32), (0, 0), 0.6) * 255.0 * full)
+    out = np.dstack([rgb, al]); ys, xs = np.where(al > 4)
+    return Image.fromarray(np.clip(out[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 0, 255).astype(np.uint8), "RGBA"), x0 + int(xs.min()), y0 + int(ys.min())
+
+def eye_closed_clean(side):
+    """Mata tertutup: hanya goresan bulu mata utama. Guratan tipis terputus-putus di sekitarnya (lipatan dobel) dibuang - lipatan kelopak
+    sudah ada di lapis Eyelid_Crease, jadi guratan itu membuat mata terpejam tampak berantakan."""
+    import cv2
+    img, x, y = _L(f"Eye_Closed_{side}"); a = np.array(img)
+    n, lab, st, _c = cv2.connectedComponentsWithStats((a[..., 3] > 40).astype(np.uint8), 8)
+    if n > 2:
+        big = 1 + int(np.argmax(st[1:, 4])); keep = cv2.dilate((lab == big).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+        a[..., 3] = np.where(keep, a[..., 3], 0)
+    ys, xs = np.where(a[..., 3] > 4)
+    return Image.fromarray(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1], "RGBA"), x + int(xs.min()), y + int(ys.min())
+
+def crease_clean(side):
+    """Lipatan kelopak: hanya goresan utamanya. Goresan pendek lepas di ujung dalam mata terbaca sebagai garis nyasar."""
+    import cv2
+    img, x, y = _L(f"Eyelid_Crease_{side}"); a = np.array(img)
+    n, lab, st, _c = cv2.connectedComponentsWithStats((a[..., 3] > 40).astype(np.uint8), 8)
+    if n > 2:
+        big = st[1:, 4].max(); keep = np.zeros(lab.shape, bool)
+        for k in range(1, n):
+            if st[k, 4] >= 0.13 * big: keep |= lab == k
+        a[..., 3] = np.where(cv2.dilate(keep.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0, a[..., 3], 0)
+    ys, xs = np.where(a[..., 3] > 4)
+    return Image.fromarray(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1], "RGBA"), x + int(xs.min()), y + int(ys.min())
+
+def eyebrow_clean(name):
+    """Alis: hanya pigmen gelapnya. Lapis asli membawa bidang kulit di sekeliling alis yang ikut bergerak dan terlihat sebagai tambalan."""
+    import cv2
+    img, x, y = _L(name); a = np.array(img).astype(np.float32)
+    a[..., 3] *= np.clip((150.0 - _lum(a)) / 40.0, 0, 1)
+    n, lab, st, _c = cv2.connectedComponentsWithStats((a[..., 3] > 40).astype(np.uint8), 8)
+    if n > 2:
+        big = st[1:, 4].max(); keep = np.zeros(lab.shape, bool)
+        for k in range(1, n):
+            if st[k, 4] >= 0.05 * big: keep |= lab == k
+        a[..., 3] *= cv2.dilate(keep.astype(np.uint8), np.ones((3, 3), np.uint8))
+    ys, xs = np.where(a[..., 3] > 4)
+    return Image.fromarray(np.clip(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 0, 255).astype(np.uint8), "RGBA"), x + int(xs.min()), y + int(ys.min())
+
+def face_clean():
+    """Wajah: sisa guratan gelap tipis di rongga mata (bekas garis kelopak pada gambar dasar) dihapus -> kulit kelopak bersih saat terpejam."""
+    import cv2
+    img, x, y = _L("Face"); a = np.array(img); rgb = a[..., :3].copy(); lum = _lum(rgb.astype(np.float32))
+    mask = np.zeros(lum.shape, np.uint8)
+    for side in ("L", "R"):
+        ns = [f"Eyelid_Upper_{side}", f"Eyelid_Lower_{side}", f"Eye_Closed_{side}", f"Eye_White_{side}"]
+        bx0 = min(lay[n]["x"] for n in ns) - x - 8; by0 = min(lay[n]["y"] for n in ns) - y + 4
+        bx1 = max(lay[n]["x"] + load(n).width for n in ns) - x + 8; by1 = max(lay[n]["y"] + load(n).height for n in ns) - y + 2
+        sub = lum[by0:by1, bx0:bx1]; ref = cv2.GaussianBlur(sub, (0, 0), 7.0)
+        mask[by0:by1, bx0:bx1] = cv2.dilate(((ref - sub) > 7.0).astype(np.uint8), np.ones((3, 3), np.uint8))
+    a[..., :3] = cv2.inpaint(rgb, mask, 4, cv2.INPAINT_TELEA)
+    return Image.fromarray(a, "RGBA"), x, y
+
+def teeth_band():
+    """Gigi atas sebagai PITA yang menempel langsung di tepi atas rongga (di balik garis bibir atas), menipis ke sudut. Gigi aslinya hanya
+    serpihan 3 px berlekuk V: saat mulut terbuka lebar (tertawa) serpihan itu melorot dan terlihat terlepas dari bibir atas."""
+    import cv2
+    img, x, y = cut_above_line(load("Mouth_Inner"), lay["Mouth_Inner"]["x"], lay["Mouth_Inner"]["y"])
+    a = np.array(img).astype(np.float32); h, w = a.shape[:2]; al = a[..., 3]
+    has = (al > 128).any(0); top = np.where(has, (al > 128).argmax(0), 0).astype(np.float32)
+    xs = np.where(has)[0]; cx = 0.5 * (xs.min() + xs.max()); half = 0.5 * (xs.max() - xs.min())
+    u = np.clip(np.abs(np.arange(w) - cx) / (0.90 * half), 0, 1); th = 8.0 * (1.0 - u ** 2.6)
+    # tepi BAWAH gigi = lengkung mulus (parabola), tidak ikut lekuk V bibir atas -> tak ada ujung runcing di tengah
+    smooth = np.polyval(np.polyfit(xs.astype(np.float32), top[xs], 2), np.arange(w)); bot = smooth + th
+    rows = np.arange(h)[:, None]; d = rows - top[None, :]
+    ta = np.clip(bot[None, :] - rows, 0, 1) * (d >= -0.5) * has[None, :] * (al / 255.0)
+    shade = np.clip((rows - (bot[None, :] - 2.2)) / 2.2, 0, 1)[..., None]
+    col = np.array([244, 236, 230], np.float32) * (1 - shade) + np.array([214, 196, 192], np.float32) * shade
+    out = np.dstack([np.broadcast_to(col, (h, w, 3)), ta * 255.0]); ys, xx = np.where(out[..., 3] > 4)
+    return Image.fromarray(np.clip(out[ys.min():ys.max() + 1, xx.min():xx.max() + 1], 0, 255).astype(np.uint8), "RGBA"), x + int(xx.min()), y + int(ys.min())
+
 # ----------------------------------------------------------------------------------------------- mulut
 def mouth_lips_only():
     """Mulut tertutup: bibir saja. Latar kulit Mouth_Open dihapus (selisih warna thd kulit sekitar) -> tak ada tepi kotak/poligon."""
@@ -216,11 +324,11 @@ def Eyes(side, tag):
     # Lapisan MATA dari PSD user (sudah berlapis rapi): putih -> iris(+pupil+kilau) -> cincin tinta (bayangan + bulu mata atas + garis bawah)
     # -> lipatan kelopak (statis) -> mata tertutup (paling atas; dimunculkan Live2DCubismFx di akhir kedip lewat skala geometri, bukan alpha).
     return [
-        (f"eyewhite-{tag}", f"Eye_White_{side}", f"eyeWhite{tag.upper()}"),
+        (f"eyewhite-{tag}", (lambda: eye_white_full(side)), f"eyeWhite{tag.upper()}"),
         (f"irides-{tag}", [f"Iris_{side}", f"Pupil_{side}", f"Eye_Highlight_{side}"], f"iris{tag.upper()}"),
         (f"eyelash-{tag}", [f"Eye_Shadow_{side}", f"Eyelid_Lower_{side}", f"Eyelid_Upper_{side}"], f"lash{tag.upper()}"),
-        (f"facedetail-{tag} 5", f"Eyelid_Crease_{side}", None),
-        (f"facedetail-{tag} 6", f"Eye_Closed_{side}", f"closed{tag.upper()}"),    # tag facedetail (bukan eye_close: tag itu dikunci PSD2Live ke opasitas ParamEyeOpen)
+        (f"facedetail-{tag} 5", (lambda: crease_clean(side)), None),
+        (f"facedetail-{tag} 6", (lambda: eye_closed_clean(side)), f"closed{tag.upper()}"),    # tag facedetail (bukan eye_close: tag itu dikunci PSD2Live ke opasitas ParamEyeOpen)
     ]
 
 def Arm(side, tag, parts):
@@ -235,15 +343,15 @@ STACK = (
      ("facedetail 6", "Hairpin_R_Dangle", "dangle"), ("facedetail 7", "Hairpin_R1", None), ("facedetail 8", "Hairpin_R2", None),
      ("facedetail 9", "Headband_Back", None),
      ("facedetail-r 2", "Ear_L", None), ("facedetail-l 2", "Ear_R", None),
-     ("face", "Face", "face")]
+     ("face", face_clean, "face")]
     + Eyes("L", "r") + Eyes("R", "l")
     + [("facedetail 11", "@cut:Mouth_Inner", "mouthCavity"),       # sudah di-bake ke PSD (bake_mouth_into_psd.py): rongga ditarik ke garis bibir          # mulut dari PSD user: rongga -> gigi -> lidah -> garis bawah (semua dikecilkan/dibesarkan sebagai satu kesatuan)
-       ("facedetail 12", "@cut:Mouth_Teeth", "mouthCavity"),       # di-bake: dimask ke rongga
+       ("facedetail 12", teeth_band, "mouthCavity"),       # di-bake: dimask ke rongga
        ("facedetail 13", "@cut:Mouth_Tongue", "mouthCavity"),     # di-bake: dimask ke rongga
        ("facedetail 14", "@cut:Mouth_Line_Lower", "mouthCavity"),
        ("facedetail 25", "Mouth_Lower_Lip_Closed", "mouthLower"),   # bibir bawah: turun saat membuka
        ("facedetail 26", "Mouth_Line_Upper", "mouthRef"),                  # garis & bibir atas: statis
-       ("eyebrow-r", "Eyebrow_L", None), ("eyebrow-l", "Eyebrow_R", None),
+       ("eyebrow-r", (lambda: eyebrow_clean("Eyebrow_L")), None), ("eyebrow-l", (lambda: eyebrow_clean("Eyebrow_R")), None),
        ("facedetail-r 3", "Sideburn_L", None), ("facedetail-l 3", "Sideburn_R", None),
        ("facedetail-r 4", "Hair_Side_L", "hairSide"), ("facedetail-l 4", "Hair_Side_R", "hairSide"),
        ("facedetail 21", "Hair_Top", None),
@@ -318,7 +426,7 @@ def cut_above_line(img, x, y, line="Mouth_Line_Upper"):
     rows_abs = (np.arange(h) + y)[:, None]
     for c in range(w):
         k = int(np.clip(x + c - lx, 0, L.shape[1] - 1))
-        keep = np.clip(rows_abs[:, 0] - bottom[k] + 0.5, 0, 1)    # piksel di atas tepi bawah garis -> 0, dengan peralihan 1 px
+        keep = np.clip(rows_abs[:, 0] - bottom[k] + 2.0, 0, 1)    # piksel di atas tepi bawah garis -> 0, dengan peralihan 1 px
         a[:, c, 3] *= keep
     ys_, xs_ = np.where(a[..., 3] > 4)
     x0, x1, y0, y1 = xs_.min(), xs_.max() + 1, ys_.min(), ys_.max() + 1
@@ -332,7 +440,8 @@ def main():
     psd = PSDImage.new("RGBA", (W, H))     # mode RGBA wajib (RGB mengubah alpha jadi mask layer)
     roles = {}
     for name, src, role in STACK:
-        if isinstance(src, str) and src.startswith("@cut:"):
+        if callable(src): img, x, y = src()
+        elif isinstance(src, str) and src.startswith("@cut:"):
             nm = src[5:]; img, x, y = cut_above_line(load(nm), lay[nm]["x"], lay[nm]["y"])
         elif src == "@teeth": img, x, y = snap_top_to_line(*clean_teeth())
         elif src == "@tongue": img, x, y = clean_tongue()
