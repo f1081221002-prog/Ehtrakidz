@@ -58,6 +58,11 @@ namespace Ethrakidz.Orbitarium.EditorTools
                 PlayerSettings.Android.keyaliasPass = Argument("-androidKeyaliasPass");
             }
 
+            // Tanpa layar pembuka "Made with Unity". Sudah mati di setelan proyek; dikunci di sini supaya APK tidak ikut berubah.
+            PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.SplashScreen.showUnityLogo = false;
+            Debug.Log($"[BUILD] splash Unity={PlayerSettings.SplashScreen.show}");
+
             UsePipelineAssets();
             EditorUserBuildSettings.buildAppBundle = false;
 

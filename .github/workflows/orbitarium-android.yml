@@ -93,6 +93,13 @@ jobs:
           androidKeyaliasPass: android
           allowDirtyBuild: true
 
+      # Image Unity sudah tidak dipakai setelah build; tanpa ini disk penuh dan simpanan Library gagal dibuat.
+      - name: Kosongkan disk untuk simpanan
+        if: always()
+        run: |
+          sudo docker system prune --all --force >/dev/null || true
+          df -h /
+
       - name: Simpan Library
         if: always() && steps.library.outputs.cache-hit != 'true' && hashFiles('Library/ArtifactDB') != ''
         uses: actions/cache/save@v6
