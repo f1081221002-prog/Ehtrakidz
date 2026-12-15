@@ -39,8 +39,10 @@ namespace Ethrakidz.Orbitarium.EditorTools
         {
             var android = NamedBuildTarget.Android;
             PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
-            // ARMv7 untuk HP murah yang Android-nya masih 32-bit, ARM64 untuk lainnya.
-            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
+            // Harian: ARM64 saja supaya kode tidak dikompilasi dua kali. Lengkap: ditambah ARMv7 untuk HP murah yang Android-nya masih 32-bit.
+            bool full = Argument("-orbitariumJenis") == "lengkap";
+            PlayerSettings.Android.targetArchitectures = full ? AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64 : AndroidArchitecture.ARM64;
+            Debug.Log($"[BUILD] jenis={(full ? "lengkap" : "harian")} arsitektur={PlayerSettings.Android.targetArchitectures} kompilasi={PlayerSettings.GetIl2CppCompilerConfiguration(android)}/{PlayerSettings.GetIl2CppCodeGeneration(android)}");
             if (int.TryParse(Argument("-androidVersionCode"), out int code)) PlayerSettings.Android.bundleVersionCode = code;
 
             // Tampilan dirancang mendatar.
@@ -79,6 +81,8 @@ namespace Ethrakidz.Orbitarium.EditorTools
             foreach (var step in report.steps)
                 foreach (var m in step.messages.Where(m => m.type == LogType.Error || m.type == LogType.Exception))
                     Debug.Log("[BUILD] GALAT (" + step.name + "): " + m.content);
+            foreach (var step in report.steps.Where(x => x.duration.TotalSeconds >= 15))
+                Debug.Log($"[BUILD] waktu {step.duration:hh\\:mm\\:ss} {new string('-', step.depth)}{step.name}");
             var s = report.summary;
             Debug.Log($"[BUILD] hasil={s.result} semua berkas termasuk simbol debug={s.totalSize / 1048576f:F1} MB waktu={s.totalTime:hh\\:mm\\:ss} galat={s.totalErrors} berkas={path}");
             bool ok = s.result == BuildResult.Succeeded && System.IO.File.Exists(path);

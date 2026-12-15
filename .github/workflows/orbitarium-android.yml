@@ -6,7 +6,14 @@ name: APK Orbitarium
 
 on:
   workflow_dispatch:
+    inputs:
+      jenis:
+        description: "harian = 64-bit saja (lebih cepat); lengkap = 32-bit + 64-bit (untuk dibagikan)"
+        type: choice
+        options: [harian, lengkap]
+        default: harian
   push:
+    # Branch yang namanya berakhiran "-lengkap" membuat versi lengkap; lainnya harian.
     branches: ['build/**']
 
 # Jalankan satu build per branch; build lama yang belum selesai dibatalkan supaya hemat kuota menit.
@@ -22,6 +29,8 @@ jobs:
     name: Build APK
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    env:
+      JENIS: ${{ inputs.jenis || (endsWith(github.ref_name, '-lengkap') && 'lengkap' || 'harian') }}
     outputs:
       sebab: ${{ steps.lisensi.outputs.sebab }}
     steps:
@@ -87,6 +96,7 @@ jobs:
           buildMethod: Ethrakidz.Orbitarium.EditorTools.OrbitariumAndroidBuild.Build
           buildName: Orbitarium
           versioning: None
+          customParameters: -orbitariumJenis ${{ env.JENIS }}
           androidVersionCode: ${{ github.run_number }}
           androidKeystoreName: orbitarium-uji.keystore
           androidKeystorePass: android
@@ -118,11 +128,11 @@ jobs:
       - name: Unggah APK
         uses: actions/upload-artifact@v7
         with:
-          name: Orbitarium-APK-${{ github.run_number }}
+          name: Orbitarium-APK-${{ github.run_number }}-${{ env.JENIS }}
           path: build/**/*.apk
           if-no-files-found: error
           compression-level: 0
-          retention-days: 14
+          retention-days: 3
 
   # Ringkasan bisa dibaca di halaman build dan di branch "hasil-build" (isinya hanya teks, tanpa APK).
   ringkasan:
@@ -156,6 +166,12 @@ jobs:
             gh api "$run/jobs" --jq '.jobs[] | select(.name=="Build APK") | .steps[] | "- \(.name): \(.conclusion) (\(((.completed_at|fromdate)-(.started_at|fromdate))) detik)"'
             echo; echo "## Pesan penting"; echo; echo '```'
             sed -E 's/\x1b\[[0-9;]*m//g' ../log.txt | grep -a -E '\[BUILD\]|error CS[0-9]+|##\[error\]|Exception:|Shader error|No valid Unity|Licensing method|Activation|Exit code|seat|No space' | cut -c30-330 | awk '!ada[$0]++' | head -60 || true
+            echo '```'
+            echo; echo "## Waktu kompilasi shader (detik)"; echo; echo '```'
+            sed -E 's/\x1b\[[0-9;]*m//g' ../log.txt | awk '
+              match($0, /Compiling shader "[^"]+"/) { nama = substr($0, RSTART + 18, RLENGTH - 19) }
+              match($0, /finished in [0-9.]+ seconds/) { split(substr($0, RSTART, RLENGTH), b, " "); if (nama != "") { t[nama] += b[3]; total += b[3] } }
+              END { printf "%8.0f TOTAL\n", total; for (n in t) if (t[n] >= 1) printf "%8.0f %s\n", t[n], n }' | sort -rn | head -15 || true
             echo '```'
           } > ringkasan.md
           cat ringkasan.md >> "$GITHUB_STEP_SUMMARY"
