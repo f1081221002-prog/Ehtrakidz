@@ -23,6 +23,18 @@ float OrbHash11(float p)
 }
 
 // Value noise 3D halus, hasil 0..1.
+// ORB_NOISE_TEXTURE (Matahari, komet): nilai acak dibaca dari tekstur 3D 64³ (satu pembacaan) alih-alih 8 hash per panggilan.
+// Interpolasi dikerjakan GPU, bentuk polanya sama, dan jauh lebih ringan di HP. Teksturnya dibuat OrbitariumBuilder.
+#ifdef ORB_NOISE_TEXTURE
+TEXTURE3D(_NoiseTex); SAMPLER(sampler_NoiseTex);
+float OrbNoise3(float3 x)
+{
+    float3 i = floor(x);
+    float3 f = x - i;
+    f = f * f * (3.0 - 2.0 * f);
+    return SAMPLE_TEXTURE3D_LOD(_NoiseTex, sampler_NoiseTex, (i + f + 0.5) / 64.0, 0).r;
+}
+#else
 float OrbNoise3(float3 x)
 {
     float3 i = floor(x);
@@ -39,5 +51,6 @@ float OrbNoise3(float3 x)
     return lerp(lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y),
                 lerp(lerp(e, g, f.x), lerp(h, k, f.x), f.y), f.z);
 }
+#endif
 
 #endif

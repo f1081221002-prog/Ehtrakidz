@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -83,6 +84,7 @@ namespace Ethrakidz.Orbitarium
         [SerializeField] private int lodEveryFrames = 6;
 
         private Texture2D earth4k;
+        private Coroutine highResRoutine;
         private MaterialPropertyBlock block;
         private GraphicsTier tierNow = GraphicsTier.Medium;
         private Camera cam;
@@ -92,6 +94,19 @@ namespace Ethrakidz.Orbitarium
         public int LowLodCount { get; private set; }
 
         public bool EarthHighResLoaded => earth4k != null;
+
+        /// <summary>Tekstur 4K masih dimuat di latar.</summary>
+        public bool HighResLoading => highResRoutine != null;
+
+        /// <summary>Benda yang sedang memakai tekstur 4K.</summary>
+        public IEnumerable<MeshRenderer> HighResRenderers
+        {
+            get
+            {
+                if (earth4k != null) yield return earthBody;
+                foreach (var h in highResSwaps) if (h != null && h.loaded != null) yield return h.renderer;
+            }
+        }
 
         public void Configure(OrbitariumPipelineSwitcher pipelineSwitcher, List<GameObject> optional, List<RingSwap> rings, MeshRenderer earth)
         {
@@ -108,8 +123,9 @@ namespace Ethrakidz.Orbitarium
         private void OnDisable()
         {
             if (switcher != null) switcher.TierChanged -= Apply;
-            ReleaseEarthHighRes();
-            ReleaseExtraHighRes();
+            if (highResRoutine != null) StopCoroutine(highResRoutine);
+            highResRoutine = null;
+            ReleaseHighRes();
         }
 
         private void LateUpdate()
@@ -178,61 +194,70 @@ namespace Ethrakidz.Orbitarium
                 if (s != null && s.filter != null && s.fullMesh != null)
                     s.filter.sharedMesh = low && s.lowMesh != null ? s.lowMesh : s.fullMesh;
 
-            if (tier == GraphicsTier.High) { LoadEarthHighRes(); LoadExtraHighRes(); }
-            else { ReleaseEarthHighRes(); ReleaseExtraHighRes(); }
+            if (tier != GraphicsTier.High) ReleaseHighRes();
+            else if (highResRoutine == null) highResRoutine = StartCoroutine(LoadHighRes());
         }
 
-        private void LoadExtraHighRes()
+        /// <summary>
+        /// Tekstur 4K dimuat di latar satu per satu: planet memakai tekstur biasa dulu, lalu menajam. Dulu semuanya dimuat sekaligus
+        /// dan layar berhenti sepertiga detik. Tingkat boleh berubah selagi memuat; hasil yang tidak jadi dipakai langsung dilepas.
+        /// </summary>
+        private IEnumerator LoadHighRes()
         {
-            int n = 0;
+            if (earthBody != null && earth4k == null)
+            {
+                var request = Resources.LoadAsync<Texture2D>(earthHighResPath);
+                yield return request;
+                if (tierNow == GraphicsTier.High) Show(earthBody, earth4k = request.asset as Texture2D);
+                else Unload(request.asset);
+            }
             foreach (var h in highResSwaps)
             {
-                if (h == null || h.renderer == null || string.IsNullOrEmpty(h.resourcePath)) continue;
-                if (h.loaded == null)
-                {
-                    h.loaded = Resources.Load<Texture2D>(h.resourcePath);
-                    if (h.loaded == null) continue;
-                    // Blok yang ada (data gerhana) dipertahankan; hanya peta warna yang diganti.
-                    block ??= new MaterialPropertyBlock();
-                    h.renderer.GetPropertyBlock(block);
-                    block.SetTexture(BaseMapId, h.loaded);
-                    h.renderer.SetPropertyBlock(block);
-                }
-                n++;
+                if (tierNow != GraphicsTier.High) break;
+                if (h == null || h.renderer == null || string.IsNullOrEmpty(h.resourcePath) || h.loaded != null) continue;
+                var request = Resources.LoadAsync<Texture2D>(h.resourcePath);
+                yield return request;
+                if (tierNow != GraphicsTier.High) { Unload(request.asset); break; }
+                h.loaded = request.asset as Texture2D;
+                if (h.loaded == null) continue;
+                Show(h.renderer, h.loaded);
+                ExtraHighResLoaded++;
             }
-            ExtraHighResLoaded = n;
+            highResRoutine = null;
         }
 
-        private void ReleaseExtraHighRes()
+        private void Show(MeshRenderer target, Texture2D texture)
         {
+            if (texture == null) return;
+            // Blok yang ada (data gerhana) dipertahankan; hanya peta warna yang diganti.
+            block ??= new MaterialPropertyBlock();
+            target.GetPropertyBlock(block);
+            block.SetTexture(BaseMapId, texture);
+            target.SetPropertyBlock(block);
+        }
+
+        private static void Unload(Object asset)
+        {
+            if (asset != null) Resources.UnloadAsset(asset);
+        }
+
+        private void ReleaseHighRes()
+        {
+            if (earth4k != null)
+            {
+                if (earthBody != null) earthBody.SetPropertyBlock(null);
+                Unload(earth4k);
+                earth4k = null;
+            }
             foreach (var h in highResSwaps)
             {
                 if (h == null || h.loaded == null) continue;
                 // Blok dikosongkan (data gerhana diisi ulang EclipseShadowSystem pada frame berikutnya).
                 if (h.renderer != null) h.renderer.SetPropertyBlock(null);
-                Resources.UnloadAsset(h.loaded);
+                Unload(h.loaded);
                 h.loaded = null;
             }
             ExtraHighResLoaded = 0;
-        }
-
-        private void LoadEarthHighRes()
-        {
-            if (earthBody == null || earth4k != null) return;
-            earth4k = Resources.Load<Texture2D>(earthHighResPath);
-            if (earth4k == null) return;
-            block ??= new MaterialPropertyBlock();
-            earthBody.GetPropertyBlock(block);
-            block.SetTexture(BaseMapId, earth4k);
-            earthBody.SetPropertyBlock(block);
-        }
-
-        private void ReleaseEarthHighRes()
-        {
-            if (earth4k == null) return;
-            if (earthBody != null) earthBody.SetPropertyBlock(null);
-            Resources.UnloadAsset(earth4k);
-            earth4k = null;
         }
     }
 }

@@ -131,7 +131,7 @@ namespace Ethrakidz.Orbitarium
         public float DisplayRadiusKm(float radiusKm) => planetRadiusBase * Mathf.Pow(radiusKm / earthRadiusKm, planetRadiusExponent);
 
         [Header("Sabuk asteroid (jumlah per tingkat grafis)")]
-        public int asteroidCountLow = 1500;
+        public int asteroidCountLow = 800;
         public int asteroidCountMedium = 3000;
         public int asteroidCountHigh = 5000;
         [Tooltip("Batas dalam & luar sabuk utama (SA), DeMeo & Carry (2014).")]

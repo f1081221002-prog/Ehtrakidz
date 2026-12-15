@@ -32,6 +32,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _NoiseTex:
+        m_Texture: {fileID: 11700000, guid: 06ff5b221444aea40a8f5376d4f9edd6, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _AddPrecomputedVelocity: 0
@@ -46,6 +50,8 @@ Material:
     - _DstBlend: 0
     - _DstBlendAlpha: 0
     - _Faculae: 0.5
+    - _Flow: 0.8
+    - _FlowSpeed: 0.15
     - _GranMix: 0.6
     - _GranScale: 34
     - _Intensity: 1.3

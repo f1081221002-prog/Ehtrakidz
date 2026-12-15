@@ -6,7 +6,7 @@ namespace Ethrakidz.Orbitarium
 {
     /// <summary>
     /// Sabuk asteroid utama (antara Mars dan Jupiter) yang hemat:
-    /// - semua asteroid digabung dalam SATU mesh (1 draw call), dibuat saat runtime dengan seed tetap (tidak ada aset besar);
+    /// - semua asteroid digabung dalam SATU mesh (1 draw call) dengan seed tetap, dipanggang ke scene saat build/Play (OrbitariumMeshBaker);
     /// - orbit Kepler tiap asteroid dihitung di GPU (vertex shader AsteroidBelt) dari elemen orbit yang disimpan di UV,
     ///   sehingga CPU tidak menghitung posisi apa pun per frame dan tidak ada alokasi memori per frame;
     /// - jumlah yang digambar mengikuti tingkat grafis (rentang index submesh, tanpa membuat mesh baru);
@@ -22,6 +22,7 @@ namespace Ethrakidz.Orbitarium
         [SerializeField] private SimulationClock clock;
         [SerializeField] private OrbitariumPipelineSwitcher switcher;
         [SerializeField] private int seed = 20261204;
+        [SerializeField, HideInInspector] private Mesh bakedMesh;   // diisi hanya di salinan scene (build/Play)
 
         // Celah Kirkwood (SA, setengah lebar) dari resonansi gerak rata-rata dengan Jupiter.
         private static readonly Vector2[] KirkwoodGaps =
@@ -41,7 +42,24 @@ namespace Ethrakidz.Orbitarium
             GetComponent<MeshFilter>().sharedMesh = null;   // dibuat saat runtime
         }
 
-        private void Awake() => Build();
+        private void Awake()
+        {
+            if (bakedMesh == null || settings == null) { Build(); return; }
+            totalCount = MaxCount;
+            mesh = bakedMesh;
+            Use(mesh);
+        }
+
+        private int MaxCount => Mathf.Max(settings.asteroidCountHigh, Mathf.Max(settings.asteroidCountMedium, settings.asteroidCountLow));
+
+        /// <summary>Bangun mesh sekarang dan simpan di komponen (dipanggil OrbitariumMeshBaker pada salinan scene).</summary>
+        public void Bake()
+        {
+            if (settings == null) return;
+            Build();
+            mesh.hideFlags = HideFlags.None;   // ikut tersimpan bersama scene hasil build
+            bakedMesh = mesh;
+        }
 
         private void OnEnable()
         {
@@ -113,7 +131,7 @@ namespace Ethrakidz.Orbitarium
         public void Build()
         {
             if (settings == null) return;
-            totalCount = Mathf.Max(settings.asteroidCountHigh, Mathf.Max(settings.asteroidCountMedium, settings.asteroidCountLow));
+            totalCount = MaxCount;
             var r = new System.Random(seed);
             var rType = new System.Random(seed ^ 0x51A7);   // terpisah: jenis spektral tidak menggeser urutan acak orbit
 
@@ -194,7 +212,12 @@ namespace Ethrakidz.Orbitarium
             mesh.SetTriangles(tris, 0, false);
             float outer = OuterDisplayRadius * 1.4f + 10f;
             mesh.bounds = new Bounds(Vector3.zero, new Vector3(outer * 2f, outer, outer * 2f));
-            GetComponent<MeshFilter>().sharedMesh = mesh;
+            Use(mesh);
+        }
+
+        private void Use(Mesh target)
+        {
+            GetComponent<MeshFilter>().sharedMesh = target;
             var mr = GetComponent<MeshRenderer>();
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows = false;

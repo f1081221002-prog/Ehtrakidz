@@ -49,7 +49,7 @@ MonoBehaviour:
   moonDistanceBase: 1.5
   moonDistanceMultiplier: 1.2
   moonDistanceExponent: 0.6
-  asteroidCountLow: 1500
+  asteroidCountLow: 800
   asteroidCountMedium: 3000
   asteroidCountHigh: 5000
   beltInnerAU: 2.1

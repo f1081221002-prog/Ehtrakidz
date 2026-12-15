@@ -125,18 +125,28 @@ namespace Ethrakidz.Orbitarium
 
         private void LateUpdate() => UpdateTail();
 
-        /// <summary>Kotak satuan (0..1) pembungkus ekor; vertex shader menaruhnya di sepanjang ekor.</summary>
+        /// <summary>
+        /// Selubung satuan (0..1) pembungkus ekor, terdiri dari beberapa ruas; vertex shader menaruhnya di sepanjang ekor dan
+        /// merapatkannya ke bentuk kabut, supaya GPU tidak menghitung piksel kosong. Selalu cembung: tiap piksel tergambar sekali.
+        /// </summary>
         private static Mesh BuildBox()
         {
-            var verts = new Vector3[8];
-            for (int i = 0; i < 8; i++) verts[i] = new Vector3(i & 1, (i >> 1) & 1, i >> 2);
-            var tris = new[]
+            var rings = new[] { 0f, 0.03f, 0.1f, 0.25f, 0.5f, 0.75f, 1f };
+            var verts = new Vector3[rings.Length * 4];
+            for (int i = 0; i < verts.Length; i++) verts[i] = new Vector3(rings[i / 4], (i >> 1) & 1, i & 1);
+            var tris = new System.Collections.Generic.List<int>();
+            void Quad(int a, int b, int c, int d) => tris.AddRange(new[] { a, b, c, b, d, c });
+            for (int i = 0; i < verts.Length - 4; i += 4)
             {
-                0, 2, 1, 1, 2, 3,   4, 5, 6, 5, 7, 6,   // z = 0, z = 1
-                0, 1, 4, 1, 5, 4,   2, 6, 3, 3, 6, 7,   // y = 0, y = 1
-                0, 4, 2, 2, 4, 6,   1, 3, 5, 3, 7, 5,   // x = 0, x = 1
-            };
-            return new Mesh { name = "CometTailBox", hideFlags = HideFlags.DontSave, vertices = verts, triangles = tris };
+                Quad(i, i + 2, i + 4, i + 6);       // z = 0
+                Quad(i + 1, i + 5, i + 3, i + 7);   // z = 1
+                Quad(i, i + 4, i + 1, i + 5);       // y = 0
+                Quad(i + 2, i + 3, i + 6, i + 7);   // y = 1
+            }
+            int last = verts.Length - 4;
+            Quad(0, 1, 2, 3);                              // pangkal
+            Quad(last, last + 2, last + 1, last + 3);      // ujung
+            return new Mesh { name = "CometTailBox", hideFlags = HideFlags.DontSave, vertices = verts, triangles = tris.ToArray() };
         }
 
         private static float Smooth(float from, float to, float x)

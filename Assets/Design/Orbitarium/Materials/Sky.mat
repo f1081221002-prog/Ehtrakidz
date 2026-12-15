@@ -24,7 +24,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _SkyTex:
-        m_Texture: {fileID: 2800000, guid: 74be34af2f3ab72448102b42d5c1ac90, type: 3}
+        m_Texture: {fileID: 8900000, guid: 74be34af2f3ab72448102b42d5c1ac90, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []

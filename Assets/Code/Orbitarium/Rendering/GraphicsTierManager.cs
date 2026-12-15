@@ -1,12 +1,13 @@
 using System;
+using Ethrakidz.Loading;
 using UnityEngine;
 
 namespace Ethrakidz.Orbitarium
 {
     /// <summary>
-    /// Tingkat grafis MANUAL (Rendah/Sedang/Tinggi) lewat menu. Bawaan: Tinggi.
-    /// Pilihan disimpan di PlayerPrefs. Deteksi otomatis kondisi perangkat sengaja tidak ada di scene ini
-    /// (akan dibuat terpisah untuk semua scene 3D).
+    /// Tingkat grafis (Rendah/Sedang/Tinggi). Pilihan pengguna di menu disimpan di PlayerPrefs dan selalu menang.
+    /// Selama belum memilih, tingkat awal mengikuti GPU dan RAM HP (<see cref="DeviceTier"/>); laptop dan Editor: Tinggi.
+    /// Juga mendaftarkan pemanasan 3D ke layar pemuatan, setelah tingkatnya pasti.
     /// </summary>
     [DefaultExecutionOrder(-900)]
     public class GraphicsTierManager : MonoBehaviour
@@ -14,9 +15,8 @@ namespace Ethrakidz.Orbitarium
         public const string PrefTier = "Orbitarium.GraphicsTier";
 
         [SerializeField] private OrbitariumPipelineSwitcher switcher;
-        [SerializeField] private GraphicsTier defaultTier = GraphicsTier.High;
 
-        public GraphicsTier Tier => switcher != null ? switcher.CurrentTier : defaultTier;
+        public GraphicsTier Tier => switcher != null ? switcher.CurrentTier : GraphicsTier.High;
 
         public event Action Changed;
 
@@ -24,8 +24,10 @@ namespace Ethrakidz.Orbitarium
 
         private void Start()
         {
-            var tier = PlayerPrefs.HasKey(PrefTier) ? (GraphicsTier)PlayerPrefs.GetInt(PrefTier) : defaultTier;
+            var tier = PlayerPrefs.HasKey(PrefTier) ? (GraphicsTier)PlayerPrefs.GetInt(PrefTier)
+                : DeviceTier.Choose(Application.isMobilePlatform, SystemInfo.graphicsDeviceName, SystemInfo.systemMemorySize);
             Apply(tier, false);
+            if (LoadingScreen.Active) LoadingScreen.Register(SceneWarmup.Run(FindAnyObjectByType<TierContentApplier>()));
         }
 
         /// <summary>Pilih tingkat dari menu & simpan.</summary>

@@ -22,12 +22,21 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _NoiseTex:
+        m_Texture: {fileID: 11700000, guid: 06ff5b221444aea40a8f5376d4f9edd6, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _CoreSharpness: 45
+    - _JetSpeed: 0.25
+    - _Jets: 1.2
+    - _MinPixelsBoost: 2
     m_Colors:
     - _Coma: {r: 0.4, g: 7, b: 1, a: 0}
     - _ComaColor: {r: 0.75, g: 1.15, b: 1, a: 1}
+    - _GasColor: {r: 0.35, g: 1, b: 0.7, a: 1}
+    - _JetColor: {r: 1, g: 0.95, b: 0.85, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -13,6 +13,7 @@ Shader "Ethrakidz/Orbitarium/SunSurface"
 {
     Properties
     {
+        [NoScaleOffset] _NoiseTex ("Noise 3D", 3D) = "" {}
         _BaseMap ("Fotosfer (equirectangular)", 2D) = "white" {}
         [HDR] _Tint ("Tint", Color) = (1, 1, 1, 1)
         _Intensity ("Intensitas", Range(0, 8)) = 1.3
@@ -40,6 +41,7 @@ Shader "Ethrakidz/Orbitarium/SunSurface"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #define ORB_NOISE_TEXTURE
             #include "OrbitariumNoise.hlsl"
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
@@ -93,18 +95,23 @@ Shader "Ethrakidz/Orbitarium/SunSurface"
                 UNITY_BRANCH if (_Flow > 0.0)
                 {
                     swirl.x = OrbNoise3(d * 4.0 + float3(0.0, ft * 0.5, 3.7)) - 0.5;
-                    swirl.y = OrbNoise3(d * 4.0 + float3(ft * 0.45, 9.2, 0.0)) - 0.5;
-                    swirl.z = low ? swirl.x : OrbNoise3(d * 4.0 + float3(5.1, 0.0, -ft * 0.4)) - 0.5;
+                    swirl.yz = float2(-0.7, 1.0) * swirl.x;   // Rendah: satu sampel arus untuk ketiga sumbu
+                    UNITY_BRANCH if (!low)
+                    {
+                        swirl.y = OrbNoise3(d * 4.0 + float3(ft * 0.45, 9.2, 0.0)) - 0.5;
+                        swirl.z = OrbNoise3(d * 4.0 + float3(5.1, 0.0, -ft * 0.4)) - 0.5;
+                    }
                     float3 fp = d * 12.0 + swirl * 4.5;
                     float n1 = OrbNoise3(fp + float3(ft, 0.0, -ft * 0.6));
-                    float n2 = low ? n1 : OrbNoise3(fp * 2.1 + swirl * 2.0 + float3(-ft * 1.3, ft, 7.0));
+                    float n2 = n1;
+                    UNITY_BRANCH if (!low) n2 = OrbNoise3(fp * 2.1 + swirl * 2.0 + float3(-ft * 1.3, ft, 7.0));
                     cells = n1 * 0.55 + n2 * 0.45;
                     lanes = 1.0 - abs(2.0 * cells - 1.0);      // urat terang di antara sel
                     lanes = smoothstep(0.8, 1.0, lanes);
                 }
                 float3 gp = d * _GranScale + swirl * (_GranScale * 0.16 * _Flow);
                 float g = OrbNoise3(gp + float3(t, -0.7 * t, 0.4 * t));
-                if (!low) g = g * 0.65 + 0.35 * OrbNoise3(gp * 2.3 + float3(-0.6 * t, 0.9 * t, 13.1));
+                UNITY_BRANCH if (!low) g = g * 0.65 + 0.35 * OrbNoise3(gp * 2.3 + float3(-0.6 * t, 0.9 * t, 13.1));
                 g = smoothstep(0.22, 0.78, g);
                 float pat = lerp(texT, g, _GranMix);
                 pat = lerp(0.6, pat, _Contrast);
@@ -126,16 +133,20 @@ Shader "Ethrakidz/Orbitarium/SunSurface"
                 float lat = abs(d.y);
                 float belt = smoothstep(0.08, 0.2, lat) * (1.0 - smoothstep(0.45, 0.62, lat));
                 // Daerah aktif (skala besar) mengelompokkan bintik kecil, seperti grup bintik asli.
-                float region = smoothstep(0.5, 0.75, OrbNoise3(d * 2.6 + float3(31.7, 0, _Time.y * 0.003)));
-                float sp = OrbNoise3(d * 17.0 + float3(-7.3, 4.1, _Time.y * 0.006));
-                float act = sp * belt * region * (0.85 + 0.3 * _Spots);   // _Spots: lebih banyak/besar
-                float pen = smoothstep(0.63, 0.68, act);
-                float umb = smoothstep(0.71, 0.75, act);
-                c *= lerp(1.0, 0.58, pen);
-                c = lerp(c, float3(0.42, 0.12, 0.03), umb * 0.85);
+                UNITY_BRANCH if (belt > 0.0)
+                {
+                    float region = smoothstep(0.5, 0.75, OrbNoise3(d * 2.6 + float3(31.7, 0, _Time.y * 0.003)));
+                    float sp = 0.0;
+                    UNITY_BRANCH if (region > 0.0) sp = OrbNoise3(d * 17.0 + float3(-7.3, 4.1, _Time.y * 0.006));
+                    float act = sp * belt * region * (0.85 + 0.3 * _Spots);   // _Spots: lebih banyak/besar
+                    float pen = smoothstep(0.63, 0.68, act);
+                    float umb = smoothstep(0.71, 0.75, act);
+                    c *= lerp(1.0, 0.58, pen);
+                    c = lerp(c, float3(0.42, 0.12, 0.03), umb * 0.85);
+                }
 
                 // --- Fakula: bercak terang yang hanya tampak di dekat tepi ---
-                if (!low)
+                UNITY_BRANCH if (!low)
                 {
                     float fa = smoothstep(0.62, 0.8, OrbNoise3(d * 9.0 + float3(5.2, 9.9, _Time.y * 0.01)));
                     c += _ColorBright.rgb * fa * _Faculae * 0.45 * smoothstep(0.35, 0.85, edge) * (0.4 + belt);

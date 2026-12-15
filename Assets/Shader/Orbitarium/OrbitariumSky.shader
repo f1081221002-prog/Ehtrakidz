@@ -1,12 +1,13 @@
 // Skybox Bima Sakti dari peta galaktik equirectangular (Solar System Scope, diolah).
 // Arah dunia Unity (+Y = kutub utara ekliptika) diputar ke koordinat galaktik dengan matriks asli
 // (IAU J2000, ε = 23,4392911°), sehingga pita Bima Sakti miring ±60° terhadap bidang orbit planet seperti aslinya.
-// Sampel LOD 0 (tanpa mipmap) agar tidak ada garis jahitan.
+// Petanya diimpor sebagai cubemap (OrbitariumTexturePostprocessor): satu pembacaan per piksel, tanpa atan2/asin. Langit menutupi
+// seluruh layar, jadi rumus per piksel di sini mahal sekali untuk HP.
 Shader "Ethrakidz/Orbitarium/Sky"
 {
     Properties
     {
-        [NoScaleOffset] _SkyTex ("Peta Galaktik", 2D) = "black" {}
+        [NoScaleOffset] _SkyTex ("Peta Galaktik", Cube) = "black" {}
         _Exposure ("Kecerahan", Range(0, 4)) = 1.0
         _Saturation ("Saturasi", Range(0, 2)) = 1.15
         _Tint ("Tint", Color) = (1,1,1,1)
@@ -22,7 +23,7 @@ Shader "Ethrakidz/Orbitarium/Sky"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
-            TEXTURE2D(_SkyTex); SAMPLER(sampler_SkyTex);
+            TEXTURECUBE(_SkyTex); SAMPLER(sampler_SkyTex);
             CBUFFER_START(UnityPerMaterial)
                 float _Exposure, _Saturation;
                 float4 _Tint;
@@ -41,17 +42,14 @@ Shader "Ethrakidz/Orbitarium/Sky"
             {
                 Varyings o;
                 o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
-                o.dir = v.positionOS.xyz;
+                float3 g = mul(UnityToGalactic, v.positionOS.xyz);
+                o.dir = float3(-g.y, -g.z, g.x);   // sumbu peta lintang-bujur Unity
                 return o;
             }
 
             float4 frag (Varyings i) : SV_Target
             {
-                float3 g = mul(UnityToGalactic, normalize(i.dir));
-                float l = atan2(g.y, g.x);                   // bujur galaktik
-                float b = asin(clamp(g.z, -1.0, 1.0));       // lintang galaktik
-                float2 uv = float2(frac(0.5 - l / (2.0 * PI)), 0.5 - b / PI);
-                float3 c = SAMPLE_TEXTURE2D_LOD(_SkyTex, sampler_SkyTex, uv, 0).rgb;
+                float3 c = SAMPLE_TEXTURECUBE_LOD(_SkyTex, sampler_SkyTex, i.dir, 0).rgb;
                 float lum = dot(c, float3(0.299, 0.587, 0.114));
                 c = lerp(lum.xxx, c, _Saturation) * _Exposure * _Tint.rgb;
                 return float4(c, 1);

@@ -11,6 +11,7 @@ Shader "Ethrakidz/Orbitarium/CometComa"
 {
     Properties
     {
+        [NoScaleOffset] _NoiseTex ("Noise 3D", 3D) = "" {}
         [HideInInspector] _Coma ("Radius, min px, intensitas", Vector) = (0.4, 7, 1, 0)
         [HideInInspector] _ComaColor ("Warna", Color) = (0.75, 1.15, 1, 1)
         _CoreSharpness ("Ketajaman Inti", Range(5, 400)) = 160
@@ -35,6 +36,7 @@ Shader "Ethrakidz/Orbitarium/CometComa"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #define ORB_NOISE_TEXTURE
             #include "OrbitariumNoise.hlsl"
 
             float4 _OrbitariumSunPosition;

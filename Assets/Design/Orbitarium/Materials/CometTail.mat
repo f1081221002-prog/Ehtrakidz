@@ -22,9 +22,15 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _NoiseTex:
+        m_Texture: {fileID: 11700000, guid: 06ff5b221444aea40a8f5376d4f9edd6, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _DustBrightness: 1
+    - _DustFlatness: 0.55
     - _StreakSpeed: 0.35
     - _Streaks: 0.65
     m_Colors:

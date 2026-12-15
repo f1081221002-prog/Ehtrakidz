@@ -33,12 +33,20 @@ namespace Ethrakidz.Orbitarium
 
         private MeshRenderer meshRenderer;
         private MaterialPropertyBlock block;
+        [SerializeField, HideInInspector] private Mesh bakedRibbon;   // diisi hanya di salinan scene (build/Play), dipakai bersama
+
         private Mesh mesh;
         private Vector3 axisA, axisB;       // sumbu elips (setengah sumbu panjang & pendek) dalam ruang lokal
 
         public PlanetData Data => data;
         public SatelliteBody Satellite => satellite;
-        public Mesh RibbonMesh => mesh;
+        public Mesh RibbonMesh => bakedRibbon != null ? bakedRibbon : mesh;
+
+        // Orbit sangat lonjong (komet) perlu titik lebih rapat agar tikungan perihelion tetap mulus.
+        /// <summary>Jumlah ruas pita; 0 bila datanya belum lengkap.</summary>
+        public int SegmentCount => !Valid ? 0 : Mathf.Max(512, data != null && data.eccentricity > 0.5 ? 1024 : settings.orbitSegments);
+
+        public void UseBakedRibbon(Mesh ribbon) => bakedRibbon = ribbon;
         /// <summary>0 = garis tidak terlihat, 1 = penuh; dipakai untuk memunculkan garis perlahan.</summary>
         public float Fade { get; set; } = 1f;
 
@@ -76,14 +84,34 @@ namespace Ethrakidz.Orbitarium
             ? satellite.LocalPositionFromE(E)
             : KeplerOrbit.PositionFromEccentricAnomaly(data, settings, E);
 
-        /// <summary>Bangun ulang mesh pita (panggil jika eksentrisitas/inklinasi/skala berubah).</summary>
+        /// <summary>Hitung ulang orbit (panggil jika eksentrisitas/inklinasi/skala berubah).</summary>
         public void Rebuild()
         {
             if (!Valid) return;
             if (satellite != null) satellite.ApplyStatic();
-            // Orbit sangat lonjong (komet) perlu titik lebih rapat agar tikungan perihelion tetap mulus.
             ReadAxes();
-            int n = Mathf.Max(512, data != null && data.eccentricity > 0.5 ? 1024 : settings.orbitSegments);
+            if (bakedRibbon == null && mesh == null)
+            {
+                mesh = CreateRibbon(SegmentCount);
+                mesh.hideFlags = HideFlags.DontSave;
+            }
+            GetComponent<MeshFilter>().sharedMesh = RibbonMesh;
+            meshRenderer = GetComponent<MeshRenderer>();
+            // Titiknya dihitung di GPU dan mesh-nya dipakai bersama, jadi batasnya diisi per benda dari elipsnya.
+            var bounds = new Bounds(PointAt(0.0), Vector3.zero);
+            for (int i = 1; i < 64; i++) bounds.Encapsulate(PointAt(2.0 * System.Math.PI * i / 64));
+            bounds.Expand(2f + bounds.size.magnitude * 0.01f);
+            meshRenderer.localBounds = bounds;
+            meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            meshRenderer.receiveShadows = false;
+            meshRenderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            meshRenderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            PushProperties(clock != null ? clock.DaysSinceJ2000 : SimulationClock.InitialDays(settings));
+        }
+
+        /// <summary>Pita polos: isinya hanya bergantung pada jumlah ruas, jadi satu mesh cukup untuk semua orbit.</summary>
+        public static Mesh CreateRibbon(int n)
+        {
             var pos = new List<Vector3>((n + 1) * 2);
             var uv = new List<Vector2>((n + 1) * 2);
             for (int i = 0; i <= n; i++)
@@ -104,24 +132,11 @@ namespace Ethrakidz.Orbitarium
                 tris[k++] = b; tris[k++] = c; tris[k++] = d;
             }
 
-            string id = satellite != null ? satellite.Data.satelliteId : data.bodyId;
-            if (mesh == null) mesh = new Mesh { name = "OrbitRibbon_" + id, hideFlags = HideFlags.DontSave };
-            mesh.Clear();
-            mesh.SetVertices(pos);
-            mesh.SetUVs(0, uv);
-            mesh.SetTriangles(tris, 0);
-            // Titiknya dihitung di GPU, jadi batas mesh diisi dari elipsnya.
-            var bounds = new Bounds(PointAt(0.0), Vector3.zero);
-            for (int i = 1; i < 64; i++) bounds.Encapsulate(PointAt(2.0 * System.Math.PI * i / 64));
-            bounds.Expand(2f + bounds.size.magnitude * 0.01f);
-            mesh.bounds = bounds;
-            GetComponent<MeshFilter>().sharedMesh = mesh;
-            meshRenderer = GetComponent<MeshRenderer>();
-            meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            meshRenderer.receiveShadows = false;
-            meshRenderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
-            meshRenderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
-            PushProperties(clock != null ? clock.DaysSinceJ2000 : SimulationClock.InitialDays(settings));
+            var ribbon = new Mesh { name = "OrbitRibbon_" + n };
+            ribbon.SetVertices(pos);
+            ribbon.SetUVs(0, uv);
+            ribbon.SetTriangles(tris, 0);
+            return ribbon;
         }
 
         /// <summary>Elips = pusat + axisA·cos E + axisB·sin E. Orbit RadialMapped (komet) disimpan dalam SA, dipetakan di shader.</summary>

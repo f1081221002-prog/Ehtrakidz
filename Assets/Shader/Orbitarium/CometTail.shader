@@ -4,11 +4,13 @@
 // Bentuk: garis tengah P(a) = inti + L·(arah·a + lengkung·k·a²), tebalnya berkurang seperti lonceng (Gauss) dan melebar ke ujung.
 // Pola (filamen, guratan) dihitung sekali per piksel di titik pusat kepadatan, jadi biaya tetap ringan. Additive HDR.
 // Data per komet lewat MaterialPropertyBlock (CometTail.cs). _ColorHead.a: 0 = ekor ion, 1 = ekor debu.
+// Hemat GPU: garis pandang dipersempit dulu ke selubung kabutnya, sehingga sedikit langkah sudah halus dan piksel kosong langsung selesai.
 // Low (ORBITARIUM_TIER_LOW): langkah lebih sedikit, tanpa pola.
 Shader "Ethrakidz/Orbitarium/CometTail"
 {
     Properties
     {
+        [NoScaleOffset] _NoiseTex ("Noise 3D", 3D) = "" {}
         _Streaks ("Kekuatan Guratan (ekor ion)", Range(0, 1)) = 0.65
         _StreakSpeed ("Kecepatan Guratan", Range(0, 2)) = 0.35
         _DustFlatness ("Tebal Ekor Debu terhadap Lebarnya", Range(0.2, 1)) = 0.55
@@ -35,6 +37,7 @@ Shader "Ethrakidz/Orbitarium/CometTail"
             #pragma fragment frag
             #pragma multi_compile _ ORBITARIUM_TIER_LOW ORBITARIUM_TIER_HIGH
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #define ORB_NOISE_TEXTURE
             #include "OrbitariumNoise.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
@@ -43,9 +46,9 @@ Shader "Ethrakidz/Orbitarium/CometTail"
             CBUFFER_END
 
             #if defined(ORBITARIUM_TIER_LOW)
-                #define STEPS 10
+                #define STEPS 4
             #else
-                #define STEPS 18
+                #define STEPS 8
             #endif
             #define HEAD 0.16          // pangkal membulat seperti kubah di depan inti, bukan terpotong rata
             #define REACH 2.2          // batas lonceng: di luar 2,2 × lebar kepadatannya nol
@@ -54,7 +57,8 @@ Shader "Ethrakidz/Orbitarium/CometTail"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
-                float3 positionWS : TEXCOORD0;
+                float3 ray : TEXCOORD0;                    // kamera → titik ini, dalam sumbu ekor (satuan: panjang ekor)
+                nointerpolation float3 eye : TEXCOORD2;    // kamera dalam sumbu ekor
                 nointerpolation float4 size : TEXCOORD1;   // setengah lebar pangkal & ujung, tebal : lebar, peredupan (satuan: panjang ekor)
             };
 
@@ -82,24 +86,23 @@ Shader "Ethrakidz/Orbitarium/CometTail"
                 float thin = _ColorHead.a > 0.5 ? _DustFlatness : 1.0;
                 o.size = float4(w0, w1, thin, max(0.45, sqrt(saturate(_TailShape.y / tip))));
 
-                float k = _TailBend.w, r = REACH * w1;
+                float k = _TailBend.w, r;
                 float3 q = v.positionOS.xyz;   // 0..1
-                float3 local = float3(lerp(-0.03, 1.0, q.x), lerp(-r, k + r, q.y), lerp(-r * thin, r * thin, q.z));
-                o.positionWS = c + len * (A * local.x + L * local.y + B * local.z);
-                o.positionCS = TransformWorldToHClip(o.positionWS);
+                // Selubung mengikuti bentuk kabut: sempit di pangkal, melebar ke ujung, ikut melengkung.
+                float along = lerp(-0.03, 1.0, q.x), a = saturate(along);
+                r = REACH * 1.06 * lerp(w0, w1, sqrt(a));
+                float3 local = float3(along, lerp(k * a * a - r, k * a + r, q.y), lerp(-r * thin, r * thin, q.z));
+                float3 positionWS = c + len * (A * local.x + L * local.y + B * local.z);
+                float3 eye = (_WorldSpaceCameraPos - c) / len;
+                o.eye = float3(dot(eye, A), dot(eye, L), dot(eye, B));
+                o.ray = local - o.eye;
+                o.positionCS = TransformWorldToHClip(positionWS);
                 return o;
             }
 
             float4 frag (Varyings i) : SV_Target
             {
-                float3 A, L, B;
-                Frame(A, L, B);
-                float3 c = TransformObjectToWorld(float3(0, 0, 0));
-                float inv = 1.0 / max(_TailAxis.w, 1e-5);
-                float3 ray = normalize(i.positionWS - _WorldSpaceCameraPos);
-                float3 eye = (_WorldSpaceCameraPos - c) * inv;
-                float3 ro = float3(dot(eye, A), dot(eye, L), dot(eye, B));
-                float3 rd = float3(dot(ray, A), dot(ray, L), dot(ray, B));
+                float3 ro = i.eye, rd = normalize(i.ray);
                 float w0 = i.size.x, w1 = i.size.y, thin = i.size.z, k = _TailBend.w;
                 bool dust = _ColorHead.a > 0.5;
 
@@ -111,6 +114,20 @@ Shader "Ethrakidz/Orbitarium/CometTail"
                 float3 lo = min(e0, e1), hi = max(e0, e1);
                 float from = max(0.0, max(lo.x, max(lo.y, lo.z)));
                 float to = min(hi.x, min(hi.y, hi.z));
+                if (to <= from) return 0;
+
+                // Persempit ke selubung kabut: di pangkal ekor jauh lebih tipis daripada kotaknya, dan ekor debu melengkung.
+                [unroll] for (int cut = 0; cut < 2; cut++)
+                {
+                    float a0 = saturate(ro.x + rd.x * from), a1 = saturate(ro.x + rd.x * to);
+                    float lower = min(a0, a1), upper = max(a0, a1);
+                    float reach = REACH * lerp(w0, w1, sqrt(upper));
+                    float2 n0 = (float2(k * lower * lower - reach, -reach * thin) - ro.yz) / safe.yz;
+                    float2 n1 = (float2(k * upper * upper + reach, reach * thin) - ro.yz) / safe.yz;
+                    float2 near2 = min(n0, n1), far2 = max(n0, n1);
+                    from = max(from, max(near2.x, near2.y));
+                    to = max(from, min(to, min(far2.x, far2.y)));
+                }
                 if (to <= from) return 0;
 
                 float ds = (to - from) / STEPS, sum = 0.0;

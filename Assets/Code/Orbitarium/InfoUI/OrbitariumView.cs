@@ -19,6 +19,11 @@ namespace Ethrakidz.Orbitarium
             public CanvasGroup group;
             [Tooltip("Geseran dari posisi asli saat tersembunyi.")]
             public Vector2 hiddenOffset;
+            /// <summary>
+            /// Saat tersembunyi objeknya tetap aktif dengan alpha 0 (tidak digambar). Untuk panel berisi banyak kartu dan teks:
+            /// mengaktifkannya kembali membuat Unity menyusun ulang semuanya dan layar berhenti 18-109 ms setiap kali.
+            /// </summary>
+            [NonSerialized] public bool keepActive;
 
             private RectTransform rect;
             private Vector2 rest;
@@ -49,7 +54,8 @@ namespace Ethrakidz.Orbitarium
                 t = Mathf.MoveTowards(t, Shown ? 1f : 0f, Shown ? showDelta : hideDelta);
                 rect.anchoredPosition = rest + CurrentOffset;
                 group.alpha = Amount;
-                if (group.gameObject.activeSelf != t > 0f) group.gameObject.SetActive(t > 0f);
+                bool active = keepActive || t > 0f;
+                if (group.gameObject.activeSelf != active) group.gameObject.SetActive(active);
             }
         }
 
@@ -108,6 +114,7 @@ namespace Ethrakidz.Orbitarium
         private void Awake()
         {
             timeRest = Array.ConvertAll(timeButtons, b => b.anchoredPosition);
+            selectorPanel.keepActive = true;
             foreach (var p in new[] { selectorPanel, infoPanel, backPanel, eyePanel }) p.Init();
 
             selector.ItemClicked += id => info.ShowBody(id);
@@ -118,6 +125,19 @@ namespace Ethrakidz.Orbitarium
 
             Refresh();
             Step(float.MaxValue);
+        }
+
+        private void Start()
+        {
+            if (Loading.LoadingScreen.Active) Loading.LoadingScreen.Register(WarmUpInfo());
+        }
+
+        /// <summary>Di balik layar pemuatan: panel info disusun sekali tanpa terlihat, supaya kartu pertama langsung terbuka.</summary>
+        private System.Collections.Generic.IEnumerator<float> WarmUpInfo()
+        {
+            infoPanel.keepActive = eyePanel.keepActive = true;
+            for (int i = 1; i <= 3; i++) yield return i / 4f;
+            infoPanel.keepActive = eyePanel.keepActive = false;
         }
 
         private void OnEnable() => cameraController.FocusChanged += OnCameraFocusChanged;

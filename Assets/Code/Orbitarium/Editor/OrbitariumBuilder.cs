@@ -115,6 +115,7 @@ namespace Ethrakidz.Orbitarium.EditorTools
             mats.asteroid = EnsureMaterial(MaterialDir + "/AsteroidBelt.mat", "Ethrakidz/Orbitarium/AsteroidBelt", false, null, log);
             mats.cometTail = EnsureMaterial(MaterialDir + "/CometTail.mat", "Ethrakidz/Orbitarium/CometTail", false, null, log);
             mats.cometComa = EnsureMaterial(MaterialDir + "/CometComa.mat", "Ethrakidz/Orbitarium/CometComa", false, null, log);
+            EnsureNoiseTexture(log);
             if (upgrade) { settings.layoutVersion = LayoutVersion; EditorUtility.SetDirty(settings); }
             AssetDatabase.SaveAssets();
 
@@ -198,7 +199,7 @@ namespace Ethrakidz.Orbitarium.EditorTools
             asset.maxAdditionalLightsCount = 2;
             switch (tier)
             {
-                case GraphicsTier.Low: asset.renderScale = 0.7f; asset.supportsHDR = false; asset.msaaSampleCount = 1; break;
+                case GraphicsTier.Low: asset.renderScale = 0.6f; asset.supportsHDR = false; asset.msaaSampleCount = 1; break;
                 case GraphicsTier.Medium: asset.renderScale = 0.85f; asset.supportsHDR = true; asset.msaaSampleCount = 2; break;
                 default: asset.renderScale = 1.0f; asset.supportsHDR = true; asset.msaaSampleCount = 4; break;
             }
@@ -371,6 +372,32 @@ namespace Ethrakidz.Orbitarium.EditorTools
             return mat;
         }
 
+        /// <summary>Tekstur noise 3D untuk shader Matahari dan komet (ORB_NOISE_TEXTURE di OrbitariumNoise.hlsl): nilai acak per titik kisi, berulang tiap 64.</summary>
+        public static void EnsureNoiseTexture(StringBuilder log)
+        {
+            const string path = TextureDir + "/Detail/OrbitariumNoise3D.asset";
+            const int n = 64;
+            var tex = AssetDatabase.LoadAssetAtPath<Texture3D>(path);
+            if (tex == null)
+            {
+                var random = new System.Random(20261215);
+                var values = new byte[n * n * n];
+                random.NextBytes(values);
+                tex = new Texture3D(n, n, n, TextureFormat.R8, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+                tex.SetPixelData(values, 0);
+                tex.Apply(false, true);
+                AssetDatabase.CreateAsset(tex, path);
+                log.AppendLine("Dibuat: " + path);
+            }
+            foreach (var name in new[] { "Sun", "SunCorona", "CometTail", "CometComa" })
+            {
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(MaterialDir + "/" + name + ".mat");
+                if (mat == null || mat.GetTexture("_NoiseTex") == tex) continue;
+                mat.SetTexture("_NoiseTex", tex);
+                EditorUtility.SetDirty(mat);
+            }
+        }
+
         public static Materials EnsureMaterials(Dictionary<string, PlanetData> data, SimulationSettings settings, bool upgrade, StringBuilder log)
         {
             var m = new Materials();
@@ -409,7 +436,7 @@ namespace Ethrakidz.Orbitarium.EditorTools
 
             m.sky = EnsureMaterial(MaterialDir + "/Sky.mat", "Ethrakidz/Orbitarium/Sky", upgrade, mat =>
             {
-                mat.SetTexture("_SkyTex", LoadTex("Sky", "Sky_MilkyWay_4k.jpg"));
+                mat.SetTexture("_SkyTex", AssetDatabase.LoadAssetAtPath<Cubemap>(Tex("Sky", "Sky_MilkyWay_4k.jpg")));
                 mat.SetFloat("_Exposure", 1.0f); mat.SetFloat("_Saturation", 1.15f);
             }, log);
 
@@ -765,6 +792,8 @@ namespace Ethrakidz.Orbitarium.EditorTools
             bloom.intensity.Override(0.7f);
             bloom.scatter.Override(0.7f);
             bloom.highQualityFiltering.Override(false);
+            bloom.downscale.Override(BloomDownscaleMode.Quarter);   // seperempat resolusi + Dual: ±60% lebih ringan, pendarnya setara
+            bloom.filter.Override(BloomFilterMode.Dual);
             bloom.name = "Bloom";
             AssetDatabase.AddObjectToAsset(bloom, profile);
             EditorUtility.SetDirty(profile);
