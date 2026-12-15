@@ -42,7 +42,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _NormalMap:
-        m_Texture: {fileID: 2800000, guid: a8fee7347e73f944f97e31725ce5b7ae, type: 3}
+        m_Texture: {fileID: 2800000, guid: 29636527147b45242aa6810d8b3dc4bd, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _RingTex:
@@ -65,7 +65,7 @@ Material:
     - _HeightScale: 0.03
     - _LunarLambert: 0.8
     - _NightIntensity: 1.2
-    - _NormalStrength: 1.5
+    - _NormalStrength: 1.2
     - _OceanGloss: 48
     - _OceanSpecular: 0.6
     - _Opposition: 0.2

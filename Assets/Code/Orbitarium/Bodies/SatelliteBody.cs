@@ -8,7 +8,8 @@ namespace Ethrakidz.Orbitarium
     /// rotasi sinkron (sisi yang sama menghadap induk) atau bebas, bentuk triaksial.
     /// Saat waktu dipercepat, laju edarnya dikompres dengan rumus yang sama seperti putaran planet (satelit sinkron berputar
     /// sekali tiap edar, jadi tanpa ini Bulan berputar 13 kali/detik di 365 hari/detik). Begitu lajunya kembali asli,
-    /// satelit meluncur ke posisi yang benar menurut tanggal, sehingga fase Bulan dan gerhana tetap tepat.
+    /// satelit melanjutkan dari tempatnya (tidak meloncat), lalu disamakan dengan tanggal saat sedang tidak terlihat,
+    /// sehingga fase Bulan dan gerhana kembali tepat.
     /// Komponen ini ada di objek "kerangka" (anak root planet, rotasi = bidang acuan); anak "Body" yang bergerak.
     /// Renderer satelit & garis orbitnya disembunyikan bila sistem planet terlalu kecil di layar (hemat draw call,
     /// tidak ramai di tampilan penuh), dan selalu tampil bila planet induk/satelit ini sedang difokus.
@@ -27,12 +28,8 @@ namespace Ethrakidz.Orbitarium
         [SerializeField] private float showBodyAbovePixels = 10f;
         [SerializeField] private float showOrbitAbovePixels = 22f;
 
-        private const float ReturnSeconds = 1.2f;
-
         private double spinTurns, lastDays;
         private double lagDays;              // selisih hari tampil dari tanggal simulasi akibat kompresi
-        private Vector3 returnFrom;          // posisi lokal saat mulai kembali ke posisi asli
-        private float returnT = 1f;
         private float displayRadius, orbitRadius;
         private Camera cam;
         private bool visible = true, orbitVisible = true;
@@ -121,7 +118,7 @@ namespace Ethrakidz.Orbitarium
             if (!data.tidallyLocked && data.rotationHours > 0)
             {
                 double period = data.rotationHours / 24.0;
-                double trueRate = clock.DaysPerSecond / period;
+                double trueRate = clock.StepRate / period;
                 double vis = clock.Settings.VisualSpinRate(trueRate, out _);
                 spinTurns += (days - lastDays) / period * (trueRate != 0 ? vis / trueRate : 1.0);
             }
@@ -131,20 +128,13 @@ namespace Ethrakidz.Orbitarium
             if (Time.frameCount % 5 == 0) UpdateVisibility();
         }
 
-        /// <summary>Perlambat laju edar tampil saat waktu cepat; kembalikan ke posisi asli saat lajunya normal lagi.</summary>
+        /// <summary>Perlambat laju edar tampil saat waktu cepat; samakan dengan tanggal saat lajunya normal dan satelit tidak terlihat.</summary>
         private void UpdateLag()
         {
-            if (returnT < 1f) returnT = Mathf.Min(1f, returnT + Time.unscaledDeltaTime / ReturnSeconds);
-            if (clock.IsPaused) return;
-            double trueRate = clock.DaysPerSecond / data.orbitalPeriodDays;
+            double trueRate = clock.StepRate / data.orbitalPeriodDays;
             double shown = clock.Settings.VisualSpinRate(trueRate, out bool compressed);
-            if (compressed) lagDays -= clock.DaysPerSecond * Time.deltaTime * (1.0 - shown / trueRate);
-            else if (lagDays != 0.0)
-            {
-                lagDays = 0.0;
-                returnFrom = body.localPosition;
-                returnT = 0f;
-            }
+            if (compressed) lagDays -= clock.StepDays * (1.0 - shown / trueRate);
+            else if (!visible || HiddenByIsolation) lagDays = 0.0;
         }
 
         public void UpdatePose(double days)
@@ -167,7 +157,6 @@ namespace Ethrakidz.Orbitarium
                 TrueDistanceKm = data.semiMajorAxisKm * (1.0 - data.eccentricity * System.Math.Cos(E));
                 body.localPosition = LocalPositionFromE(E);
             }
-            if (returnT < 1f) body.localPosition = Vector3.Slerp(returnFrom, body.localPosition, Mathf.SmoothStep(0f, 1f, returnT));
             Vector3 up = transform.up;
             if (data.tidallyLocked)
             {

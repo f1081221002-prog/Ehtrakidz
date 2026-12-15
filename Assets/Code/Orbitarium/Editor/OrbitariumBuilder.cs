@@ -90,7 +90,7 @@ namespace Ethrakidz.Orbitarium.EditorTools
                 atmo = new Color(0.4f, 0.6f, 1.0f), atmoStrength = 0.7f, atmoScale = 1.04f,
                 ringTex = "Neptune_Ring_1k.png", ringInner = 1.65f, ringOuter = 2.60f, ringOpacity = 0.35f, ringBrightness = 0.9f },
             // Inti komet Halley: prosedural (gelap, albedo asli 0,04; dicerahkan agar tampak), relief kuat.
-            ["Halley"] = new Look { color = "Halley_Color_1k.jpg", normal = "Halley_Normal_1k.png", normalStrength = 2.0f, wrap = 0.04f },
+            ["Halley"] = new Look { color = "Halley_Color_1k.jpg", normal = "Halley_Normal_2k.png", normalStrength = 1.2f, wrap = 0.04f },
         };
 
         // ---------- Entry point ----------
@@ -252,16 +252,16 @@ namespace Ethrakidz.Orbitarium.EditorTools
 
         public static Mesh EnsureSphereMesh(StringBuilder log)
         {
-            string path = MeshDir + "/OrbitariumSphere_128x64.asset";
+            string path = MeshDir + "/OrbitariumSphere_256x128.asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (mesh != null) return mesh;
-            mesh = SphereMeshBuilder.Build(128, 64, "OrbitariumSphere_128x64");
+            mesh = SphereMeshBuilder.Build(256, 128, "OrbitariumSphere_256x128");
             AssetDatabase.CreateAsset(mesh, path);
             log.AppendLine("Dibuat: " + path);
             return mesh;
         }
 
-        /// <summary>Bola low-poly untuk tingkat Low (64×32 ≈ 4.096 segitiga; versi penuh 128×64 ≈ 16.384).</summary>
+        /// <summary>Bola low-poly untuk tingkat Low (64×32 ≈ 4.096 segitiga; versi penuh 256×128 ≈ 65.536).</summary>
         public static Mesh EnsureSphereMeshLow(StringBuilder log)
         {
             string path = MeshDir + "/OrbitariumSphere_64x32.asset";
@@ -624,7 +624,8 @@ namespace Ethrakidz.Orbitarium.EditorTools
 
         /// <summary>
         /// Nilai permukaan per benda. Relief Bulan = NASA LRO LOLA, Mars = MGS MOLA (peta ketinggian asli);
-        /// satelit berkawah = relief TURUNAN dari peta warna. Io/Europa/Enceladus/Triton/Pluto sengaja tanpa relief turunan
+        /// satelit berkawah = relief TURUNAN dari peta warna. Pluto & Charon = peta ketinggian New Horizons (46% permukaan yang terpotret).
+        /// Io/Europa/Enceladus/Triton sengaja tanpa relief turunan
         /// dan tanpa detail kawah (belang warnanya bukan relief; permukaannya muda dan hampir tanpa kawah).
         /// Rentang ketinggian (× R) = (maks − min) / radius × 3 (pembesaran vertikal agar bayangan terlihat).
         /// Lommel–Seeliger: regolit gelap ±0,9; es terang lebih Lambert (0,3); Mars 0,3 (debu + atmosfer tipis).
@@ -637,17 +638,17 @@ namespace Ethrakidz.Orbitarium.EditorTools
                                          height = "Mars_Height_2k.png", heightScale = 29266f / 3396000f * 3f },   // MOLA: −8,12 … +21,15 km
             ["Mercury"] = new SurfaceLook { normalStrength = 1.2f, lunarLambert = 0.9f, opposition = 0.3f, detail = 0.7f, detailScale = 24f },
             ["Ceres"] = new SurfaceLook { normalStrength = 1.3f, lunarLambert = 0.8f, opposition = 0.25f, detail = 0.6f },
-            ["Halley"] = new SurfaceLook { normalStrength = 2.0f, lunarLambert = 0.9f, opposition = 0.2f, detail = 0.6f, detailScale = 12f },
-            ["Pluto"] = new SurfaceLook { lunarLambert = 0.4f, opposition = 0.1f },
-            ["Phobos"] = new SurfaceLook { normal = "Phobos_Normal_1k.png", lunarLambert = 0.9f, opposition = 0.3f, detail = 0.6f, detailScale = 12f },
-            ["Deimos"] = new SurfaceLook { normal = "Deimos_Normal_1k.png", lunarLambert = 0.9f, opposition = 0.3f, detail = 0.5f, detailScale = 12f },
+            ["Halley"] = new SurfaceLook { normal = "Halley_Normal_2k.png", normalStrength = 1.2f, lunarLambert = 0.9f, opposition = 0.2f, detail = 0.6f, detailScale = 12f },
+            ["Pluto"] = new SurfaceLook { normal = "Pluto_Normal_2k.png", detail = 0.25f, detailScale = 24f, lunarLambert = 0.4f, opposition = 0.1f },
+            ["Phobos"] = new SurfaceLook { normal = "Phobos_Normal_2k.png", normalStrength = 1.3f, lunarLambert = 0.9f, opposition = 0.3f, detail = 0.6f, detailScale = 12f },
+            ["Deimos"] = new SurfaceLook { normal = "Deimos_Normal_2k.png", normalStrength = 1.3f, lunarLambert = 0.9f, opposition = 0.3f, detail = 0.5f, detailScale = 12f },
             ["Mimas"] = new SurfaceLook { normal = "Mimas_Normal_1k.png", lunarLambert = 0.6f, opposition = 0.15f, detail = 0.5f },
             ["Ganymede"] = new SurfaceLook { normal = "Ganymede_Normal_1k.png", lunarLambert = 0.6f, opposition = 0.15f, detail = 0.5f },
-            ["Charon"] = new SurfaceLook { normal = "Charon_Normal_1k.png", lunarLambert = 0.6f, opposition = 0.15f, detail = 0.5f },
+            ["Charon"] = new SurfaceLook { normal = "Charon_Normal_2k.png", lunarLambert = 0.6f, opposition = 0.15f, detail = 0.5f },
             ["Oberon"] = new SurfaceLook { normal = "Oberon_Normal_1k.png", lunarLambert = 0.6f, opposition = 0.15f, detail = 0.5f },
             ["Titania"] = new SurfaceLook { normal = "Titania_Normal_1k.png", lunarLambert = 0.6f, opposition = 0.15f, detail = 0.5f },
-            ["Proteus"] = new SurfaceLook { normalStrength = 1.5f, lunarLambert = 0.8f, opposition = 0.2f, detail = 0.5f, detailScale = 12f },
-            ["Nereid"] = new SurfaceLook { normalStrength = 1.5f, lunarLambert = 0.8f, opposition = 0.2f, detail = 0.5f, detailScale = 12f },
+            ["Proteus"] = new SurfaceLook { normal = "Proteus_Normal_2k.png", normalStrength = 1.2f, lunarLambert = 0.8f, opposition = 0.2f, detail = 0.5f, detailScale = 12f },
+            ["Nereid"] = new SurfaceLook { normal = "Nereid_Normal_2k.png", normalStrength = 1.2f, lunarLambert = 0.8f, opposition = 0.2f, detail = 0.5f, detailScale = 12f },
             ["Io"] = new SurfaceLook { lunarLambert = 0.6f, opposition = 0.1f },
             ["Miranda"] = new SurfaceLook { lunarLambert = 0.6f, opposition = 0.1f },
             ["Europa"] = new SurfaceLook { lunarLambert = 0.3f, opposition = 0.1f },
@@ -721,16 +722,16 @@ namespace Ethrakidz.Orbitarium.EditorTools
             log?.AppendLine("Permukaan benda padat diterapkan: " + n + " material (relief LOLA/MOLA, regolit, detail, bayangan relief).");
         }
 
-        /// <summary>Mesh bentuk tak beraturan (penuh 128×64 dan low 48×24); isi disegarkan tiap build mengikuti ShapeMeshBuilder.</summary>
+        /// <summary>Mesh bentuk tak beraturan (penuh 320×160 dan low 48×24); isi disegarkan tiap build mengikuti ShapeMeshBuilder.</summary>
         public static Dictionary<string, (Mesh full, Mesh low)> EnsureShapeMeshes(StringBuilder log)
         {
             var dict = new Dictionary<string, (Mesh full, Mesh low)>();
-            foreach (var kv in ShapeMeshBuilder.Specs())
+            foreach (string id in ShapeMeshBuilder.Ids)
             {
-                string n = "Shape_" + kv.Key;
-                var full = EnsureGeneratedMesh(MeshDir + "/" + n + ".asset", ShapeMeshBuilder.Build(kv.Value, 128, 64, n), log);
-                var low = EnsureGeneratedMesh(MeshDir + "/" + n + "_Low.asset", ShapeMeshBuilder.Build(kv.Value, 48, 24, n + "_Low"), log);
-                dict[kv.Key] = (full, low);
+                string n = "Shape_" + id, radius = MeshDir + "/Radius_" + id + ".bytes";
+                var full = EnsureGeneratedMesh(MeshDir + "/" + n + ".asset", ShapeMeshBuilder.Build(radius, 320, 160, n), log);
+                var low = EnsureGeneratedMesh(MeshDir + "/" + n + "_Low.asset", ShapeMeshBuilder.Build(radius, 48, 24, n + "_Low"), log);
+                dict[id] = (full, low);
             }
             return dict;
         }

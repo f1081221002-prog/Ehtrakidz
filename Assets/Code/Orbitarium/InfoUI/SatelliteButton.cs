@@ -7,6 +7,7 @@ namespace Ethrakidz.Orbitarium
     /// <summary>
     /// Tombol satu satelit di header 2: gambar objek dan nama. Yang dipilih bercahaya kuning,
     /// yang lain sedikit transparan tetapi tetap berwarna (abu-abu berarti "tidak bisa diklik").
+    /// Selama belum ada yang dipilih, semua tombol tampil penuh tanpa cahaya.
     /// </summary>
     public class SatelliteButton : MonoBehaviour
     {
@@ -36,10 +37,11 @@ namespace Ethrakidz.Orbitarium
             portrait.sprite = satellite.portrait;
         }
 
-        public void SetSelected(bool selected)
+        /// <param name="dimmed">True jika satelit lain yang sedang dipilih.</param>
+        public void SetSelected(bool selected, bool dimmed)
         {
             glow.enabled = selected;
-            group.alpha = selected ? 1f : unselectedOpacity;
+            group.alpha = dimmed ? unselectedOpacity : 1f;
         }
     }
 }

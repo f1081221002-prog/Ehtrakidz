@@ -69,6 +69,9 @@ namespace Ethrakidz.Orbitarium
             }
         }
 
+        /// <summary>Kirim ulang posisi ke shader setelah seluruh tata surya digeser (<see cref="OrbitCameraController"/>).</summary>
+        public void Republish() => PublishPosition();
+
         private void PublishPosition()
         {
             Vector3 p = LightPosition = CurrentLightPosition();
@@ -110,7 +113,7 @@ namespace Ethrakidz.Orbitarium
             var s = clock.Settings;
             double d = clock.DaysSinceJ2000 - lastDays;
             lastDays = clock.DaysSinceJ2000;
-            double trueRate = clock.DaysPerSecond / s.sunRotationPeriodDays;
+            double trueRate = clock.StepRate / s.sunRotationPeriodDays;
             double vis = s.VisualSpinRate(trueRate, out _);
             spinTurns += d / s.sunRotationPeriodDays * (trueRate != 0 ? vis / trueRate : 1.0);
             spinRoot.localRotation = Quaternion.AngleAxis(-(float)((spinTurns - System.Math.Floor(spinTurns)) * 360.0), Vector3.up);

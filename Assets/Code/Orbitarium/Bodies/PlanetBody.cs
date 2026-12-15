@@ -64,7 +64,7 @@ namespace Ethrakidz.Orbitarium
         private void LateUpdate()
         {
             if (clock == null || data == null) return;
-            AdvanceSpin(clock.DaysSinceJ2000, clock.DaysPerSecond);
+            AdvanceSpin(clock.DaysSinceJ2000, clock.StepRate);
             UpdatePose(clock.DaysSinceJ2000);
         }
 

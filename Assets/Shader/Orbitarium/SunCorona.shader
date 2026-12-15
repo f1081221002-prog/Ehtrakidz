@@ -6,6 +6,8 @@
 // - Korona luar: pendar samar yang jauh.
 // - Prominensa: lengkung plasma merah-jingga berakar di titik tetap pada permukaan; terbawa rotasi,
 //   muncul dari balik tepi lalu tenggelam di sisi lain, dan tumbuh/pudar dalam siklusnya.
+// - Lidah api di sepanjang tepi (_Flames): menjilat naik-turun terus-menerus.
+// - Prominensa bergerak: plasma mengalir sepanjang lengkungnya, lengkungnya bergoyang dan berdenyut.
 // Satuan q = radius siluet Matahari (1 = tepi cakram yang terlihat, sudah dikoreksi perspektif).
 // Tingkat grafis Rendah (_OrbitariumLowTier = 1): satu oktaf streamer, tanpa prominensa/spikula.
 Shader "Ethrakidz/Orbitarium/SunCorona"
@@ -24,6 +26,7 @@ Shader "Ethrakidz/Orbitarium/SunCorona"
         _Chromo ("Kekuatan Kromosfer", Range(0, 4)) = 1.6
         [HDR] _PromColor ("Warna Prominensa", Color) = (1.0, 0.3, 0.12, 1)
         _Prominence ("Kekuatan Prominensa", Range(0, 4)) = 2.5
+        _Flames ("Lidah Api di Tepi", Range(0, 3)) = 1.2
         _PromSpeed ("Kecepatan Siklus Prominensa", Range(0.1, 4)) = 1
     }
     SubShader
@@ -48,7 +51,7 @@ Shader "Ethrakidz/Orbitarium/SunCorona"
             CBUFFER_START(UnityPerMaterial)
                 float4 _CoronaColor, _ChromoColor, _PromColor;
                 float _Intensity, _SunRadius, _Extent, _Falloff, _Rays, _RaySpeed;
-                float _OuterGlow, _Chromo, _Prominence, _PromSpeed;
+                float _OuterGlow, _Chromo, _Prominence, _PromSpeed, _Flames;
             CBUFFER_END
 
             float4x4 _OrbitariumSunWorldToSpin;   // global dari SunBody (rotasi saja)
@@ -102,18 +105,26 @@ Shader "Ethrakidz/Orbitarium/SunCorona"
                 float h = (0.12 + 0.16 * OrbHash11(seed + 2.9))          // tinggi (radius)
                           * (0.75 + 0.25 * smoothstep(0.0, 0.5, life));   // naik pelan saat muncul
                 if (rb + h < 0.99) return 0;                              // terlalu jauh di depan/belakang cakram
+                // Bergoyang: makin tinggi makin jauh tertiup; berdenyut pelan.
+                float up = saturate((r - rb) / h);
+                theta += w * up * 0.55 * sin(t * 0.5 + idx * 2.1);
+                h *= 1.0 + 0.08 * sin(t * 0.8 + idx * 3.3);
                 float da = a - theta;
                 da -= 6.2831853 * round(da / 6.2831853);
                 if (abs(da) > w * 1.6) return 0;
                 // Setengah elips (da/w)^2 + ((r-rb)/h)^2 = 1, jarak ~ |f| / |grad f|.
                 float u = da / w, y = (r - rb) / h;
-                float f = u * u + y * y - 1.0;
+                // Tepi lengkung bergolak, bukan garis lingkaran yang sempurna.
+                float wob = OrbNoise3(float3(u * 2.6, y * 2.6 - t * 0.45, seed)) - 0.5;
+                float f = u * u + y * y - 1.0 + wob * 0.32;
                 float2 grad = float2(2.0 * u / w, 2.0 * y / h);
                 float dist = abs(f) / max(length(grad), 1e-3);
-                float thick = 0.012 + 0.01 * OrbHash11(seed + 4.1);
+                float thick = 0.016 + 0.014 * OrbHash11(seed + 4.1);
                 float loop = exp(-dist * dist / (thick * thick)) * step(rb - 0.01, r);
                 float inside = saturate(-f) * step(rb, r) * 0.12;          // plasma samar di dalam lengkung
-                float flick = 0.65 + 0.35 * OrbNoise3(float3(u * 5.0, y * 3.0, t * 0.35 + idx * 11.0));
+                // Gumpalan plasma mengalir dari satu kaki ke kaki lainnya.
+                float along = atan2(max(y, 0.0), u);
+                float flick = 0.35 + 1.1 * smoothstep(0.25, 0.8, OrbNoise3(float3(along * 4.5 - t * 1.1, length(float2(u, y)) * 4.0, t * 0.25 + idx * 11.0)));
                 float above = smoothstep(0.985, 1.01, r);                  // bagian di atas cakram tertutup
                 return (loop + inside) * flick * fade * above;
             }
@@ -142,6 +153,8 @@ Shader "Ethrakidz/Orbitarium/SunCorona"
                 float stream = exp(-x * _Falloff * 0.38) * streak * _Rays * 0.55;  // streamer menjulur jauh
                 float outer = exp(-x * 1.1) * 0.09 * _OuterGlow;          // korona luar (F-corona)
                 float fadeEdge = 1.0 - smoothstep(_Extent * 0.72, _Extent, r);
+                // Korona dalam diredupkan bila lidah api aktif, supaya bentuk apinya terlihat.
+                inner *= lerp(1.0, 0.45, saturate(_Flames));
                 float3 col = _CoronaColor.rgb * _Intensity * (inner * rays + stream + outer) * fadeEdge;
 
                 // --- Kromosfer: cincin tipis merah di tepi ---
@@ -150,6 +163,18 @@ Shader "Ethrakidz/Orbitarium/SunCorona"
                 {
                     float spic = OrbNoise3(dS * 45.0 + float3(0, 0, t * 0.25));
                     ring *= 0.7 + 0.6 * spic;
+
+                    // Lidah api: tinggi berubah di sepanjang tepi, polanya bergerak naik menjauhi Matahari.
+                    if (_Flames > 0.0 && x < 0.2)
+                    {
+                        float big = smoothstep(0.35, 0.75, OrbNoise3(dS * 5.0 + float3(t * 0.1, 0.0, 0.0)));
+                        float bend = (OrbNoise3(dS * 9.0 + float3(0.0, t * 0.3, -x * 14.0)) - 0.5) * 0.25;
+                        float lick = OrbNoise3((dS + bend * x * 4.0) * 24.0 + dS * (t * 0.7 - x * 16.0));
+                        float tall = 0.02 + (0.03 + 0.15 * big) * smoothstep(0.25, 0.8, lick);
+                        float flame = saturate((1.0 - x / tall) * 1.8) * smoothstep(0.985, 1.0, r) * saturate(_Flames);
+                        float3 fire = lerp(_PromColor.rgb, float3(1.0, 0.62, 0.2), saturate(1.0 - x / (tall * 0.6))) * max(_Flames, 1.0);
+                        col = lerp(col, fire, flame * 0.85);
+                    }
                 }
                 col += _ChromoColor.rgb * _Chromo * ring;
 
@@ -160,7 +185,7 @@ Shader "Ethrakidz/Orbitarium/SunCorona"
                     float3x3 s2v = transpose(v2s);            // rotasi ortonormal: invers = transpose
                     float p = 0;
                     [unroll] for (int k = 0; k < PROM_COUNT; k++) p += Prominence(a, r, (float)k, tp, s2v);
-                    col += _PromColor.rgb * _Prominence * p;
+                    col = lerp(col, _PromColor.rgb * (0.5 + 0.35 * _Prominence) + float3(0.0, 0.2, 0.05) * p, saturate(p * _Prominence * 0.6));
                 }
                 return float4(col, 1);
             }

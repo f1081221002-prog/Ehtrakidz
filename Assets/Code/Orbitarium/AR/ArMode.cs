@@ -10,20 +10,15 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 namespace Ethrakidz.Orbitarium
 {
     /// <summary>
-    /// Mode AR: objek yang sedang dibuka tampil di atas gambar kamera HP.
-    /// - Melayang: objek di depan pengguna, tetap di tempatnya saat HP menoleh.
-    /// - Di lantai: pengguna mengetuk lantai/meja; objek bisa didekati dan dikelilingi.
+    /// Mode AR tanpa SDK (jalan di semua HP berkamera): objek yang sedang dibuka melayang di depan pengguna,
+    /// di atas gambar kamera HP, dan tetap di tempatnya saat HP menoleh. Satu tombol: Muat ulang (taruh lagi di depan pengguna).
     /// Objeknya adalah objek Orbitarium yang sama (bukan salinan). Yang digerakkan adalah kamera utama, menurut <see cref="ArPoseTracker"/>.
     /// </summary>
     [DefaultExecutionOrder(110)]   // setelah planet, satelit, dan kamera orbit
     public class ArMode : MonoBehaviour
     {
-        private const string HintScan = "Arahkan HP ke lantai atau meja, lalu ketuk layar.";
         private const string HintPlain = "Tempat ini terlalu polos. Arahkan ke tempat yang ada bendanya.";
         private const string HintLost = "Gerakkan HP pelan-pelan ke tempat tadi.";
-        private const string HintTilt = "Tundukkan HP ke lantai atau meja yang bermotif, lalu ketuk lagi.";
-
-        private readonly Color activeText = new Color(0.08f, 0.07f, 0.12f);
 
         [SerializeField] private OrbitCameraController cameraController;
         [SerializeField] private OrbitariumView view;
@@ -36,20 +31,15 @@ namespace Ethrakidz.Orbitarium
         [Header("UI")]
         [SerializeField] private Button openButton;
         [SerializeField] private GameObject panel;
-        [SerializeField] private Button floatingButton;
-        [SerializeField] private Button surfaceButton;
         [SerializeField] private Button resetButton;
-        [SerializeField] private Image floatingGlow;
-        [SerializeField] private Image surfaceGlow;
         [SerializeField] private GameObject hintBox;
         [SerializeField] private TMP_Text hintText;
         [Tooltip("Disembunyikan selama mode AR (tanggal, grafis).")]
         [SerializeField] private GameObject[] hideInAr;
 
-        [Header("Ukuran (tinggi HP dari lantai = 1)")]
+        [Header("Ukuran (satuan AR)")]
         [SerializeField] private float floatingDistance = 1.3f;
         [SerializeField] private float floatingRadius = 0.3f;
-        [SerializeField] private float surfaceRadius = 0.24f;
         [SerializeField] private Vector2 radiusLimits = new Vector2(0.04f, 1.2f);
         [SerializeField] private float rotateDegreesPerScreen = 360f;
 
@@ -60,9 +50,9 @@ namespace Ethrakidz.Orbitarium
         private Mesh quad;
         private Material material;
 
-        private bool waitingForTap, floatingPlaced;
+        private bool floatingPlaced;
         private float radius;                         // radius objek (termasuk cincin) di dunia AR
-        private float3 basePoint;                     // Melayang: pusat objek; Di lantai: titik lantai di bawah objek
+        private float3 basePoint;                     // pusat objek
         private float3x3 shownR = float3x3.identity;  // pose yang ditampilkan (dihaluskan)
         private float3 shownC;
         private float baseYaw, userYaw, userPitch, viewTan = 0.5f;
@@ -75,14 +65,10 @@ namespace Ethrakidz.Orbitarium
         private Vector2 pressPosition;
 
         public bool IsOpen { get; private set; }
-        public ArAnchorMode Mode => tracker != null ? tracker.Mode : ArAnchorMode.Floating;
-        public bool IsWaitingForTap => waitingForTap;
         public bool IsTracking => tracker != null && tracker.HasAnchor && tracker.LostFrames == 0;
         public float Radius => radius;
         public string Hint => hintBox.activeSelf ? hintText.text : "";
         public Button OpenButton => openButton;
-        public Button FloatingButton => floatingButton;
-        public Button SurfaceButton => surfaceButton;
         public Button ResetButton => resetButton;
         public ArCameraSource Source { get => source; set => source = value; }
 
@@ -90,9 +76,7 @@ namespace Ethrakidz.Orbitarium
         {
             cam = cameraController.GetComponent<Camera>();
             openButton.onClick.AddListener(Open);
-            floatingButton.onClick.AddListener(PlaceFloating);
-            surfaceButton.onClick.AddListener(AskForSurface);
-            resetButton.onClick.AddListener(() => { if (Mode == ArAnchorMode.Surface) AskForSurface(); else PlaceFloating(); });
+            resetButton.onClick.AddListener(PlaceFloating);
             panel.SetActive(false);
         }
 
@@ -137,13 +121,12 @@ namespace Ethrakidz.Orbitarium
             tracker = null;
             userYaw = userPitch = 0f;
             radius = floatingRadius;
-            floatingPlaced = false; waitingForTap = false; lastPinch = 0f;
+            floatingPlaced = false; lastPinch = 0f;
             shownR = float3x3.identity; shownC = 0f;
             basePoint = new float3(0, 0, floatingDistance);
             FaceDaySide();
             sensors.Enable();
             source.Open();
-            RefreshButtons();
             SetHint(null);
         }
 
@@ -162,21 +145,13 @@ namespace Ethrakidz.Orbitarium
 
         // ---------------- Menaruh objek ----------------
 
+        /// <summary>Muat ulang: objek kembali ke depan pengguna dengan ukuran dan arah semula.</summary>
         public void PlaceFloating()
         {
-            waitingForTap = false;
             floatingPlaced = false;
             radius = floatingRadius;
             if (tracker != null) tracker.Clear();
             SetHint(null);
-            RefreshButtons();
-        }
-
-        private void AskForSurface()
-        {
-            waitingForTap = true;
-            SetHint(HintScan);
-            RefreshButtons();
         }
 
         private bool TryPlaceFloating()
@@ -186,33 +161,7 @@ namespace Ethrakidz.Orbitarium
             SnapPose();
             floatingPlaced = tracked;
             SetHint(tracked ? null : HintPlain);   // tempat polos: objek tetap di tengah layar, dicoba lagi di gambar berikutnya
-            RefreshButtons();
             return tracked;
-        }
-
-        /// <summary>Taruh objek di permukaan yang diketuk (posisi layar dalam piksel).</summary>
-        public bool PlaceOnSurface(Vector2 screenPosition)
-        {
-            if (tracker == null) return false;
-            // Tanpa sensor kemiringan (laptop) dianggap menunduk 35 derajat.
-            float3 down = sensors.Down ?? new float3(0f, math.cos(math.radians(35f)), math.sin(math.radians(35f)));
-            float2 p = new float2(screenPosition.x / Screen.width * 2f - 1f, 1f - screenPosition.y / Screen.height * 2f);
-            var ray = new float3(p.x * viewTan * Screen.width / Screen.height, p.y * viewTan, 1f);
-            if (!tracker.Place(source.Gray, ArAnchorMode.Surface, down) || !tracker.TryHitSurface(ray, out var point) || math.length(point) > 4f)
-            {
-                TryPlaceFloating();
-                waitingForTap = true;
-                SetHint(HintTilt);
-                RefreshButtons();
-                return false;
-            }
-            basePoint = point;
-            radius = surfaceRadius;
-            waitingForTap = false;
-            SnapPose();
-            SetHint(null);
-            RefreshButtons();
-            return true;
         }
 
         private void SnapPose()
@@ -224,8 +173,8 @@ namespace Ethrakidz.Orbitarium
         /// <summary>Pertahankan sisi objek yang sedang dilihat saat objek ditaruh di tempat baru.</summary>
         private void FaceDaySide()
         {
-            Vector3 toCamera = ToUnity(shownC - Center());
-            Vector3 current = cam.transform.position - cameraController.Target.position;
+            Vector3 toCamera = ToUnity(shownC - basePoint);
+            Vector3 current = cam.transform.position;   // saat kamera terakhir ditaruh, objek berada di titik 0 (KeepTargetAtOrigin)
             baseYaw = Vector3.SignedAngle(Flat(toCamera), Flat(current), Vector3.up);
             userYaw = userPitch = 0f;
             pitchAxis = Vector3.Cross(Vector3.up, Flat(-toCamera)).normalized;
@@ -238,15 +187,6 @@ namespace Ethrakidz.Orbitarium
         }
 
         private static Vector3 ToUnity(float3 v) => new Vector3(v.x, -v.y, v.z);   // pelacak: y ke bawah
-
-        /// <summary>Radius bola objek saja di dunia AR (tanpa cincin/ekor).</summary>
-        private float BodyRadius => radius * cameraController.TargetRadius / cameraController.TargetExtent;
-
-        private float3 Center()
-        {
-            if (tracker == null || tracker.Mode == ArAnchorMode.Floating) return basePoint;
-            return basePoint - new float3(0, math.max(BodyRadius * 1.15f, radius * 0.6f), 0);   // melayang sedikit di atas lantai
-        }
 
         // ---------------- Tiap frame ----------------
 
@@ -269,16 +209,14 @@ namespace Ethrakidz.Orbitarium
                 if (rotated) SetHint(null);
             }
             var turn = sensors.TakeTurn();
-            if (!tracker.HasAnchor || tracker.Mode == ArAnchorMode.Floating && !floatingPlaced)
+            if (!tracker.HasAnchor || !floatingPlaced)
             {
                 TryPlaceFloating();
-                if (waitingForTap) SetHint(HintScan);
                 return;
             }
             var before = tracker.Rotation;
             bool seen = tracker.Track(source.Gray, sensors.Down, sensors.GyroscopeTrusted ? turn : (float3x3?)null);
             if (seen) sensors.Verify(turn, math.mul(math.transpose(before), tracker.Rotation));
-            if (waitingForTap) return;
             if (seen) SetHint(null);
             else if (tracker.LostFrames > 20) SetHint(HintLost);
         }
@@ -288,6 +226,7 @@ namespace Ethrakidz.Orbitarium
             if (!IsOpen) return;
             var target = cameraController.Target;
             if (target == null) { Close(); return; }
+            cameraController.KeepTargetAtOrigin();   // kamera orbit sedang mati; tanpa ini objek menjauh dari titik 0 dan bergetar
             ShowBackground();
 
             if (tracker != null)
@@ -302,7 +241,7 @@ namespace Ethrakidz.Orbitarium
 
             float scale = cameraController.TargetExtent / radius;   // satuan AR → satuan Orbitarium
             Quaternion turn = Quaternion.AngleAxis(baseYaw + userYaw, Vector3.up) * Quaternion.AngleAxis(userPitch, pitchAxis);
-            Vector3 offset = turn * ToUnity(shownC - Center()) * scale;
+            Vector3 offset = turn * ToUnity(shownC - basePoint) * scale;
             cam.transform.SetPositionAndRotation(target.position + offset, turn * Quaternion.LookRotation(ToUnity(shownR.c2), ToUnity(-shownR.c1)));
             cam.ResetProjectionMatrix();   // kamera orbit memakai proyeksi geser
             cam.fieldOfView = 2f * Mathf.Atan(viewTan) * Mathf.Rad2Deg;
@@ -360,24 +299,23 @@ namespace Ethrakidz.Orbitarium
             if (touches.Count == 1)
             {
                 var t = touches[0];
-                Pointer(t.screenPosition, t.delta, t.phase == TouchPhase.Began, t.phase == TouchPhase.Ended);
+                Pointer(t.screenPosition, t.delta, t.phase == TouchPhase.Began);
                 return;
             }
             var mouse = Mouse.current;
             if (mouse == null) return;
-            if (mouse.leftButton.isPressed || mouse.leftButton.wasReleasedThisFrame)
-                Pointer(mouse.position.ReadValue(), mouse.delta.ReadValue(), mouse.leftButton.wasPressedThisFrame, mouse.leftButton.wasReleasedThisFrame);
+            if (mouse.leftButton.isPressed)
+                Pointer(mouse.position.ReadValue(), mouse.delta.ReadValue(), mouse.leftButton.wasPressedThisFrame);
             float wheel = mouse.scroll.ReadValue().y;
             if (Mathf.Abs(wheel) > 0.01f) Zoom(wheel > 0f ? 1.1f : 1f / 1.1f);
         }
 
-        private void Pointer(Vector2 position, Vector2 delta, bool began, bool ended)
+        private void Pointer(Vector2 position, Vector2 delta, bool began)
         {
             if (began) { pressOverUi = cameraController.IsOverUI(position); pressPosition = position; dragged = false; }
             if (pressOverUi) return;
             if ((position - pressPosition).magnitude > 18f * Screen.height / 1080f) dragged = true;
             if (dragged) Rotate(delta);
-            if (ended && !dragged && waitingForTap) PlaceOnSurface(position);
         }
 
         /// <summary>Putar objek dengan usapan, arahnya sama dengan di Orbitarium.</summary>
@@ -397,19 +335,6 @@ namespace Ethrakidz.Orbitarium
             bool show = !string.IsNullOrEmpty(text);
             if (hintBox.activeSelf != show) hintBox.SetActive(show);
             if (show && hintText.text != text) hintText.text = text;
-        }
-
-        private void RefreshButtons()
-        {
-            bool surface = waitingForTap || Mode == ArAnchorMode.Surface && tracker != null && tracker.HasAnchor;
-            Mark(floatingGlow, !surface);
-            Mark(surfaceGlow, surface);
-        }
-
-        private void Mark(Image glow, bool active)
-        {
-            glow.enabled = active;
-            glow.transform.parent.GetComponentInChildren<TMP_Text>().color = active ? activeText : Color.white;
         }
     }
 }

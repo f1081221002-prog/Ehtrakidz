@@ -1,5 +1,8 @@
 // Permukaan Matahari: unlit emisif.
 // - Granulasi "mendidih" (noise 3D di ruang objek, berubah pelan dengan waktu) dicampur pola peta foto.
+// - Plasma mengalir (_Flow): gas panas naik di tengah sel, menyebar, lalu turun di tepinya. Di Matahari asli satu granula
+//   selebar ±1.000 km dan berganti tiap ±10 menit (teleskop DKIST/SDO); di sini dipercepat dan diperbesar agar terlihat.
+//   _Flow = 0 mengembalikan permukaan yang tenang.
 // - Bintik Matahari (umbra + penumbra) di sabuk lintang aktif, berubah sangat pelan.
 // - Fakula (bercak terang) di dekat tepi.
 // - Limb darkening berwarna: pusat putih-kuning, tepi jingga-merah (seperti foto teleskop berfilter).
@@ -21,6 +24,8 @@ Shader "Ethrakidz/Orbitarium/SunSurface"
         _GranScale ("Skala Granulasi", Range(4, 80)) = 34
         _GranMix ("Campuran Granulasi Prosedural", Range(0, 1)) = 0.6
         _BoilSpeed ("Kecepatan Mendidih", Range(0, 1)) = 0.12
+        _Flow ("Aliran Plasma", Range(0, 1)) = 0.8
+        _FlowSpeed ("Kecepatan Aliran", Range(0, 1)) = 0.15
         _Spots ("Jumlah Bintik Matahari", Range(0, 1)) = 0.55
         _Faculae ("Kekuatan Fakula", Range(0, 1)) = 0.5
     }
@@ -43,7 +48,7 @@ Shader "Ethrakidz/Orbitarium/SunSurface"
                 float4 _Tint;
                 float _Intensity, _LimbDarkening, _Contrast;
                 float4 _ColorDark, _ColorBright, _LimbColor;
-                float _GranScale, _GranMix, _BoilSpeed, _Spots, _Faculae;
+                float _GranScale, _GranMix, _BoilSpeed, _Flow, _FlowSpeed, _Spots, _Faculae;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
@@ -81,13 +86,35 @@ Shader "Ethrakidz/Orbitarium/SunSurface"
                 float texT = saturate((lum - 0.25) / 0.6);
 
                 // --- Granulasi mendidih: sel terang dengan celah gelap ---
-                float3 gp = d * _GranScale;
+                // Aliran: arus besar yang berputar pelan membelokkan semua pola di atasnya.
+                float ft = _Time.y * _FlowSpeed;
+                float3 swirl = 0;
+                float lanes = 0, cells = 0.5;
+                UNITY_BRANCH if (_Flow > 0.0)
+                {
+                    swirl.x = OrbNoise3(d * 4.0 + float3(0.0, ft * 0.5, 3.7)) - 0.5;
+                    swirl.y = OrbNoise3(d * 4.0 + float3(ft * 0.45, 9.2, 0.0)) - 0.5;
+                    swirl.z = low ? swirl.x : OrbNoise3(d * 4.0 + float3(5.1, 0.0, -ft * 0.4)) - 0.5;
+                    float3 fp = d * 12.0 + swirl * 4.5;
+                    float n1 = OrbNoise3(fp + float3(ft, 0.0, -ft * 0.6));
+                    float n2 = low ? n1 : OrbNoise3(fp * 2.1 + swirl * 2.0 + float3(-ft * 1.3, ft, 7.0));
+                    cells = n1 * 0.55 + n2 * 0.45;
+                    lanes = 1.0 - abs(2.0 * cells - 1.0);      // urat terang di antara sel
+                    lanes = smoothstep(0.8, 1.0, lanes);
+                }
+                float3 gp = d * _GranScale + swirl * (_GranScale * 0.16 * _Flow);
                 float g = OrbNoise3(gp + float3(t, -0.7 * t, 0.4 * t));
                 if (!low) g = g * 0.65 + 0.35 * OrbNoise3(gp * 2.3 + float3(-0.6 * t, 0.9 * t, 13.1));
                 g = smoothstep(0.22, 0.78, g);
                 float pat = lerp(texT, g, _GranMix);
                 pat = lerp(0.6, pat, _Contrast);
                 float3 c = lerp(_ColorDark.rgb, _ColorBright.rgb, pat);
+                // Suhu plasma: merah-jingga (mendingin, turun) → jingga → kuning → putih panas (baru naik).
+                float heat = saturate(smoothstep(0.2, 0.8, cells) * 0.5 + (g - 0.5) * 0.42 + lanes * 0.2 + (texT - 0.5) * 0.15 + 0.17);
+                float3 hot = lerp(float3(0.72, 0.2, 0.025), float3(0.97, 0.44, 0.07), smoothstep(0.0, 0.35, heat));
+                hot = lerp(hot, float3(1.0, 0.68, 0.2), smoothstep(0.3, 0.65, heat));
+                hot = lerp(hot, float3(1.05, 0.93, 0.62), smoothstep(0.62, 1.0, heat));
+                c = lerp(c, hot, _Flow);
 
                 // --- Limb darkening berwarna ---
                 float mu = saturate(dot(normalize(i.normalWS), normalize(GetWorldSpaceViewDir(i.positionWS))));

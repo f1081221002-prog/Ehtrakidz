@@ -73,6 +73,7 @@ namespace Ethrakidz.Orbitarium
         public IReadOnlyList<BodyInfo> Bodies => bodies;
         public BodyInfo Current => bodyIndex >= 0 ? bodies[bodyIndex] : null;
         public Tab CurrentTab { get; private set; }
+        /// <summary>Null selama belum ada satelit yang dipilih.</summary>
         public string SelectedSatelliteId { get; private set; }
         public string CurrentTrivia => triviaText.text;
 
@@ -160,6 +161,7 @@ namespace Ethrakidz.Orbitarium
             if (tab != Tab.Satellites && satelliteFocused)
             {
                 satelliteFocused = false;
+                ClearSatellite();
                 BodySelected?.Invoke(Current.bodyId);
             }
         }
@@ -205,14 +207,22 @@ namespace Ethrakidz.Orbitarium
                 rect.anchoredPosition = new Vector2((i - (count - 1) * 0.5f) * (size.x + satelliteSpacing) * scale, 0f);
                 satelliteButtons[i].Show(body.satellites[i]);
             }
-            HighlightSatellite(0);
+            ClearSatellite();
+        }
+
+        /// <summary>Belum ada satelit yang dipilih: tidak ada tombol yang bercahaya dan panel bawah kosong.</summary>
+        private void ClearSatellite()
+        {
+            SelectedSatelliteId = null;
+            foreach (var b in satelliteButtons) b.SetSelected(false, false);
+            satellitePanel.Clear();
         }
 
         private void HighlightSatellite(int slot)
         {
             var satellite = Current.satellites[slot];
             SelectedSatelliteId = satellite.satelliteId;
-            for (int i = 0; i < satelliteButtons.Count; i++) satelliteButtons[i].SetSelected(i == slot);
+            for (int i = 0; i < satelliteButtons.Count; i++) satelliteButtons[i].SetSelected(i == slot, i != slot);
             satellitePanel.Show(satellite);
         }
 

@@ -10,11 +10,15 @@ namespace Ethrakidz.Orbitarium
 {
     /// <summary>
     /// Kamera orbit untuk sentuh (Input System) dan mouse:
-    /// 1 jari / klik kiri = putar 360° seperti Google Earth (permukaan mengikuti arah jari), pinch / scroll = zoom, 2 jari / klik kanan = geser (pan),
+    /// 1 jari / klik kiri = putar 360° seperti Google Earth (permukaan mengikuti arah jari), pinch / scroll = zoom,
+    /// 2 jari / klik kanan = geser (hanya di tampilan penuh; objek yang dipilih terkunci di tengah supaya selalu berputar di tempat),
     /// ketuk / klik planet = fokus. Sentuhan yang dimulai di atas UI tidak menggerakkan kamera.
     /// Saat objek dipilih, kamera diarahkan ke sisi siangnya lalu DIAM terhadap ruang (hanya ikut berpindah bersama objek),
     /// sehingga putaran objek terlihat. Kamera tidak boleh ikut arah Matahari: di waktu cepat lajunya hampir sama dengan
     /// putaran Bumi yang ditampilkan, jadi Bumi tampak tidak berputar.
+    /// Pindah dari satu objek ke objek lain = langsung loncat, tanpa kamera terbang (membuat pusing).
+    /// Objek yang dipilih selalu diletakkan di titik nol dunia (seluruh tata surya digeser): ribuan unit dari titik nol,
+    /// ketelitian angka float terlalu kasar untuk benda kecil, dan komet tampak bergetar.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DefaultExecutionOrder(100)]
@@ -69,6 +73,7 @@ namespace Ethrakidz.Orbitarium
         private Camera cam;
         private PlanetBody[] planets = Array.Empty<PlanetBody>();
         private Transform sun;
+        private Transform world;            // induk seluruh tata surya
         private SunBody sunBody;
 
         // Status yang diinginkan (input) dan status tampil (dihaluskan).
@@ -90,6 +95,7 @@ namespace Ethrakidz.Orbitarium
         [SerializeField] private float focusTransitionSeconds = 0.8f;
         private Vector3 transitionFrom;
         private float transitionT = 1f;     // 0..1; 1 = pivot menempel tepat di target
+        private bool jump;                  // pindah antarobjek: langsung di posisi akhir
 
         private readonly HashSet<int> uiTouches = new HashSet<int>();
         private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
@@ -127,6 +133,7 @@ namespace Ethrakidz.Orbitarium
             Array.Sort(planets, (a, b) => a.Data.orderFromSun.CompareTo(b.Data.orderFromSun));
             sunBody = FindAnyObjectByType<SunBody>();
             sun = sunBody != null ? sunBody.transform : null;
+            world = sun != null ? sun.parent : null;
             satellites = FindObjectsByType<SatelliteBody>(FindObjectsInactive.Exclude);
             belt = FindAnyObjectByType<AsteroidBelt>();
             foreach (var p in planets) if (p.Data.bodyId == "Ceres") beltFocus = p;
@@ -263,6 +270,8 @@ namespace Ethrakidz.Orbitarium
         /// <summary>Lompat langsung ke posisi yang diinginkan (tanpa transisi).</summary>
         public void SnapImmediately()
         {
+            jump = false;
+            KeepTargetAtOrigin();
             AimAtDaySide();
             curYaw = yaw; curPitch = pitch; curDistance = distance;
             curPivot = DesiredPivot();
@@ -297,6 +306,7 @@ namespace Ethrakidz.Orbitarium
         {
             if (belt == null || cam == null) return false;
             var ray = cam.ScreenPointToRay(screenPos);
+            ray.origin -= WorldCenter;
             if (Mathf.Abs(ray.direction.y) < 1e-4f) return false;
             float t = -ray.origin.y / ray.direction.y;
             if (t <= 0f) return false;
@@ -339,8 +349,33 @@ namespace Ethrakidz.Orbitarium
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
         }
 
+        private Vector3 WorldCenter => world != null ? world.position : Vector3.zero;
+
+        /// <summary>Geser seluruh tata surya sehingga objek yang dipilih tepat di titik nol (tanpa objek: Matahari di titik nol).</summary>
+        public void KeepTargetAtOrigin()
+        {
+            if (world == null) return;
+            bool moved = false;
+            for (int i = 0; i < 2; i++)   // langkah kedua menghapus sisa pembulatan langkah pertama
+            {
+                Vector3 shift = target != null ? -target.position : -world.position;
+                if (shift == Vector3.zero) break;
+                world.position += shift;
+                curPivot += shift;
+                transitionFrom += shift;
+                moved = true;
+            }
+            if (moved && sunBody != null) sunBody.Republish();
+        }
+
         private void LateUpdate()
         {
+            KeepTargetAtOrigin();
+            if (jump)
+            {
+                SnapImmediately();
+                return;
+            }
             float k = 1f - Mathf.Exp(-smoothing * Time.unscaledDeltaTime);
             AimAtDaySide();
             // Usapan diikuti hampir langsung; perpindahan fokus tetap halus.
@@ -504,6 +539,7 @@ namespace Ethrakidz.Orbitarium
 
         private void Pan(Vector2 deltaPixels)
         {
+            if (target != null) return;
             // Geser sebanding jarak agar terasa sama di semua zoom.
             float unitsPerPixel = 2f * curDistance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Max(1, Screen.height);
             pivotOffset -= (transform.right * deltaPixels.x + transform.up * deltaPixels.y) * unitsPerPixel;
@@ -528,6 +564,7 @@ namespace Ethrakidz.Orbitarium
             if (sunBody != null) sunBody.SetLightTarget(focus is SatelliteBody moon ? moon.Parent : focus as PlanetBody);
             SatelliteBody.FocusedTransform = t;   // satelit/planet induk yang difokus selalu tampil
             if (target == t) return;
+            jump = target != null && t != null;
             target = t;
             transitionFrom = curPivot;
             transitionT = 0f;
@@ -537,7 +574,7 @@ namespace Ethrakidz.Orbitarium
         // Batas zoom terdekat: satelit sangat kecil (Phobos) tetap bisa didekati.
         private float MinDistanceNow() => target != null ? Mathf.Max(Mathf.Min(minDistance, targetRadius * 3f), targetRadius * 1.6f) : minDistance;
 
-        private Vector3 DesiredPivot() => (target != null ? target.position : Vector3.zero) + pivotOffset;
+        private Vector3 DesiredPivot() => (target != null ? target.position : WorldCenter) + pivotOffset;
 
         /// <summary>Sekali per fokus, setelah posisi objek diperbarui: ubah yaw dari "terhadap Matahari" menjadi arah dunia.</summary>
         private void AimAtDaySide()
