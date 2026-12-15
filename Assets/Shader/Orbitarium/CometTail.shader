@@ -1,15 +1,18 @@
-// Ekor komet (ion atau debu) sebagai pita billboard. Mesh hanya berisi uv (t sepanjang ekor, sisi ±1);
-// posisi dihitung di vertex shader: P(t) = inti + L·(arah·t + lengkung·k·t²). Lebar minimum dalam piksel
-// agar ekor tetap tampak dari jauh. Additive HDR (ikut bloom di Medium/High).
+// Ekor komet (ion atau debu) sebagai VOLUME 3D, bukan pita datar: mesh hanya kotak pembungkus, dan tiap piksel menjumlahkan
+// kepadatan gas/debu di sepanjang garis pandang. Karena itu ekor utuh dari semua arah: tidak terlipat, terpotong, atau tampak pipih,
+// termasuk saat dilihat sejajar ekor atau kamera berada di dalamnya.
+// Bentuk: garis tengah P(a) = inti + L·(arah·a + lengkung·k·a²), tebalnya berkurang seperti lonceng (Gauss) dan melebar ke ujung.
+// Pola (filamen, guratan) dihitung sekali per piksel di titik pusat kepadatan, jadi biaya tetap ringan. Additive HDR.
 // Data per komet lewat MaterialPropertyBlock (CometTail.cs). _ColorHead.a: 0 = ekor ion, 1 = ekor debu.
-// Ekor ion: filamen & gumpalan plasma mengalir keluar. Ekor debu: kipas lebar, striae, butiran debu (Tinggi).
-// Kecerahan dikompres agar warna tidak jadi putih polos. Low (ORBITARIUM_TIER_LOW): tanpa pola prosedural.
+// Low (ORBITARIUM_TIER_LOW): langkah lebih sedikit, tanpa pola.
 Shader "Ethrakidz/Orbitarium/CometTail"
 {
     Properties
     {
         _Streaks ("Kekuatan Guratan (ekor ion)", Range(0, 1)) = 0.65
         _StreakSpeed ("Kecepatan Guratan", Range(0, 2)) = 0.35
+        _DustFlatness ("Tebal Ekor Debu terhadap Lebarnya", Range(0.2, 1)) = 0.55
+        _DustBrightness ("Terang Ekor Debu", Range(0, 2)) = 1
         [HideInInspector] _TailAxis ("Arah (xyz) + panjang (w)", Vector) = (1, 0, 0, 1)
         [HideInInspector] _TailBend ("Arah lengkung (xyz) + kekuatan (w)", Vector) = (0, 0, 0, 0)
         [HideInInspector] _TailShape ("Lebar pangkal, lebar ujung, lebar min px, intensitas", Vector) = (0.1, 0.5, 3, 1)
@@ -25,7 +28,7 @@ Shader "Ethrakidz/Orbitarium/CometTail"
             Tags { "LightMode"="UniversalForward" }
             Blend One One
             ZWrite Off
-            Cull Off
+            Cull Front   // sisi dalam kotak: tetap tergambar saat kamera berada di dalam ekor
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -35,150 +38,124 @@ Shader "Ethrakidz/Orbitarium/CometTail"
             #include "OrbitariumNoise.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                float _Streaks, _StreakSpeed;
+                float _Streaks, _StreakSpeed, _DustFlatness, _DustBrightness;
                 float4 _TailAxis, _TailBend, _TailShape, _ColorHead, _ColorTip;
             CBUFFER_END
 
-            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
+            #if defined(ORBITARIUM_TIER_LOW)
+                #define STEPS 10
+            #else
+                #define STEPS 18
+            #endif
+            #define HEAD 0.16          // pangkal membulat seperti kubah di depan inti, bukan terpotong rata
+            #define REACH 2.2          // batas lonceng: di luar 2,2 × lebar kepadatannya nol
+
+            struct Attributes { float4 positionOS : POSITION; };
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
-                float2 uv : TEXCOORD0;      // t, sisi
-                float dim : TEXCOORD1;      // peredupan bila pita dilebarkan ke lebar minimum
-                float2 sq : TEXCOORD2;      // (sisi·lebar, lebar): s = sq.x/sq.y — interpolasi trapesium tanpa belang diagonal
+                float3 positionWS : TEXCOORD0;
+                nointerpolation float4 size : TEXCOORD1;   // setengah lebar pangkal & ujung, tebal : lebar, peredupan (satuan: panjang ekor)
             };
 
-            // Titik sumbu ekor P(t) (dunia).
-            float3 TailPoint(float3 c, float t)
+            // Sumbu ekor: A = sepanjang ekor, L = arah lengkung, B = tegak lurus keduanya.
+            void Frame(out float3 A, out float3 L, out float3 B)
             {
-                return c + _TailAxis.w * (_TailAxis.xyz * t + _TailBend.xyz * _TailBend.w * t * t);
-            }
-
-            // Posisi layar (y = 1 setinggi layar, x dikoreksi rasio); ok = false bila di belakang kamera.
-            float2 ScreenOf(float3 w, inout bool ok)
-            {
-                float4 h = TransformWorldToHClip(w);
-                ok = ok && h.w > 1e-4;
-                return h.xy / max(h.w, 1e-4) * float2(_ScreenParams.x / _ScreenParams.y, 1.0);
+                A = _TailAxis.xyz;
+                L = _TailBend.xyz;
+                if (dot(L, L) < 1e-4) L = cross(A, abs(A.y) < 0.9 ? float3(0, 1, 0) : float3(1, 0, 0));
+                L = normalize(L - A * dot(L, A));
+                B = cross(A, L);
             }
 
             Varyings vert (Attributes v)
             {
                 Varyings o;
-                float t = v.uv.x;
-                float side = v.uv.y;
+                float3 A, L, B;
+                Frame(A, L, B);
                 float3 c = TransformObjectToWorld(float3(0, 0, 0));
-                float3 axis = _TailAxis.xyz;
-                float len = _TailAxis.w;
-                float3 bend = _TailBend.xyz * _TailBend.w;
-                float3 p = c + len * (axis * t + bend * t * t);
-                float3 tangent = normalize(axis + bend * (2.0 * t) + 1e-5);
-                float3 toCam = normalize(_WorldSpaceCameraPos - p);
-                float3 sideDir = cross(tangent, toCam);
-                float sl = length(sideDir);
-                sideDir = sl > 1e-4 ? sideDir / sl : normalize(cross(tangent, float3(0, 1, 0.001)));
-                // Arah sisi dikunci searah acuan dari inti → pita tidak terpuntir (sisi tidak berbalik antar-titik).
-                float3 refSide = cross(normalize(axis + bend + 1e-5), normalize(_WorldSpaceCameraPos - c));
-                sideDir *= dot(sideDir, refSide) < 0.0 ? -1.0 : 1.0;
+                float len = max(_TailAxis.w, 1e-5);
+                float pixel = length(_WorldSpaceCameraPos - c) * 2.0 / (UNITY_MATRIX_P[1][1] * 1080.0);   // 1 piksel (layar 1080p) di inti
+                float tip = max(_TailShape.y, _TailShape.z * pixel);
+                float w1 = 0.5 * tip / len;
+                float w0 = max(0.5 * max(_TailShape.x, _TailShape.z * pixel * 0.5) / len, w1 * 0.3);
+                float thin = _ColorHead.a > 0.5 ? _DustFlatness : 1.0;
+                o.size = float4(w0, w1, thin, max(0.45, sqrt(saturate(_TailShape.y / tip))));
 
-                // Melebar ke ujung; pangkal meruncing dari koma (tidak langsung lebar → tidak tampak terpotong).
-                float w = lerp(_TailShape.x, _TailShape.y, sqrt(t)) * sqrt(saturate(t / 0.12));
-                float dist = length(_WorldSpaceCameraPos - p);
-                float pixel = dist * 2.0 / (UNITY_MATRIX_P[1][1] * 1080.0);   // ukuran 1 piksel (layar 1080p) di jarak ini
-                float wEff = max(w, _TailShape.z * pixel);
-                o.dim = sqrt(saturate(w / max(wEff, 1e-6)));                   // energi dibagi ke lebar yang lebih besar
-                o.dim = max(o.dim, 0.45);
-                // Pita billboard rusak bila kamera melihat SEJAJAR ekor (sl → 0: sisi pita berbalik-balik → kipas
-                // garis) atau berada DI DALAM ekor (lebar ≳ jarak kamera). Bagian itu dipudarkan, bukan digambar patah.
-                o.dim *= smoothstep(0.08, 0.4, sl) * smoothstep(0.6, 2.5, dist / max(wEff, 1e-6));
-                // Bagian pita di samping/belakang kamera terproyeksi menyebar (kipas garis) → dipudarkan.
-                float depth = dot(p - _WorldSpaceCameraPos, -UNITY_MATRIX_V[2].xyz);
-                o.dim *= smoothstep(0.15, 0.5, depth / max(dist, 1e-6));
-                // Lipatan: bila proyeksi sumbu ekor di layar melengkung lebih tajam daripada setengah lebar pita
-                // (lengkung ekor debu menghadap kamera), sisi dalam pita diam sementara sisi luar menyapu →
-                // segitiga bertumpuk seperti kipas garis. Bagian itu dipudarkan.
-                {
-                    bool ok = true;
-                    const float dt = 0.02;
-                    float2 s0 = ScreenOf(TailPoint(c, t - dt), ok);
-                    float2 s1 = ScreenOf(p, ok);
-                    float2 s2 = ScreenOf(TailPoint(c, t + dt), ok);
-                    float2 sw = ScreenOf(p + sideDir * wEff * 0.5, ok);
-                    float2 vel = (s2 - s0) / (2.0 * dt);
-                    float2 acc = (s2 - 2.0 * s1 + s0) / (dt * dt);
-                    float sp = length(vel);
-                    float radius = sp * sp * sp / max(abs(vel.x * acc.y - vel.y * acc.x), 1e-6);
-                    float halfW = length(sw - s1);
-                    o.dim *= ok ? smoothstep(1.0, 2.4, radius / max(halfW, 1e-6)) : 0.0;
-                }
-                p += sideDir * side * wEff * 0.5;
-                o.positionCS = TransformWorldToHClip(p);
-                o.uv = float2(t, side);
-                o.sq = float2(side * wEff, wEff);
+                float k = _TailBend.w, r = REACH * w1;
+                float3 q = v.positionOS.xyz;   // 0..1
+                float3 local = float3(lerp(-0.03, 1.0, q.x), lerp(-r, k + r, q.y), lerp(-r * thin, r * thin, q.z));
+                o.positionWS = c + len * (A * local.x + L * local.y + B * local.z);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
                 return o;
             }
 
             float4 frag (Varyings i) : SV_Target
             {
-                float t = i.uv.x;
-                float s = clamp(i.sq.x / max(i.sq.y, 1e-6), -1.0, 1.0);
+                float3 A, L, B;
+                Frame(A, L, B);
+                float3 c = TransformObjectToWorld(float3(0, 0, 0));
+                float inv = 1.0 / max(_TailAxis.w, 1e-5);
+                float3 ray = normalize(i.positionWS - _WorldSpaceCameraPos);
+                float3 eye = (_WorldSpaceCameraPos - c) * inv;
+                float3 ro = float3(dot(eye, A), dot(eye, L), dot(eye, B));
+                float3 rd = float3(dot(ray, A), dot(ray, L), dot(ray, B));
+                float w0 = i.size.x, w1 = i.size.y, thin = i.size.z, k = _TailBend.w;
                 bool dust = _ColorHead.a > 0.5;
-                float time = _Time.y * _StreakSpeed;
-                float along = smoothstep(0.0, 0.08, t) * pow(saturate(1.0 - t), dust ? 1.6 : 1.2);
-                // Jendela tepi: kecerahan tepat 0 di pinggir pita (s = ±1) → tidak ada garis tepi lurus.
-                float edge = 1.0 - s * s;
-                edge *= edge;
-                float v;
 
-                if (!dust)
+                // Bagian garis pandang yang berada di dalam kotak pembungkus.
+                float r = REACH * w1;
+                float3 safe = abs(rd) < 1e-6 ? 1e-6 : rd;
+                float3 e0 = (float3(-0.03, -r, -r * thin) - ro) / safe;
+                float3 e1 = (float3(1.0, k + r, r * thin) - ro) / safe;
+                float3 lo = min(e0, e1), hi = max(e0, e1);
+                float from = max(0.0, max(lo.x, max(lo.y, lo.z)));
+                float to = min(hi.x, min(hi.y, hi.z));
+                if (to <= from) return 0;
+
+                float ds = (to - from) / STEPS, sum = 0.0;
+                float3 mean = 0.0;             // (a, samping, tebal) rata-rata tertimbang kepadatan
+                [loop] for (int n = 0; n < STEPS; n++)
                 {
-                    // EKOR ION: plasma kebiruan, lurus, sempit; filamen tipis yang mengalir MENJAUHI inti
-                    // (didorong angin surya), dengan gumpalan plasma yang bergerak keluar.
-                    float across = exp(-s * s * 7.0);
-                    float pattern = 1.0;
-                    #if !defined(ORBITARIUM_TIER_LOW)
-                        float fil = OrbNoise3(float3(s * 5.5, t * 2.2 - time * 1.6, 3.1));
-                        fil = fil * 0.6 + 0.4 * OrbNoise3(float3(s * 13.0, t * 5.0 - time * 2.4, 8.7));
-                        float strands = smoothstep(0.35, 0.85, fil);
-                        float knots = smoothstep(0.62, 0.9, OrbNoise3(float3(s * 2.0, t * 9.0 - time * 4.0, 1.7)));
-                        pattern = lerp(1.0, 0.25 + 1.5 * strands + 0.9 * knots, _Streaks * smoothstep(0.02, 0.2, t));
-                        across = lerp(across, exp(-s * s * 3.0), 0.35 * strands);   // filamen melebar sedikit
-                    #endif
-                    v = across * edge * along * pattern;
+                    float3 p = ro + rd * (from + (n + 0.5) * ds);
+                    float a = saturate(p.x);
+                    float w = lerp(w0, w1, sqrt(a));
+                    float2 d = float2(p.y - k * a * a, p.z / thin) / w;
+                    float q = dot(d, d);
+                    float fade = 1.0 - a;
+                    float density = max(0.0, exp(-q) - 0.0079) * smoothstep(-0.03, 0.05, p.x - HEAD * q * (w * w) / (w1 * w1)) * fade * (dust ? sqrt(fade) : 1.0) / (w * thin);
+                    sum += density;
+                    mean += density * float3(a, d);
                 }
-                else
-                {
-                    // EKOR DEBU: debu dipantulkan cahaya Matahari, kipas lebar putih-keemasan, tepi lembut,
-                    // guratan (striae) miring dan butiran debu yang hanyut keluar.
-                    float spread = lerp(4.5, 1.8, saturate(t * 1.4));          // makin lebar ke ujung
-                    float across = exp(-s * s * spread);
-                    float pattern = 1.0;
-                    #if !defined(ORBITARIUM_TIER_LOW)
-                        // Anti-aliasing: pola dipudarkan bila selnya lebih kecil dari ±2 piksel di layar (ekor yang
-                        // tampak memendek/menghadap kamera) — tanpa ini butiran & guratan jadi moiré "kipas garis".
-                        float2 dS = fwidth(float2(s, t));
-                        float st = OrbNoise3(float3(t * 14.0 + s * 2.5, s * 0.8, 5.0 + time * 0.15));
-                        float stAA = saturate(1.0 - 4.0 * max(dS.y * 14.0, dS.x * 2.5));
-                        pattern = 0.88 + 0.18 * smoothstep(0.2, 0.9, st) * stAA;   // striae halus (bukan sisir/garis tegas)
-                        #if defined(ORBITARIUM_TIER_HIGH)
-                            // Butiran debu: titik kecil yang bergerak keluar sepanjang ekor.
-                            float2 g = float2(s * 18.0, t * 140.0 - time * 6.0);
-                            float2 cell = floor(g);
-                            float h = OrbHash13(float3(cell, 11.0));
-                            float grain = step(0.93, h) * smoothstep(0.38, 0.0, length(frac(g) - 0.5));
-                            float grAA = saturate(1.0 - 3.0 * max(dS.x * 18.0, dS.y * 140.0));
-                            pattern += grain * 1.6 * (1.0 - t) * grAA;
-                        #endif
-                    #endif
-                    v = across * edge * along * pattern * 0.55;   // debu lebar & tipis: jangan menutupi ekor ion
-                }
+                if (sum <= 0.0) return 0;
+                mean /= sum;
+                float v = sum * ds * 0.5642;   // 1/√π: dilihat dari samping, tengah ekor = 1
+                float t = mean.x;
+                float2 s = mean.yz;
+
+                #if !defined(ORBITARIUM_TIER_LOW)
+                    float time = _Time.y * _StreakSpeed;
+                    if (!dust)
+                    {
+                        // Filamen plasma yang mengalir MENJAUHI inti (didorong angin surya), dengan gumpalan yang bergerak keluar.
+                        float fil = 0.6 * OrbNoise3(float3(s * 4.0, t * 2.2 - time * 1.6)) + 0.4 * OrbNoise3(float3(s * 9.0 + 8.7, t * 5.0 - time * 2.4));
+                        float strands = smoothstep(0.3, 0.85, fil);
+                        float knots = smoothstep(0.6, 0.95, OrbNoise3(float3(s * 1.5 + 3.1, t * 9.0 - time * 4.0)));
+                        v *= lerp(1.0, 0.45 + 1.2 * strands + 0.6 * knots, _Streaks * smoothstep(0.02, 0.2, t));
+                    }
+                    else
+                    {
+                        // Debu: awan halus yang hanyut pelan; sengaja lembut supaya tidak tampak pecah.
+                        v *= 0.8 + 0.4 * OrbNoise3(float3(s * 1.4 + 5.0, t * 4.0 - time * 0.4));
+                    }
+                #endif
 
                 float3 col = lerp(_ColorHead.rgb, _ColorTip.rgb, saturate(t * 1.2));
-                if (dust) col *= float3(1.0, 0.88, 0.66);   // keemasan (cahaya Matahari dipantulkan debu)
-                col *= v * _TailShape.w * i.dim;
+                if (dust) col *= float3(1.0, 0.88, 0.66) * _DustBrightness;   // keemasan (cahaya Matahari dipantulkan debu)
+                col *= v * _TailShape.w * i.size.w;
                 // Kompres terang: warna biru/emas tetap terlihat (tidak jadi putih polos), HDR tersisa untuk bloom.
                 float m = max(col.r, max(col.g, col.b));
-                col *= (dust ? 0.9 : 1.3) / (1.0 + m);   // batas terang: debu ±0,9, ion ±1,3 → tetap berwarna, bloom tipis
+                col *= (dust ? 0.9 : 1.3) / (1.0 + m);
                 return float4(col, 1);
             }
             ENDHLSL

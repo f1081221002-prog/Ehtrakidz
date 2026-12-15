@@ -28,6 +28,7 @@ MonoBehaviour:
   - satelliteId: Charon
     displayName: Charon
     nameSizeOffset: 0
+    shortDescription: Satelit pendamping Pluto
     description: Satelit terbesar Pluto. Lebarnya kira-kira setengah lebar Pluto.
     portrait: {fileID: 21300000, guid: f06ad12d71693344aa500a53515e8d1f, type: 3}
     photo: {fileID: 21300000, guid: ec6e2382f95d7bb4fa837586d3c08698, type: 3}

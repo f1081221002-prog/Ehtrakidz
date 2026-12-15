@@ -28,18 +28,21 @@ MonoBehaviour:
   - satelliteId: Proteus
     displayName: Proteus
     nameSizeOffset: 0
+    shortDescription: Satelit gelap tidak bulat
     description: Tidak bulat, tetapi mirip kotak. Warnanya sangat gelap.
     portrait: {fileID: 21300000, guid: baec33a822a306041b57335ca08a6268, type: 3}
     photo: {fileID: 21300000, guid: 2f903072df90acf4abeae45b4fa40892, type: 3}
   - satelliteId: Triton
     displayName: Triton
     nameSizeOffset: 0
+    shortDescription: Satelit yang sangat dingin
     description: Satelit terbesar Neptunus. Tempat ini jauh lebih dingin daripada es!
     portrait: {fileID: 21300000, guid: cf54501438b1dcc46a06de775436f5e4, type: 3}
     photo: {fileID: 21300000, guid: 24d876ad6fcb80946a95ad6c949cec10, type: 3}
   - satelliteId: Nereid
     displayName: Nereid
     nameSizeOffset: 0
+    shortDescription: Satelit berjalur lonjong
     description: Jalurnya jauh sekali. Butuh hampir satu tahun untuk mengelilingi Neptunus!
     portrait: {fileID: 21300000, guid: 27f716561f42eae4aada1d2d3d6fbea4, type: 3}
     photo: {fileID: 21300000, guid: 6898482952c57614b9aa9ba71313fe2b, type: 3}

@@ -28,18 +28,21 @@ MonoBehaviour:
   - satelliteId: Miranda
     displayName: Miranda
     nameSizeOffset: 0
+    shortDescription: Satelit bertebing tinggi
     description: Permukaannya unik, seperti potongan puzzle yang disusun lagi.
     portrait: {fileID: 21300000, guid: 7211c71e43bfa8742b5214ecdfcb1594, type: 3}
     photo: {fileID: 21300000, guid: 68a3c91aa382fbc498965b94c0bf37dc, type: 3}
   - satelliteId: Titania
     displayName: Titania
     nameSizeOffset: 0
+    shortDescription: Satelit terbesar Uranus
     description: Satelit terbesar Uranus. Di sana ada lembah yang sangat panjang.
     portrait: {fileID: 21300000, guid: 13cd3e9a6c5ac0b4e9f68dd4576c4b47, type: 3}
     photo: {fileID: 21300000, guid: 5a5461d7da5167448b8f7620f955f87a, type: 3}
   - satelliteId: Oberon
     displayName: Oberon
     nameSizeOffset: 0
+    shortDescription: Satelit penuh kawah tua
     description: Permukaannya penuh kawah, yaitu lubang bekas tabrakan batu.
     portrait: {fileID: 21300000, guid: 582056d5e79bfe84fa2f589226acd630, type: 3}
     photo: {fileID: 21300000, guid: e56fe6314b2c01c4d8c6d4b7cff284b0, type: 3}

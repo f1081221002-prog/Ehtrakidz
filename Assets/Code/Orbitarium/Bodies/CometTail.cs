@@ -13,7 +13,8 @@ namespace Ethrakidz.Orbitarium
     /// • Ekor debu didorong tekanan radiasi yang lemah → melengkung, tertinggal di belakang arah gerak, kekuningan.
     /// • Jauh dari Matahari (> ±6 SA) tidak ada koma/ekor: yang tersisa hanya inti es-debu yang gelap.
     ///
-    /// Optimasi: 2 mesh pita kecil (dibuat sekali, posisi dihitung di vertex shader) + 1 quad koma;
+    /// Kedua ekor adalah volume 3D (dihitung di shader), jadi bentuknya utuh dari semua arah.
+    /// Optimasi: 1 kotak pembungkus kecil untuk kedua ekor (posisi dihitung di vertex shader) + 1 quad koma;
     /// per frame hanya MaterialPropertyBlock. Renderer dimatikan saat komet tidak aktif.
     /// </summary>
     [DefaultExecutionOrder(115)]   // setelah kamera orbit (100) dan mode AR (110): ukuran minimum di layar memakai posisi kamera frame ini
@@ -45,10 +46,10 @@ namespace Ethrakidz.Orbitarium
         [Header("Ukuran ekor saat perihelion (SA, nyata)")]
         [Tooltip("Halley 1910/1986: ekor ion ±0,2–0,3 SA (30–45 juta km).")]
         [SerializeField] private float ionLengthAU = 0.25f;
-        [SerializeField] private float dustLengthAU = 0.13f;
+        [SerializeField] private float dustLengthAU = 0.19f;
         [Tooltip("Lebar ekor ion di pangkal & ujung (SA).")]
         [SerializeField] private Vector2 ionWidthAU = new Vector2(0.004f, 0.022f);
-        [SerializeField] private Vector2 dustWidthAU = new Vector2(0.008f, 0.06f);
+        [SerializeField] private Vector2 dustWidthAU = new Vector2(0.006f, 0.042f);
         [Tooltip("Kelengkungan ekor debu (fraksi panjang yang tertinggal di belakang arah gerak).")]
         [SerializeField, Range(0f, 1f)] private float dustCurvature = 0.45f;
         [Tooltip("Kemiringan ekor ion dari arah anti-Matahari (aberasi, v_komet / v_angin surya ±0,1).")]
@@ -59,7 +60,7 @@ namespace Ethrakidz.Orbitarium
         [Header("Agar terlihat (tampilan, bukan fisika)")]
         [Tooltip("Panjang minimum ekor di layar (piksel 1080p) saat aktif penuh, supaya tetap terlihat dari jauh.")]
         [SerializeField] private float minTailPixels = 120f;
-        [Tooltip("Lebar minimum pita ekor di layar (piksel 1080p).")]
+        [Tooltip("Lebar minimum ekor di layar (piksel 1080p).")]
         [SerializeField] private float minWidthPixels = 4f;
         [SerializeField] private float minComaPixels = 10f;
         [SerializeField] private float brightness = 1.6f;
@@ -73,7 +74,7 @@ namespace Ethrakidz.Orbitarium
 
         private MaterialPropertyBlock block;
         private Camera cam;
-        private Mesh ribbon;
+        private Mesh box;
 
         /// <summary>Jarak asli ke Matahari (SA) pada frame terakhir.</summary>
         public double DistanceAU { get; private set; }
@@ -110,45 +111,32 @@ namespace Ethrakidz.Orbitarium
 
         private void Start()
         {
-            ribbon = BuildRibbon(48);
-            if (ionTail != null) ionTail.GetComponent<MeshFilter>().sharedMesh = ribbon;
-            if (dustTail != null) dustTail.GetComponent<MeshFilter>().sharedMesh = ribbon;
+            box = BuildBox();
+            if (ionTail != null) ionTail.GetComponent<MeshFilter>().sharedMesh = box;
+            if (dustTail != null) dustTail.GetComponent<MeshFilter>().sharedMesh = box;
             UpdateTail();
         }
 
         private void OnDestroy()
         {
-            if (ribbon == null) return;
-            if (Application.isPlaying) Destroy(ribbon); else DestroyImmediate(ribbon);
+            if (box == null) return;
+            if (Application.isPlaying) Destroy(box); else DestroyImmediate(box);
         }
 
         private void LateUpdate() => UpdateTail();
 
-        /// <summary>Pita: uv.x = t (0 kepala → 1 ujung), uv.y = sisi (−1/+1). Posisi dihitung di vertex shader.</summary>
-        private static Mesh BuildRibbon(int segments)
+        /// <summary>Kotak satuan (0..1) pembungkus ekor; vertex shader menaruhnya di sepanjang ekor.</summary>
+        private static Mesh BuildBox()
         {
-            var verts = new Vector3[(segments + 1) * 2];
-            var uv = new Vector2[verts.Length];
-            var tris = new int[segments * 6];
-            for (int i = 0; i <= segments; i++)
+            var verts = new Vector3[8];
+            for (int i = 0; i < 8; i++) verts[i] = new Vector3(i & 1, (i >> 1) & 1, i >> 2);
+            var tris = new[]
             {
-                float t = (float)i / segments;
-                t = t * t * 0.35f + t * 0.65f;   // titik lebih rapat di dekat kepala (lengkung lebih halus)
-                for (int s = 0; s < 2; s++)
-                {
-                    verts[i * 2 + s] = Vector3.zero;
-                    uv[i * 2 + s] = new Vector2(t, s == 0 ? -1f : 1f);
-                }
-            }
-            for (int i = 0, k = 0; i < segments; i++)
-            {
-                int a = i * 2, b = a + 1, c = a + 2, d = a + 3;
-                tris[k++] = a; tris[k++] = c; tris[k++] = b;
-                tris[k++] = b; tris[k++] = c; tris[k++] = d;
-            }
-            var m = new Mesh { name = "CometTailRibbon", hideFlags = HideFlags.DontSave, vertices = verts, uv = uv, triangles = tris };
-            m.bounds = new Bounds(Vector3.zero, Vector3.one * 2f);
-            return m;
+                0, 2, 1, 1, 2, 3,   4, 5, 6, 5, 7, 6,   // z = 0, z = 1
+                0, 1, 4, 1, 5, 4,   2, 6, 3, 3, 6, 7,   // y = 0, y = 1
+                0, 4, 2, 2, 4, 6,   1, 3, 5, 3, 7, 5,   // x = 0, x = 1
+            };
+            return new Mesh { name = "CometTailBox", hideFlags = HideFlags.DontSave, vertices = verts, triangles = tris };
         }
 
         private static float Smooth(float from, float to, float x)
@@ -227,11 +215,11 @@ namespace Ethrakidz.Orbitarium
             float intensity = brightness * Mathf.Lerp(0.35f, 1f, size * size);
             if (tailOn)
             {
-                if (ribbon != null)
+                if (box != null)
                 {
-                    // Pita dihitung di GPU → batas manual (mesh dipakai kedua ekor; cukup untuk yang terpanjang).
+                    // Kotak dihitung di GPU → batas manual (mesh dipakai kedua ekor; cukup untuk yang terpanjang).
                     float ext = Mathf.Max(ionLen, dustLen) * 1.6f + dustWidthAU.y * unitsPerAU * 4f * Mathf.Min(stretch, 4f) + 1f;
-                    ribbon.bounds = new Bounds(Vector3.zero, Vector3.one * ext * 2f);
+                    box.bounds = new Bounds(Vector3.zero, Vector3.one * ext * 2f);
                 }
                 Push(ionTail, ionDir, ionLen, Vector3.zero, 0f,
                     new Vector4(ionWidthAU.x * unitsPerAU * Mathf.Min(stretch, 4f), ionWidthAU.y * unitsPerAU * Mathf.Min(stretch, 4f), minWidthPixels, intensity * tailAct),

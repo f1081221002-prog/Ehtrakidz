@@ -62,7 +62,8 @@ namespace Ethrakidz.Orbitarium
         private float3 shownC;
         private float baseYaw, userYaw, userPitch, viewTan = 0.5f;
         private Vector3 pitchAxis = Vector3.right;
-        private float restoreFov, lastPinch;
+        private float restoreFov;
+        private readonly PinchZoom pinch = new PinchZoom();
         private CameraClearFlags restoreClear;
         private Color restoreColor;
         private int restoreSleep;
@@ -131,7 +132,7 @@ namespace Ethrakidz.Orbitarium
             tracker = null;
             userYaw = userPitch = 0f;
             radius = floatingRadius;
-            floatingPlaced = false; lastPinch = 0f;
+            floatingPlaced = false; pinch.Reset();
             shownR = float3x3.identity; shownC = 0f;
             basePoint = new float3(0, 0, floatingDistance);
             FaceDaySide();
@@ -358,13 +359,11 @@ namespace Ethrakidz.Orbitarium
             var touches = Touch.activeTouches;
             if (touches.Count >= 2)
             {
-                float pinch = (touches[0].screenPosition - touches[1].screenPosition).magnitude;
-                if (lastPinch > 0f && pinch > 1f) Zoom(pinch / lastPinch);
-                lastPinch = pinch;
+                Zoom(pinch.Update(touches[0], touches[1]));
                 dragged = true;
                 return;
             }
-            lastPinch = 0f;
+            pinch.Reset();
             if (touches.Count == 1)
             {
                 var t = touches[0];

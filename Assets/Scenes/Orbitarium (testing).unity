@@ -4357,9 +4357,9 @@ MonoBehaviour:
   tailStartAU: 3
   tailFullAU: 1.2
   ionLengthAU: 0.25
-  dustLengthAU: 0.13
+  dustLengthAU: 0.19
   ionWidthAU: {x: 0.004, y: 0.022}
-  dustWidthAU: {x: 0.008, y: 0.06}
+  dustWidthAU: {x: 0.006, y: 0.042}
   dustCurvature: 0.45
   ionAberration: 0.08
   comaRadius: 0.45

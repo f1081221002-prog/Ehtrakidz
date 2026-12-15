@@ -28,18 +28,21 @@ MonoBehaviour:
   - satelliteId: Titan
     displayName: Titan
     nameSizeOffset: 0
+    shortDescription: Satelit berkabut tebal
     description: Satelit terbesar Saturnus. Di sana ada hujan dan danau, tetapi bukan air!
     portrait: {fileID: 21300000, guid: 022b2868247f9d5439b5ad5737701b98, type: 3}
     photo: {fileID: 21300000, guid: 3cd229d47c9905344a17b1a8dc537ff2, type: 3}
   - satelliteId: Enceladus
     displayName: Enceladus
     nameSizeOffset: 0
+    shortDescription: Satelit putih berkilau
     description: Warnanya putih karena tertutup es. Bisa menyemburkan es ke luar angkasa!
     portrait: {fileID: 21300000, guid: b7ea20c43b0da21449a7552ed2c75561, type: 3}
     photo: {fileID: 21300000, guid: fcad6e9cc9f5f0d409431b78c4b9580c, type: 3}
   - satelliteId: Mimas
     displayName: Mimas
     nameSizeOffset: 0
+    shortDescription: Satelit berkawah raksasa
     description: Punya satu kawah raksasa, jadi terlihat seperti mata.
     portrait: {fileID: 21300000, guid: 1c037372f969e5d42b97fd6f6a0cc0cd, type: 3}
     photo: {fileID: 21300000, guid: d88de77a1d768224bbf8430d4f1f7a35, type: 3}

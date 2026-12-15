@@ -20,6 +20,8 @@ namespace Ethrakidz.Orbitarium
             public string displayName;
             [Tooltip("Penyesuaian ukuran huruf nama di tombol, dalam pt. Contoh: -2 untuk nama yang panjang.")]
             public float nameSizeOffset;
+            [Tooltip("Kalimat pendek di bawah judul saat satelit ini dipilih.")]
+            public string shortDescription;
             [TextArea(2, 3)] public string description;
             [Tooltip("Gambar tombol, dirender dari objek 3D Orbitarium.")]
             public Sprite portrait;

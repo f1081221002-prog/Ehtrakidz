@@ -100,8 +100,12 @@ namespace Ethrakidz.Orbitarium
         private readonly HashSet<int> uiTouches = new HashSet<int>();
         private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
         private Vector2 mouseDownPos; private float mouseDownTime; private bool mouseDragging; private bool mouseOverUiAtDown;
-        private float lastPinch;
+        private readonly PinchZoom pinch = new PinchZoom();
         private Vector2 lastMid;
+        private bool multiTouch;            // gerakan ini pernah memakai dua jari
+        private bool afterPinch;            // satu jari tersisa setelah cubitan: belum memutar sampai benar-benar digeser
+        private int restingId = -1;
+        private Vector2 restingFrom;
         private bool held;                  // pandangan sedang dipegang jari/mouse
         private Vector2 frameTurn;          // putaran (yaw, pitch) dari usapan frame ini
         private Vector2 glide;              // kecepatan putar usapan, derajat/detik
@@ -421,7 +425,12 @@ namespace Ethrakidz.Orbitarium
         private void HandleTouches()
         {
             var touches = Touch.activeTouches;
-            if (touches.Count == 0) { uiTouches.Clear(); return; }
+            if (touches.Count == 0)
+            {
+                uiTouches.Clear(); pinch.Reset();
+                multiTouch = afterPinch = false; restingId = -1;
+                return;
+            }
 
             // Sentuhan yang DIMULAI di atas UI diabaikan sampai jari diangkat.
             int active = 0; Touch t0 = default, t1 = default;
@@ -430,33 +439,39 @@ namespace Ethrakidz.Orbitarium
                 if (t.phase == UnityEngine.InputSystem.TouchPhase.Began && IsOverUI(t.screenPosition)) uiTouches.Add(t.touchId);
                 bool ended = t.phase == UnityEngine.InputSystem.TouchPhase.Ended || t.phase == UnityEngine.InputSystem.TouchPhase.Canceled;
                 if (uiTouches.Contains(t.touchId)) { if (ended) uiTouches.Remove(t.touchId); continue; }
-                if (active == 0) t0 = t; else if (active == 1) t1 = t;
-                active++;
-
-                if (ended && active == 1 && touches.Count == 1)
+                if (ended)
                 {
-                    bool isTap = (t.screenPosition - t.startScreenPosition).magnitude < tapMaxPixels * Screen.height / 1080f
+                    bool isTap = touches.Count == 1 && !multiTouch
+                                 && (t.screenPosition - t.startScreenPosition).magnitude < tapMaxPixels * Screen.height / 1080f
                                  && (t.time - t.startTime) < tapMaxSeconds;
                     if (isTap) TapAt(t.screenPosition);
+                    continue;
                 }
+                if (active == 0) t0 = t; else if (active == 1) t1 = t;
+                active++;
             }
 
+            if (active < 2) pinch.Reset();
             if (active == 1)
             {
-                held = t0.phase != UnityEngine.InputSystem.TouchPhase.Ended && t0.phase != UnityEngine.InputSystem.TouchPhase.Canceled;
+                held = true;
+                if (afterPinch)
+                {
+                    // Dua jari jarang diangkat bersamaan; jari yang tertinggal tidak boleh menyentak pandangan.
+                    if (restingId != t0.touchId) { restingId = t0.touchId; restingFrom = t0.screenPosition; }
+                    if ((t0.screenPosition - restingFrom).magnitude < 0.03f * Screen.height) return;
+                    afterPinch = false;
+                }
                 Rotate(t0.delta);
-                lastPinch = 0f;
             }
             else if (active >= 2)
             {
-                float pinch = (t0.screenPosition - t1.screenPosition).magnitude;
+                multiTouch = afterPinch = true; restingId = -1;
                 Vector2 mid = (t0.screenPosition + t1.screenPosition) * 0.5f;
-                if (lastPinch > 0f && pinch > 1f)
-                {
-                    Zoom(lastPinch / pinch);
-                    Pan(mid - lastMid);
-                }
-                lastPinch = pinch; lastMid = mid;
+                float spread = pinch.Update(t0, t1);
+                if (spread != 1f) ZoomToSurface(1f / spread);
+                if (pinch.Steady) Pan(mid - lastMid);
+                lastMid = mid;
                 glide = Vector2.zero;
             }
         }
@@ -490,7 +505,7 @@ namespace Ethrakidz.Orbitarium
                 TapAt(pos);
 
             float wheel = mouse.scroll.ReadValue().y;
-            if (Mathf.Abs(wheel) > 0.01f && !IsOverUI(pos)) Zoom(Mathf.Exp(-wheel * wheelZoomSpeed * (Mathf.Abs(wheel) < 10f ? 120f : 1f)));
+            if (Mathf.Abs(wheel) > 0.01f && !IsOverUI(pos)) ZoomToSurface(Mathf.Exp(-wheel * wheelZoomSpeed * (Mathf.Abs(wheel) < 10f ? 120f : 1f)));
         }
 
         /// <summary>
@@ -511,6 +526,13 @@ namespace Ethrakidz.Orbitarium
 
         /// <summary>Kalikan jarak kamera (kurang dari 1 = mendekat).</summary>
         public void Zoom(float distanceFactor) => distance *= distanceFactor;
+
+        /// <summary>Zoom jari/scroll: yang dikalikan jarak ke permukaan, bukan ke pusat, supaya tetap halus saat objek sudah sangat dekat.</summary>
+        private void ZoomToSurface(float factor)
+        {
+            float inside = target != null ? Mathf.Min(targetRadius * 0.9f, distance * 0.9f) : 0f;
+            distance = Mathf.Clamp(inside + (distance - inside) * factor, MinDistanceNow(), maxDistance);
+        }
 
         private void Turn(Vector2 degrees)
         {

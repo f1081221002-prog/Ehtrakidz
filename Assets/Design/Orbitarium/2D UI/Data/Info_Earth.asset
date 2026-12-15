@@ -28,6 +28,7 @@ MonoBehaviour:
   - satelliteId: Moon
     displayName: Bulan
     nameSizeOffset: 0
+    shortDescription: Satelit alami milik Bumi
     description: Bulan yang kita lihat di malam hari. Manusia pernah berjalan di sana!
     portrait: {fileID: 21300000, guid: d9316f6fe783e5b43ae1138efaf31517, type: 3}
     photo: {fileID: 21300000, guid: 0022927d70129d24d84d8721c62c7e3a, type: 3}

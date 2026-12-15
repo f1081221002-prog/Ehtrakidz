@@ -112,7 +112,7 @@ namespace Ethrakidz.Orbitarium
 
             selector.ItemClicked += id => info.ShowBody(id);
             info.BodySelected += id => MoveCamera(() => cameraController.FocusOnBody(id));
-            info.SatelliteSelected += id => MoveCamera(() => cameraController.FocusOnSatellite(id));
+            info.SatelliteSelected += id => MoveCamera(() => cameraController.FocusOnSatellite(id), true);
             backButton.onClick.AddListener(() => { if (IsArOpen) closeAr(); else ShowOverview(); });
             eyeButton.onClick.AddListener(() => SetInfoHidden(!IsInfoHidden));
 
@@ -150,10 +150,10 @@ namespace Ethrakidz.Orbitarium
         }
 
         /// <summary>UI memilih objek → kamera menuju ke sana.</summary>
-        private void MoveCamera(Action focus)
+        private void MoveCamera(Action focus, bool keepTab = false)
         {
             if (syncing) return;
-            Open();
+            Open(keepTab);
             syncing = true;
             focus();
             syncing = false;

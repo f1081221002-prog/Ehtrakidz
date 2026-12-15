@@ -136,9 +136,7 @@ namespace Ethrakidz.Orbitarium
             satelliteFocused = false;
             var body = Current;
 
-            titleText.text = body.title;
-            titleGlow.Fit(titleText);
-            shortDescriptionText.text = body.shortDescription;
+            ShowTitle(body.title, body.shortDescription);
 
             diameterCard.SetValue(body.diameter);
             revolutionCard.SetValue(body.revolution);
@@ -153,15 +151,24 @@ namespace Ethrakidz.Orbitarium
             ApplyTab(CurrentTab == Tab.Satellites && !body.HasSatellites ? Tab.Information : CurrentTab);
         }
 
+        /// <summary>Judul selalu menyebut objek yang sedang terlihat: planet, atau satelit yang dipilih.</summary>
+        private void ShowTitle(string title, string description)
+        {
+            titleText.text = title;
+            titleGlow.Fit(titleText);
+            shortDescriptionText.text = description;
+        }
+
         public void ShowTab(Tab tab)
         {
             if (tab == Tab.Satellites && !Current.HasSatellites) return;
             ApplyTab(tab);
-            // Keluar dari daftar satelit: kamera kembali ke objek induknya.
+            // Keluar dari daftar satelit: kamera dan judul kembali ke objek induknya, karena informasi dan trivia hanya tentang induk.
             if (tab != Tab.Satellites && satelliteFocused)
             {
                 satelliteFocused = false;
                 ClearSatellite();
+                ShowTitle(Current.title, Current.shortDescription);
                 BodySelected?.Invoke(Current.bodyId);
             }
         }
@@ -224,6 +231,7 @@ namespace Ethrakidz.Orbitarium
             SelectedSatelliteId = satellite.satelliteId;
             for (int i = 0; i < satelliteButtons.Count; i++) satelliteButtons[i].SetSelected(i == slot, i != slot);
             satellitePanel.Show(satellite);
+            ShowTitle(satellite.displayName, satellite.shortDescription);
         }
 
         private void SelectSatellite(int slot)

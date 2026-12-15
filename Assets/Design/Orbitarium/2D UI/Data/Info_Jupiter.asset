@@ -28,18 +28,21 @@ MonoBehaviour:
   - satelliteId: Io
     displayName: Io
     nameSizeOffset: 0
+    shortDescription: Satelit penuh gunung api
     description: Punya ratusan gunung api yang sering meletus!
     portrait: {fileID: 21300000, guid: 5e68bbcf19c8292448f1618ddfe4639d, type: 3}
     photo: {fileID: 21300000, guid: a0124a4fef2e0f348800d93cabf1e702, type: 3}
   - satelliteId: Europa
     displayName: Europa
     nameSizeOffset: 0
+    shortDescription: Satelit berlapis es
     description: Seluruh permukaannya es. Di bawahnya mungkin ada laut yang sangat luas.
     portrait: {fileID: 21300000, guid: a7022cc4909d3fc4795218f4227f620a, type: 3}
     photo: {fileID: 21300000, guid: eba7879b79c1b3d498b08f68835d0314, type: 3}
   - satelliteId: Ganymede
     displayName: Ganimede
     nameSizeOffset: -2
+    shortDescription: Satelit raksasa Jupiter
     description: Satelit paling besar di Tata Surya. Lebih besar dari planet Merkurius!
     portrait: {fileID: 21300000, guid: 182a3fe5f46bf76488c3e8ebd32e2b24, type: 3}
     photo: {fileID: 21300000, guid: c6969101ebc2e69448573021bd265f34, type: 3}

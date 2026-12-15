@@ -28,12 +28,14 @@ MonoBehaviour:
   - satelliteId: Phobos
     displayName: Phobos
     nameSizeOffset: 0
+    shortDescription: Satelit Mars yang terdekat
     description: Bentuknya mirip kentang. Sehari bisa tiga kali mengelilingi Mars!
     portrait: {fileID: 21300000, guid: 3690f9dc4f452f24ea1b7871b2343d8f, type: 3}
     photo: {fileID: 21300000, guid: 634962030f17d634b84294df20f1cce3, type: 3}
   - satelliteId: Deimos
     displayName: Deimos
     nameSizeOffset: 0
+    shortDescription: Satelit mungil milik Mars
     description: Satelit Mars yang paling kecil. Bentuknya juga tidak bulat.
     portrait: {fileID: 21300000, guid: 0f1f9030cfd1df34194d63a5758416b4, type: 3}
     photo: {fileID: 21300000, guid: f10bb4fff12537a4f9509f2b5d87650b, type: 3}
