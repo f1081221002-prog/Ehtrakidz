@@ -33,6 +33,7 @@ namespace Ethrakidz.Orbitarium
         private float displayRadius, orbitRadius;
         private Camera cam;
         private bool visible = true, orbitVisible = true;
+        private Transform seenFocus;
 
         public SatelliteData Data => data;
         public PlanetBody Parent => parent;
@@ -125,7 +126,8 @@ namespace Ethrakidz.Orbitarium
             lastDays = days;
             UpdateLag();
             UpdatePose(DisplayDays);
-            if (Time.frameCount % 5 == 0) UpdateVisibility();
+            // Pilihan berganti: langsung, supaya satelit yang baru dipilih tidak kosong beberapa gambar.
+            if (Time.frameCount % 5 == 0 || seenFocus != FocusedTransform) { seenFocus = FocusedTransform; UpdateVisibility(); }
         }
 
         /// <summary>Perlambat laju edar tampil saat waktu cepat; samakan dengan tanggal saat lajunya normal dan satelit tidak terlihat.</summary>

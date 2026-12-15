@@ -59,6 +59,7 @@ jobs:
           key: library-android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.run_id }}
           restore-keys: |
             library-android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-
+            library-android-
 
       # Kunci uji yang sama dipakai terus, supaya APK baru bisa dipasang menimpa yang lama.
       - name: Simpanan kunci uji
@@ -108,7 +109,11 @@ jobs:
           key: library-android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.run_id }}
 
       - name: Ukuran APK
-        run: find build -name '*.apk' -printf '[BUILD] APK final %f %s byte\n'
+        run: |
+          find build -name '*.apk' -printf '[BUILD] APK final %f %s byte\n'
+          apk=$(find build -name '*.apk' | head -1)
+          echo "[BUILD] pustaka ARCore: $(unzip -l "$apk" | grep -oiE 'lib/[^ ]*(arcore|arpresto)[^ ]*' | sort | tr '\n' ' ')"
+          sudo find Library/Bee -name AndroidManifest.xml -exec grep -hoE '<[^>]*(com\.google\.ar\.core"|camera\.ar|permission\.CAMERA)[^>]*>' {} + | sort -u | sed 's/^/[BUILD] manifest: /' || true
 
       - name: Unggah APK
         uses: actions/upload-artifact@v7

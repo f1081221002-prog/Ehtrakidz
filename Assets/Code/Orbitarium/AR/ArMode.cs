@@ -10,9 +10,11 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 namespace Ethrakidz.Orbitarium
 {
     /// <summary>
-    /// Mode AR tanpa SDK (jalan di semua HP berkamera): objek yang sedang dibuka melayang di depan pengguna,
-    /// di atas gambar kamera HP, dan tetap di tempatnya saat HP menoleh. Satu tombol: Muat ulang (taruh lagi di depan pengguna).
-    /// Objeknya adalah objek Orbitarium yang sama (bukan salinan). Yang digerakkan adalah kamera utama, menurut <see cref="ArPoseTracker"/>.
+    /// Mode AR: objek yang sedang dibuka melayang di depan pengguna, di atas gambar kamera HP, dan tetap di tempatnya saat HP bergerak.
+    /// Satu tombol: Muat ulang (taruh lagi di depan pengguna). Dua pelacak, dipilih sendiri saat AR dibuka:
+    /// - HP yang mendukung SDK (<see cref="ArSdkTracking"/>, ARCore): objek bisa dikelilingi.
+    /// - HP lain: pelacak buatan sendiri (<see cref="ArPoseTracker"/>), hanya arah HP yang dilacak.
+    /// Objeknya adalah objek Orbitarium yang sama (bukan salinan). Yang digerakkan adalah kamera utama.
     /// </summary>
     [DefaultExecutionOrder(110)]   // setelah planet, satelit, dan kamera orbit
     public class ArMode : MonoBehaviour
@@ -23,6 +25,8 @@ namespace Ethrakidz.Orbitarium
         [SerializeField] private OrbitCameraController cameraController;
         [SerializeField] private OrbitariumView view;
         [SerializeField] private ArCameraSource source;
+        [Tooltip("Pelacak SDK (ARCore). Kosong = selalu memakai pelacak sendiri.")]
+        [SerializeField] private ArSdkTracking sdk;
         [Tooltip("Penjaga latar Bima Sakti; dimatikan selama AR karena latarnya gambar kamera.")]
         [SerializeField] private OrbitariumBackground skyBackground;
         [Tooltip("Material shader ArCameraBackground.")]
@@ -50,6 +54,7 @@ namespace Ethrakidz.Orbitarium
         private Mesh quad;
         private Material material;
 
+        private bool usingSdk;                        // false = pelacak sendiri
         private bool floatingPlaced;
         private float radius;                         // radius objek (termasuk cincin) di dunia AR
         private float3 basePoint;                     // pusat objek
@@ -65,12 +70,14 @@ namespace Ethrakidz.Orbitarium
         private Vector2 pressPosition;
 
         public bool IsOpen { get; private set; }
-        public bool IsTracking => tracker != null && tracker.HasAnchor && tracker.LostFrames == 0;
+        public bool IsTracking => usingSdk ? floatingPlaced && sdk.Tracking : tracker != null && tracker.HasAnchor && tracker.LostFrames == 0;
+        public bool UsesSdk => usingSdk;
         public float Radius => radius;
         public string Hint => hintBox.activeSelf ? hintText.text : "";
         public Button OpenButton => openButton;
         public Button ResetButton => resetButton;
         public ArCameraSource Source { get => source; set => source = value; }
+        public ArSdkTracking Sdk { get => sdk; set => sdk = value; }
 
         private void Awake()
         {
@@ -89,6 +96,9 @@ namespace Ethrakidz.Orbitarium
         private void StopDevices()
         {
             IsOpen = false;
+            Application.onBeforeRender -= FollowSdkBeforeRender;
+            if (usingSdk) sdk.End();
+            usingSdk = false;
             source.Close();
             sensors.Disable();
             EnhancedTouchSupport.Disable();
@@ -125,9 +135,20 @@ namespace Ethrakidz.Orbitarium
             shownR = float3x3.identity; shownC = 0f;
             basePoint = new float3(0, 0, floatingDistance);
             FaceDaySide();
+            SetHint(null);
+            usingSdk = sdk != null;
+            if (usingSdk)
+            {
+                sdk.Begin(cam);
+                Application.onBeforeRender += FollowSdkBeforeRender;
+            }
+            else StartOwnTracking();
+        }
+
+        private void StartOwnTracking()
+        {
             sensors.Enable();
             source.Open();
-            SetHint(null);
         }
 
         public void Close()
@@ -187,16 +208,56 @@ namespace Ethrakidz.Orbitarium
         }
 
         private static Vector3 ToUnity(float3 v) => new Vector3(v.x, -v.y, v.z);   // pelacak: y ke bawah
+        private static float3 FromUnity(Vector3 v) => new float3(v.x, -v.y, v.z);
 
         // ---------------- Tiap frame ----------------
 
         private void Update()
         {
             if (!IsOpen) return;
+            if (usingSdk) { UpdateSdk(); return; }
             sensors.Update(Time.unscaledDeltaTime);
             if (source.Problem != null) { SetHint(source.Problem); return; }
             if (source.TryGetFrame()) OnFrame();
             if (tracker != null) HandleInput();
+        }
+
+        private void UpdateSdk()
+        {
+            if (sdk.Problem != null) { SetHint(sdk.Problem); return; }
+            if (sdk.State == ArSdkState.Unavailable)
+            {
+                // HP tidak mendukung: mulai lagi dari awal dengan pelacak sendiri.
+                Application.onBeforeRender -= FollowSdkBeforeRender;
+                sdk.End();
+                usingSdk = floatingPlaced = false;
+                SetHint(null);
+                StartOwnTracking();
+                return;
+            }
+            if (sdk.State != ArSdkState.Running) return;
+            SetHint(sdk.Hint);
+            HandleInput();
+        }
+
+        private void FollowSdk()
+        {
+            if (sdk.State != ArSdkState.Running || !sdk.TryGetPose(out Vector3 position, out Quaternion rotation)) return;
+            shownC = FromUnity(position);
+            shownR = new float3x3(FromUnity(rotation * Vector3.right), FromUnity(rotation * Vector3.down), FromUnity(rotation * Vector3.forward));
+            if (floatingPlaced) return;
+            // Selama posisi HP belum dikenali, objek ikut di tengah layar.
+            basePoint = shownC + math.mul(shownR, new float3(0, 0, floatingDistance));
+            FaceDaySide();
+            floatingPlaced = sdk.Tracking;
+        }
+
+        /// <summary>Posisi HP terbaru tersedia tepat sebelum menggambar; tanpa ini objek tertinggal satu gambar dari latar kamera.</summary>
+        private void FollowSdkBeforeRender()
+        {
+            if (!IsOpen || !usingSdk || cameraController.Target == null) return;
+            FollowSdk();
+            MoveCamera();
         }
 
         private void OnFrame()
@@ -227,9 +288,10 @@ namespace Ethrakidz.Orbitarium
             var target = cameraController.Target;
             if (target == null) { Close(); return; }
             cameraController.KeepTargetAtOrigin();   // kamera orbit sedang mati; tanpa ini objek menjauh dari titik 0 dan bergetar
-            ShowBackground();
+            if (usingSdk) FollowSdk();
+            else ShowBackground();
 
-            if (tracker != null)
+            if (!usingSdk && tracker != null)
             {
                 // Haluskan getaran kecil tanpa menunda gerakan besar.
                 float gap = ArPoseTracker.AngleDeg(shownR, tracker.Rotation) + 60f * math.length(tracker.Position - shownC);
@@ -239,13 +301,20 @@ namespace Ethrakidz.Orbitarium
                     math.lerp(shownR.c0, tracker.Rotation.c0, k), math.lerp(shownR.c1, tracker.Rotation.c1, k), math.lerp(shownR.c2, tracker.Rotation.c2, k)));
             }
 
+            MoveCamera();
+        }
+
+        private void MoveCamera()
+        {
+            var target = cameraController.Target;
             float scale = cameraController.TargetExtent / radius;   // satuan AR → satuan Orbitarium
             Quaternion turn = Quaternion.AngleAxis(baseYaw + userYaw, Vector3.up) * Quaternion.AngleAxis(userPitch, pitchAxis);
             Vector3 offset = turn * ToUnity(shownC - basePoint) * scale;
             cam.transform.SetPositionAndRotation(target.position + offset, turn * Quaternion.LookRotation(ToUnity(shownR.c2), ToUnity(-shownR.c1)));
+            cam.nearClipPlane = Mathf.Clamp(offset.magnitude * 0.01f, 0.01f, 5f);
+            if (usingSdk && sdk.State == ArSdkState.Running) return;   // proyeksinya diatur SDK sesuai kamera HP
             cam.ResetProjectionMatrix();   // kamera orbit memakai proyeksi geser
             cam.fieldOfView = 2f * Mathf.Atan(viewTan) * Mathf.Rad2Deg;
-            cam.nearClipPlane = Mathf.Clamp(offset.magnitude * 0.01f, 0.01f, 5f);
         }
 
         private void ShowBackground()
