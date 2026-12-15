@@ -1,6 +1,8 @@
 // Sabuk asteroid: posisi tiap asteroid dihitung di GPU dari elemen orbitnya (persamaan Kepler, 3 iterasi Newton).
 // UV0 = (a_tampil, e, M0, n rad/hari), UV1 = (i, Ω, ω, laju putar rad/s), UV2 = (radius tampil, seed sumbu).
 // _OrbitariumDays (global) = hari sejak J2000 dari SimulationClock. Ukuran minimum di layar agar sabuk terlihat dari jauh.
+// Permukaan batu: segi (normal dari turunan layar, tanpa menambah verteks) + cahaya regolit Lommel–Seeliger.
+// Warna verteks = jenis spektral (S batuan kemerahan, C karbon gelap, M logam) dari AsteroidBelt.cs.
 Shader "Ethrakidz/Orbitarium/AsteroidBelt"
 {
     Properties
@@ -9,6 +11,8 @@ Shader "Ethrakidz/Orbitarium/AsteroidBelt"
         _Ambient ("Cahaya Sisi Malam", Range(0, 0.4)) = 0.08
         _MinPixels ("Ukuran Minimum (px 1080p)", Float) = 1.3
         _MaxScale ("Pembesaran Maksimum", Float) = 120
+        _Facet ("Permukaan Bersegi", Range(0, 1)) = 0.7
+        _LunarLambert ("Regolit: Lommel–Seeliger (0 = Lambert)", Range(0, 1)) = 0.9
     }
     SubShader
     {
@@ -27,6 +31,7 @@ Shader "Ethrakidz/Orbitarium/AsteroidBelt"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Tint;
                 float _Ambient, _MinPixels, _MaxScale;
+                float _Facet, _LunarLambert;
             CBUFFER_END
 
             struct Attributes
@@ -96,8 +101,23 @@ Shader "Ethrakidz/Orbitarium/AsteroidBelt"
             float4 frag (Varyings i) : SV_Target
             {
                 float3 N = normalize(i.normalWS);
+                // Segi batuan: normal datar per segitiga dari turunan posisi di layar (arahnya disamakan dengan normal halus).
+                float3 nF = cross(ddy(i.positionWS), ddx(i.positionWS));
+                float lenF = length(nF);
+                if (lenF > 1e-12)
+                {
+                    nF /= lenF;
+                    if (dot(nF, N) < 0.0) nF = -nF;
+                    N = normalize(lerp(N, nF, _Facet));
+                }
                 float3 L = normalize(_OrbitariumSunPosition.xyz - i.positionWS);
-                float diff = saturate(dot(N, L) * 0.85 + 0.15);
+                float3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
+                float ndl = dot(N, L);
+                float lam = saturate(ndl * 0.85 + 0.15);
+                // Lommel–Seeliger (regolit gelap): terang lebih rata, tepi tidak menggelap seperti bola plastik.
+                float mu0 = saturate(ndl), mu = saturate(dot(N, V));
+                float ls = saturate(min(2.0 * mu0 / max(mu0 + mu, 0.05), 1.3) * 0.85 + 0.15 * saturate(ndl + 1.0));
+                float diff = lerp(lam, ls, _LunarLambert);
                 return float4(i.color.rgb * _Tint.rgb * (diff + _Ambient), 1);
             }
             ENDHLSL

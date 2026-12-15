@@ -10,7 +10,8 @@ namespace Ethrakidz.Orbitarium
     /// - orbit Kepler tiap asteroid dihitung di GPU (vertex shader AsteroidBelt) dari elemen orbit yang disimpan di UV,
     ///   sehingga CPU tidak menghitung posisi apa pun per frame dan tidak ada alokasi memori per frame;
     /// - jumlah yang digambar mengikuti tingkat grafis (rentang index submesh, tanpa membuat mesh baru);
-    /// - sebaran a mengikuti DeMeo & Carry (2014) dengan celah Kirkwood (resonansi 3:1, 5:2, 7:3, 2:1 dengan Jupiter).
+    /// - sebaran a mengikuti DeMeo & Carry (2014) dengan celah Kirkwood (resonansi 3:1, 5:2, 7:3, 2:1 dengan Jupiter);
+    /// - warna menurut jenis spektral (S batuan di sabuk dalam, C karbon di sabuk luar, M logam), lihat TypeColor.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public class AsteroidBelt : MonoBehaviour
@@ -91,11 +92,30 @@ namespace Ethrakidz.Orbitarium
         private static float Rayleigh(System.Random r, float sigma) =>
             sigma * Mathf.Sqrt(-2f * Mathf.Log(Mathf.Max(1e-6f, 1f - (float)r.NextDouble())));
 
+        /// <summary>
+        /// Warna menurut jenis spektral (DeMeo &amp; Carry 2014, Nature 505:629): tipe S (batuan silikat, kemerahan)
+        /// dominan di sabuk dalam, tipe C (karbon, gelap) dominan di sabuk luar, tipe M (logam) sedikit.
+        /// Peluang S: ±0,8 di 2,2 SA turun ke 0,15 di ≥ 3,0 SA (pendekatan sederhana).
+        /// </summary>
+        private static Color32 TypeColor(float aAU, System.Random rt, float shade)
+        {
+            float pS = 0.15f + 0.65f * Mathf.Clamp01((3.0f - aAU) / 0.8f);
+            const float pM = 0.06f;
+            double x = rt.NextDouble();
+            Color c = x < pM ? new Color(0.60f, 0.61f, 0.64f)          // M: logam, abu netral
+                    : x < pM + pS ? new Color(0.70f, 0.58f, 0.46f)     // S: batuan, kecokelatan-merah
+                    : new Color(0.40f, 0.39f, 0.38f);                  // C: karbon, gelap
+            c *= shade;
+            return new Color32((byte)Mathf.Clamp(c.r * 255f, 0f, 255f), (byte)Mathf.Clamp(c.g * 255f, 0f, 255f),
+                               (byte)Mathf.Clamp(c.b * 255f, 0f, 255f), 255);
+        }
+
         public void Build()
         {
             if (settings == null) return;
             totalCount = Mathf.Max(settings.asteroidCountHigh, Mathf.Max(settings.asteroidCountMedium, settings.asteroidCountLow));
             var r = new System.Random(seed);
+            var rType = new System.Random(seed ^ 0x51A7);   // terpisah: jenis spektral tidak menggeser urutan acak orbit
 
             // Ikosahedron dasar (12 titik, 20 segitiga).
             float p = (1f + Mathf.Sqrt(5f)) * 0.5f;
@@ -137,13 +157,20 @@ namespace Ethrakidz.Orbitarium
                 float spin = Mathf.Lerp(0.2f, 1.6f, (float)r.NextDouble()) * (r.NextDouble() < 0.5 ? -1f : 1f);
                 float axisSeed = (float)r.NextDouble() * 1000f;
                 var stretch = new Vector3(Mathf.Lerp(0.7f, 1.4f, (float)r.NextDouble()), Mathf.Lerp(0.6f, 1.0f, (float)r.NextDouble()), Mathf.Lerp(0.7f, 1.2f, (float)r.NextDouble()));
-                byte g = (byte)Mathf.Lerp(95, 175, (float)r.NextDouble());
-                var col = new Color32((byte)Mathf.Min(255, g + 12), g, (byte)Mathf.Max(0, g - 14), 255);   // abu kecokelatan
+                float shade = Mathf.Lerp(0.85f, 1.12f, (float)r.NextDouble());   // urutan acak sama seperti versi lama → posisi tidak berubah
+                var col = TypeColor(a, rType, shade);
+                // Satu penyok besar (bekas tumbukan / sisi pipih) agar tidak tampak seperti dadu ikosahedron;
+                // diambil dari RNG jenis (rType) supaya urutan acak orbit tidak bergeser. Tanpa vertex tambahan.
+                var dent = new Vector3((float)rType.NextDouble() * 2f - 1f, (float)rType.NextDouble() * 2f - 1f, (float)rType.NextDouble() * 2f - 1f);
+                dent = dent.sqrMagnitude > 1e-4f ? dent.normalized : Vector3.up;
+                float dentDepth = Mathf.Lerp(0.15f, 0.4f, (float)rType.NextDouble());
 
                 int baseV = verts.Count;
                 for (int v = 0; v < VertsPerRock; v++)
                 {
-                    float bump = Mathf.Lerp(0.8f, 1.15f, (float)r.NextDouble());
+                    float bump = Mathf.Lerp(0.72f, 1.18f, (float)r.NextDouble());
+                    float dd = Vector3.Dot(ico[v], dent);
+                    if (dd > 0.45f) bump *= 1f - dentDepth * (dd - 0.45f) / 0.55f;
                     Vector3 pv = Vector3.Scale(ico[v], stretch) * bump;
                     verts.Add(pv);
                     normals.Add(Vector3.Scale(ico[v], new Vector3(1f / stretch.x, 1f / stretch.y, 1f / stretch.z)).normalized);

@@ -170,7 +170,7 @@ namespace Live2D.Cubism.Framework.MotionFade
 
                 if (!isExistInstanceId)
                 {
-                    instanceId = unchecked((int)animationClip.GetEntityId().GetRawData());
+                    instanceId = CubismUnityEditorUtility.GetMotionInstanceId(animationClip);
                 }
 
                 var motionName = Path.GetFileName(motions[i].File);
@@ -229,7 +229,7 @@ namespace Live2D.Cubism.Framework.MotionFade
 
             if (!isExistInstanceId)
             {
-                instanceId = unchecked((int)animationClip.GetEntityId().GetRawData());
+                instanceId = CubismUnityEditorUtility.GetMotionInstanceId(animationClip);
             }
 
 
@@ -238,6 +238,12 @@ namespace Live2D.Cubism.Framework.MotionFade
 
             for (var i = 0; i < fadeMotions.CubismFadeMotionObjects.Length; i++)
             {
+                // [Ethrakidz] Lewati rujukan kosong (file fade yang sudah tidak ada) agar impor motion tidak crash.
+                if (fadeMotions.CubismFadeMotionObjects[i] == null)
+                {
+                    continue;
+                }
+
                 if (Path.GetFileName(fadeMotions.CubismFadeMotionObjects[i].MotionName) != motionName)
                 {
                     continue;

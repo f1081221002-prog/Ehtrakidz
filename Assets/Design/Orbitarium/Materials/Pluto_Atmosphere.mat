@@ -25,12 +25,15 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _Forward: 2
     - _InnerFalloff: 4
     - _NightSide: 0.04
     - _OuterSoftness: 1.6
     - _ShellScale: 1.05
-    - _Strength: 0.4
+    - _Strength: 0.8
+    - _Sunset: 0
     m_Colors:
     - _AtmoColor: {r: 0.45, g: 0.62, b: 1, a: 1}
+    - _SunsetColor: {r: 1, g: 0.42, b: 0.14, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

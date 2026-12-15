@@ -16,7 +16,7 @@ namespace Ethrakidz.Orbitarium
     /// Optimasi: 2 mesh pita kecil (dibuat sekali, posisi dihitung di vertex shader) + 1 quad koma;
     /// per frame hanya MaterialPropertyBlock. Renderer dimatikan saat komet tidak aktif.
     /// </summary>
-    [DefaultExecutionOrder(50)]   // setelah PlanetBody (posisi komet sudah diperbarui)
+    [DefaultExecutionOrder(115)]   // setelah kamera orbit (100) dan mode AR (110): ukuran minimum di layar memakai posisi kamera frame ini
     public class CometTail : MonoBehaviour
     {
         private static readonly int AxisId = Shader.PropertyToID("_TailAxis");

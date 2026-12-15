@@ -1,0 +1,146 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cf2d51cbc7c49e47b024ee46e51a20a, type: 3}
+  m_Name: Info_Saturn
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.BodyInfo
+  bodyId: Saturn
+  title: Saturnus
+  shortDescription: Planet dengan cincin indah
+  portrait: {fileID: 21300000, guid: f319e0bd11fc0d14f99843307b238444, type: 3}
+  diameter: 116.464 km
+  revolution: 29 tahun
+  temperatureLabel: Suhu puncak awan
+  temperature: "-138\xB0C"
+  rotation: 11 jam
+  sunDistance: 1,4 miliar km
+  moonCount: 293
+  moonsDescription: Planet dengan satelit paling banyak!
+  satellites:
+  - satelliteId: Titan
+    displayName: Titan
+    nameSizeOffset: 0
+    description: Satelit terbesar Saturnus. Di sana ada hujan dan danau, tetapi bukan air!
+    portrait: {fileID: 21300000, guid: 022b2868247f9d5439b5ad5737701b98, type: 3}
+    photo: {fileID: 21300000, guid: 3cd229d47c9905344a17b1a8dc537ff2, type: 3}
+  - satelliteId: Enceladus
+    displayName: Enceladus
+    nameSizeOffset: 0
+    description: Warnanya putih karena tertutup es. Bisa menyemburkan es ke luar angkasa!
+    portrait: {fileID: 21300000, guid: b7ea20c43b0da21449a7552ed2c75561, type: 3}
+    photo: {fileID: 21300000, guid: fcad6e9cc9f5f0d409431b78c4b9580c, type: 3}
+  - satelliteId: Mimas
+    displayName: Mimas
+    nameSizeOffset: 0
+    description: Punya satu kawah raksasa, jadi terlihat seperti mata.
+    portrait: {fileID: 21300000, guid: 1c037372f969e5d42b97fd6f6a0cc0cd, type: 3}
+    photo: {fileID: 21300000, guid: d88de77a1d768224bbf8430d4f1f7a35, type: 3}
+  trivia:
+  - text: Saturnus terkenal karena cincinnya yang indah.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Saturnus adalah planet terbesar kedua setelah Jupiter.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Saturnus adalah planet keenam dari Matahari.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Cincin Saturnus terbuat dari potongan es dan batu.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Potongan di cincin Saturnus ada yang sekecil debu. Ada juga yang sebesar rumah!
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Ada bongkahan di cincin Saturnus yang sebesar gunung!
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Cincin Saturnus sangat lebar, tetapi tipis sekali.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Saturnus punya banyak cincin, bukan hanya satu.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Cincin Saturnus diberi nama huruf, misalnya cincin A, B, dan C.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Di antara cincin Saturnus ada celah yang kosong.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Cincin Saturnus ikut berputar mengelilingi Saturnus.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Setiap cincin Saturnus bergerak dengan kecepatan yang berbeda.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Cincin Saturnus mungkin berasal dari satelit atau komet yang hancur.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Planet lain juga punya cincin, tetapi cincin Saturnus paling indah.
+    source: https://spaceplace.nasa.gov/all-about-saturn/en/
+  - text: Orang zaman dulu mengira cincin Saturnus adalah telinga planet!
+    source: https://spaceplace.nasa.gov/all-about-saturn/en/
+  - text: Kalau 9 Bumi dijajarkan, panjangnya kira-kira sama dengan lebar Saturnus.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Kalau Bumi sebesar uang koin, Saturnus kira-kira sebesar bola voli.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Kalau ada kolam raksasa, Saturnus bisa mengapung di atas air!
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Satu hari di Saturnus hanya sekitar 11 jam.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Satu tahun di Saturnus sama dengan sekitar 29 tahun di Bumi.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Saturnus adalah planet gas. Tidak ada tanah untuk diinjak di sana.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Pesawat luar angkasa tidak bisa mendarat di Saturnus karena tidak ada tanahnya.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Warna Saturnus kuning kecokelatan.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Angin di Saturnus jauh lebih kencang daripada angin di Bumi!
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Di kutub utara Saturnus ada awan berbentuk segi enam. Unik sekali!
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Awan segi enam di Saturnus lebih lebar daripada Bumi!
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Di tengah awan segi enam Saturnus ada badai yang terus berputar.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Saturnus juga punya musim, seperti Bumi.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Cahaya Matahari butuh lebih dari satu jam untuk sampai ke Saturnus.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Saturnus bisa dilihat dari Bumi tanpa teleskop.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Untuk melihat cincin Saturnus, kita butuh teleskop.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Saturnus punya magnet, sama seperti Bumi.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Di kutub Saturnus juga ada aurora, yaitu cahaya yang indah.
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Pesawat luar angkasa bernama Cassini pernah mempelajari Saturnus.
+    source: https://spaceplace.nasa.gov/all-about-saturn/en/
+  - text: Pesawat Cassini mempelajari Saturnus selama 13 tahun!
+    source: https://science.nasa.gov/saturn/facts/
+  - text: Saturnus adalah planet dengan satelit paling banyak.
+    source: https://science.nasa.gov/saturn/moons/
+  - text: Saturnus punya 293 satelit. Banyak sekali, ya!
+    source: https://science.nasa.gov/saturn/moons/
+  - text: Satelit Saturnus ada yang sebesar planet. Ada juga yang sekecil stadion.
+    source: https://science.nasa.gov/saturn/moons/
+  - text: Titan adalah satelit terbesar Saturnus.
+    source: https://science.nasa.gov/saturn/moons/titan/facts/
+  - text: Titan lebih besar daripada planet Merkurius!
+    source: https://science.nasa.gov/saturn/moons/titan/facts/
+  - text: Titan adalah satelit yang punya udara tebal.
+    source: https://science.nasa.gov/saturn/moons/titan/facts/
+  - text: Di Titan ada hujan, sungai, dan danau. Namun, isinya bukan air!
+    source: https://science.nasa.gov/saturn/moons/titan/facts/
+  - text: Titan sangat dingin. Es di sana sekeras batu!
+    source: https://science.nasa.gov/saturn/moons/titan/facts/
+  - text: Pernah ada pesawat luar angkasa yang mendarat di Titan.
+    source: https://science.nasa.gov/saturn/moons/titan/facts/
+  - text: Enceladus berwarna putih berkilau karena tertutup es.
+    source: https://science.nasa.gov/saturn/moons/enceladus/
+  - text: Enceladus bisa menyemburkan es ke luar angkasa!
+    source: https://science.nasa.gov/saturn/moons/enceladus/
+  - text: Di bawah es Enceladus ada laut yang tersembunyi.
+    source: https://science.nasa.gov/saturn/moons/enceladus/
+  - text: Semburan es Enceladus membentuk salah satu cincin Saturnus!
+    source: https://science.nasa.gov/saturn/moons/enceladus/
+  - text: Mimas punya satu kawah raksasa, jadi terlihat seperti mata.
+    source: https://science.nasa.gov/saturn/moons/mimas/
+  - text: Planet tetangga Saturnus adalah Jupiter dan Uranus.
+    source: https://science.nasa.gov/saturn/facts/

@@ -1,0 +1,164 @@
+# Membuat APK berisi HANYA scene "Orbitarium (testing)".
+# Cara pakai: tab Actions > "APK Orbitarium" > Run workflow. APK ada di bagian Artifacts setelah selesai.
+# Perlu 2 secret (Settings > Secrets and variables > Actions): UNITY_EMAIL dan UNITY_PASSWORD (akun Unity Personal).
+# Jangan kirim UNITY_LICENSE: berkas .ulf akun Personal ditolak Unity 6 ("TimeStamp validation failed").
+name: APK Orbitarium
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['build/**']
+
+# Jalankan satu build per branch; build lama yang belum selesai dibatalkan supaya hemat kuota menit.
+concurrency:
+  group: apk-orbitarium-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    outputs:
+      sebab: ${{ steps.lisensi.outputs.sebab }}
+    steps:
+      - name: Cek lisensi Unity
+        id: lisensi
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          kurang=""
+          for n in UNITY_EMAIL UNITY_PASSWORD; do [ -n "${!n}" ] || kurang="$kurang $n"; done
+          if [ -n "$kurang" ]; then
+            echo "sebab=$kurang" >> "$GITHUB_OUTPUT"
+            echo "::error::Secret belum dipasang:$kurang (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+
+      - name: Kosongkan ruang disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift &
+          sudo docker image prune --all --force >/dev/null &
+          wait
+          df -h /
+
+      - name: Ambil proyek
+        uses: actions/checkout@v7
+
+      # Tanpa ini Unity mengimpor semua aset dari awal di setiap build.
+      # Dipulihkan di sini; disimpan sesudah build walau build gagal, supaya impor tidak diulang.
+      - name: Simpanan Library
+        id: library
+        uses: actions/cache/restore@v6
+        with:
+          path: Library
+          key: library-android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.run_id }}
+          restore-keys: |
+            library-android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-
+            library-android-
+
+      # Kunci uji yang sama dipakai terus, supaya APK baru bisa dipasang menimpa yang lama.
+      - name: Simpanan kunci uji
+        id: kunci
+        uses: actions/cache@v6
+        with:
+          path: orbitarium-uji.keystore
+          key: kunci-uji-android-v1
+
+      - name: Buat kunci uji
+        if: steps.kunci.outputs.cache-hit != 'true'
+        run: |
+          keytool -genkeypair -keystore orbitarium-uji.keystore -storepass android -keypass android -alias uji \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Uji"
+
+      - name: Build APK
+        id: build
+        uses: game-ci/unity-builder@v6.0.1
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          androidExportType: androidPackage
+          buildMethod: Ethrakidz.Orbitarium.EditorTools.OrbitariumAndroidBuild.Build
+          buildName: Orbitarium
+          versioning: None
+          androidVersionCode: ${{ github.run_number }}
+          androidKeystoreName: orbitarium-uji.keystore
+          androidKeystorePass: android
+          androidKeyaliasName: uji
+          androidKeyaliasPass: android
+          allowDirtyBuild: true
+
+      # Image Unity sudah tidak dipakai setelah build; tanpa ini disk penuh dan simpanan Library gagal dibuat.
+      - name: Kosongkan disk untuk simpanan
+        if: always()
+        run: |
+          sudo docker system prune --all --force >/dev/null || true
+          df -h /
+
+      - name: Simpan Library
+        if: always() && steps.library.outputs.cache-hit != 'true' && hashFiles('Library/ArtifactDB') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: Library
+          key: library-android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.run_id }}
+
+      - name: Ukuran APK
+        run: |
+          find build -name '*.apk' -printf '[BUILD] APK final %f %s byte\n'
+          apk=$(find build -name '*.apk' | head -1)
+          echo "[BUILD] pustaka ARCore: $(unzip -l "$apk" | grep -oiE 'lib/[^ ]*(arcore|arpresto)[^ ]*' | sort | tr '\n' ' ')"
+          sudo find Library/Bee -name AndroidManifest.xml -exec grep -hoE '<[^>]*(com\.google\.ar\.core"|camera\.ar|permission\.CAMERA)[^>]*>' {} + | sort -u | sed 's/^/[BUILD] manifest: /' || true
+
+      - name: Unggah APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: Orbitarium-APK-${{ github.run_number }}
+          path: build/**/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  # Ringkasan bisa dibaca di halaman build dan di branch "hasil-build" (isinya hanya teks, tanpa APK).
+  ringkasan:
+    name: Tulis ringkasan
+    needs: apk
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Kumpulkan hasil
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HASIL: ${{ needs.apk.result }}
+          CATATAN: ${{ needs.apk.outputs.sebab }}
+        run: |
+          mkdir hasil && cd hasil
+          run="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          job=$(gh api "$run/jobs" --jq '.jobs[] | select(.name=="Build APK") | .id')
+          gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" > ../log.txt || true
+          {
+            echo "# APK Orbitarium, build ke-$GITHUB_RUN_NUMBER: $HASIL"
+            echo
+            echo "- Waktu: $(TZ=Asia/Pontianak date '+%Y-%m-%d %H:%M') WIB"
+            echo "- Commit: ${GITHUB_SHA::8} ($GITHUB_REF_NAME)"
+            echo "- Halaman: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            [ -z "$CATATAN" ] || echo "- Secret belum dipasang:$CATATAN"
+            echo; echo "## Langkah"; echo
+            gh api "$run/jobs" --jq '.jobs[] | select(.name=="Build APK") | .steps[] | "- \(.name): \(.conclusion) (\(((.completed_at|fromdate)-(.started_at|fromdate))) detik)"'
+            echo; echo "## Pesan penting"; echo; echo '```'
+            sed -E 's/\x1b\[[0-9;]*m//g' ../log.txt | grep -a -E '\[BUILD\]|error CS[0-9]+|##\[error\]|Exception:|Shader error|No valid Unity|Licensing method|Activation|Exit code|seat|No space' | cut -c30-330 | awk '!ada[$0]++' | head -60 || true
+            echo '```'
+          } > ringkasan.md
+          cat ringkasan.md >> "$GITHUB_STEP_SUMMARY"
+          git init -q -b hasil-build . && git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Hasil build ke-$GITHUB_RUN_NUMBER: $HASIL"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" hasil-build

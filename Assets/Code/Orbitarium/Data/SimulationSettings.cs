@@ -16,11 +16,11 @@ namespace Ethrakidz.Orbitarium
 
         [Header("Skala jarak: linear sampai Mars, dikompres di luarnya")]
         [Tooltip("Unit per SA untuk planet dalam (proporsi jarak asli, tanpa kompresi).")]
-        public float innerUnitsPerAU = 126f;
+        public float innerUnitsPerAU = 315f;
         [Tooltip("Batas zona linear (SA). Default = orbit Mars (1,524 SA).")]
         public float linearLimitAU = 1.524f;
         [Tooltip("Pangkat kompresi di luar batas linear: d = d_batas × (a / a_batas)^pangkat.")]
-        [Range(0.2f, 1f)] public float outerExponent = 0.55f;
+        [Range(0.2f, 1f)] public float outerExponent = 0.75f;
 
         [Header("Matahari (TIDAK sesuai skala)")]
         public float sunDisplayRadius = 7f;
@@ -35,17 +35,17 @@ namespace Ethrakidz.Orbitarium
         public bool startAtCurrentDate = true;
         [Tooltip("Dipakai jika startAtCurrentDate = false. Format yyyy-MM-dd (UTC).")]
         public string startDateUtc = "2026-01-01";
-        [Tooltip("Hari simulasi per detik nyata.")]
-        public float defaultDaysPerSecond = 10f;
-        public float minDaysPerSecond = 0.1f;
+        [Tooltip("Hari simulasi per detik nyata. 1/225 = satu hari (satu putaran Bumi) dalam 225 detik.")]
+        public float defaultDaysPerSecond = 1f / 225f;
+        public float minDaysPerSecond = 0.001f;
         public float maxDaysPerSecond = 365f;
         [Tooltip("1 = rasio rotasi:revolusi asli. <1 memperlambat putaran sumbu agar mudah diamati.")]
         public float rotationSpeedMultiplier = 1f;
         [Tooltip("Batas putaran sumbu yang masih bisa diikuti mata (putaran/detik nyata). Di atas batas ini " +
                  "kecepatan dikompres (pangkat spinCompressionExponent) agar tidak berkedip/stroboskop, " +
                  "namun urutan planet tercepat-terlambat tetap benar. 0 = tanpa batas.")]
-        public float maxVisualSpinTurnsPerSecond = 0.25f;
-        [Range(0.05f, 1f)] public float spinCompressionExponent = 0.25f;
+        public float maxVisualSpinTurnsPerSecond = 1f / 225f;
+        [Range(0.05f, 1f)] public float spinCompressionExponent = 0.235f;
 
         [Header("Frame rate")]
         public int targetFrameRateLow = 30;

@@ -17,20 +17,30 @@ namespace Ethrakidz.Orbitarium
         public double DaysSinceJ2000 { get; private set; }
         public float DaysPerSecond { get; private set; }
         public bool IsPaused { get; private set; }
+        /// <summary>
+        /// Kecepatan yang dipakai memajukan jam di frame ini. Tombol kecepatan ditekan SETELAH jam maju, jadi putaran harus
+        /// memakai nilai ini, bukan DaysPerSecond; kalau tidak, satu frame tercampur dua kecepatan dan benda meloncat.
+        /// </summary>
+        public float StepRate { get; private set; }
+        /// <summary>Hari simulasi yang ditambahkan jam di frame ini (0 saat berhenti).</summary>
+        public double StepDays { get; private set; }
+
+        private const float LongestStep = 0.1f;   // frame tersendat tidak membuat planet melompat jauh
 
         public event Action<bool> PauseChanged;
 
         private void Awake()
         {
-            DaysPerSecond = settings != null ? settings.defaultDaysPerSecond : 10f;
+            StepRate = DaysPerSecond = settings != null ? settings.defaultDaysPerSecond : 10f;
             DaysSinceJ2000 = InitialDays(settings);
             IsPaused = startPaused;
         }
 
         private void Update()
         {
-            if (IsPaused) return;
-            DaysSinceJ2000 += Time.deltaTime * DaysPerSecond;
+            StepRate = DaysPerSecond;
+            StepDays = IsPaused ? 0.0 : (double)Mathf.Min(Time.deltaTime, LongestStep) * DaysPerSecond;
+            DaysSinceJ2000 += StepDays;
         }
 
         public void Pause() => SetPaused(true);

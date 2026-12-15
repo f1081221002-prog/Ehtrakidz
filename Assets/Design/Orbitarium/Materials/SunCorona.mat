@@ -25,13 +25,19 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _Chromo: 1.6
     - _Extent: 3.2
-    - _Falloff: 4.5
-    - _Intensity: 1.6
+    - _Falloff: 5
+    - _Intensity: 1.4
+    - _OuterGlow: 0.35
+    - _PromSpeed: 1
+    - _Prominence: 2.5
     - _RaySpeed: 0.05
-    - _Rays: 0.45
+    - _Rays: 0.7
     - _SunRadius: 7
     m_Colors:
+    - _ChromoColor: {r: 1, g: 0.32, b: 0.14, a: 1}
     - _CoronaColor: {r: 1, g: 0.72, b: 0.38, a: 1}
+    - _PromColor: {r: 1, g: 0.3, b: 0.12, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

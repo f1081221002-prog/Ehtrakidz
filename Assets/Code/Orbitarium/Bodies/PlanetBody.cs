@@ -22,6 +22,8 @@ namespace Ethrakidz.Orbitarium
         public PlanetData Data => data;
         public SimulationClock Clock => clock;
         public Transform TiltPivot => tiltPivot;
+        /// <summary>Objek bola planet yang berputar (renderer permukaan ada di sini).</summary>
+        public Transform SpinRoot => spinRoot;
 
         // IFocusTarget
         public Transform FocusTransform => transform;
@@ -62,7 +64,7 @@ namespace Ethrakidz.Orbitarium
         private void LateUpdate()
         {
             if (clock == null || data == null) return;
-            AdvanceSpin(clock.DaysSinceJ2000, clock.DaysPerSecond);
+            AdvanceSpin(clock.DaysSinceJ2000, clock.StepRate);
             UpdatePose(clock.DaysSinceJ2000);
         }
 

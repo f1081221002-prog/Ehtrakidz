@@ -53,6 +53,21 @@ namespace Live2D.Cubism.Rendering
         public const string MaskTransform = "cubism_MaskTransform";
 
         /// <summary>
+        /// Mask UV transform shader variable name.
+        /// </summary>
+        public const string MaskUvTransform = "cubism_MaskUvTransform";
+
+        /// <summary>
+        /// Mask channel flag shader variable name.
+        /// </summary>
+        public const string ChannelFlag = "cubism_ChannelFlag";
+
+        /// <summary>
+        /// Mask region shader variable name.
+        /// </summary>
+        public const string MaskRegion = "cubism_MaskRegion";
+
+        /// <summary>
         /// Offset scale shader variable name.
         /// </summary>
         public const string OffsetScale = "_OffsetScale";
@@ -81,5 +96,25 @@ namespace Live2D.Cubism.Rendering
         /// Reversed Z shader variable name.
         /// </summary>
         public const string ReversedZ = "_ReversedZ";
+
+        /// <summary>
+        /// Source color blend factor.
+        /// </summary>
+        public const string SourceColorBlend = "_SrcColor";
+
+        /// <summary>
+        /// Destination color blend factor.
+        /// </summary>
+        public const string DestinationColorBlend = "_DstColor";
+
+        /// <summary>
+        /// Source alpha blend factor.
+        /// </summary>
+        public const string SourceAlphaBlend = "_SrcAlpha";
+
+        /// <summary>
+        /// Destination alpha blend factor.
+        /// </summary>
+        public const string DestinationAlphaBlend = "_DstAlpha";
     }
 }

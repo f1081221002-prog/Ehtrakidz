@@ -15,9 +15,9 @@ MonoBehaviour:
   earthRadiusKm: 6371
   planetRadiusBase: 0.8
   planetRadiusExponent: 0.5
-  innerUnitsPerAU: 126
+  innerUnitsPerAU: 315
   linearLimitAU: 1.524
-  outerExponent: 0.55
+  outerExponent: 0.75
   sunDisplayRadius: 7
   sunRotationPeriodDays: 25.38
   sunAxialTiltDeg: 7.25
@@ -26,12 +26,12 @@ MonoBehaviour:
   sunLightRange: 400
   startAtCurrentDate: 1
   startDateUtc: 2026-01-01
-  defaultDaysPerSecond: 10
-  minDaysPerSecond: 0.1
+  defaultDaysPerSecond: 0.0044444446
+  minDaysPerSecond: 0.001
   maxDaysPerSecond: 365
   rotationSpeedMultiplier: 1
-  maxVisualSpinTurnsPerSecond: 0.25
-  spinCompressionExponent: 0.25
+  maxVisualSpinTurnsPerSecond: 0.0044444446
+  spinCompressionExponent: 0.235
   targetFrameRateLow: 30
   targetFrameRateDefault: 60
   inclinationMultiplier: 1
@@ -46,3 +46,12 @@ MonoBehaviour:
   markerFadeStartPixels: 5
   markerFadeEndPixels: 16
   layoutVersion: 6
+  moonDistanceBase: 1.5
+  moonDistanceMultiplier: 1.2
+  moonDistanceExponent: 0.6
+  asteroidCountLow: 1500
+  asteroidCountMedium: 3000
+  asteroidCountHigh: 5000
+  beltInnerAU: 2.1
+  beltOuterAU: 3.3
+  asteroidMinPixels: 1.3

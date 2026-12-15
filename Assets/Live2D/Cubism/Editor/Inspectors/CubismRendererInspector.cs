@@ -20,6 +20,8 @@ namespace Live2D.Cubism.Editor.Inspectors
     [CustomEditor(typeof(CubismRenderer)), CanEditMultipleObjects]
     internal sealed class CubismRendererInspector : UnityEditor.Editor
     {
+        private static bool IsInitializingRenderers;
+
         #region Editor
 
         /// <summary>
@@ -31,7 +33,7 @@ namespace Live2D.Cubism.Editor.Inspectors
 
 
             // Fail silently.
-            if (renderer == null)
+            if (!renderer)
             {
                 return;
             }
@@ -40,9 +42,18 @@ namespace Live2D.Cubism.Editor.Inspectors
             {
                 var model = renderer.FindCubismModel(true);
                 var ctrl = model.GetComponent<CubismRenderController>();
-                if (!ctrl.IsInitialized)
+                if (!ctrl.IsInitialized && !IsInitializingRenderers && !EditorApplication.isPlayingOrWillChangePlaymode)
                 {
-                    ctrl.TryInitialize();
+                    IsInitializingRenderers = true;
+
+                    try
+                    {
+                        ctrl.TryInitialize();
+                    }
+                    finally
+                    {
+                        IsInitializingRenderers = false;
+                    }
                 }
             }
 
@@ -178,9 +189,21 @@ namespace Live2D.Cubism.Editor.Inspectors
             {
                 foreach (CubismRenderer cubismRenderer in targets)
                 {
+                    if (!cubismRenderer)
+                    {
+                        continue;
+                    }
+
+                    // The render path reads the displayed draw state, which is only advanced when the model is
+                    // stepped. The editor does not step the model on an Inspector change, so sync it here to
+                    // reflect blend-color / override-flag edits immediately.
+                    cubismRenderer.ApplyDisplayedBlendColorsImmediate();
+
                     EditorUtility.SetDirty(cubismRenderer);
                     EditorUtility.SetDirty(cubismRenderer.MeshRenderer);
                 }
+
+                SceneView.RepaintAll();
             }
 
 

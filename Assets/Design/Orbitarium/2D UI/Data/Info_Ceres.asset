@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cf2d51cbc7c49e47b024ee46e51a20a, type: 3}
+  m_Name: Info_Ceres
+  m_EditorClassIdentifier: Ethrakidz.Orbitarium::Ethrakidz.Orbitarium.BodyInfo
+  bodyId: Ceres
+  title: Sabuk Asteroid
+  shortDescription: Kumpulan batu antariksa
+  portrait: {fileID: 21300000, guid: 3b769bb4dcbf2d345846e9a90258021d, type: 3}
+  diameter: "\xB1 940 km (Ceres)"
+  revolution: "3\u20136 tahun"
+  temperatureLabel: Suhu permukaan
+  temperature: "-33\xB0C (siang)\n-203\xB0C (malam)"
+  rotation: 9 jam (Ceres)
+  sunDistance: "314\u2013494 juta km"
+  moonCount: 0
+  moonsDescription: 
+  satellites: []
+  trivia:
+  - text: Sabuk Asteroid terletak di antara Mars dan Jupiter.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Asteroid adalah batu yang mengelilingi Matahari.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Sabuk Asteroid adalah tempat berkumpulnya banyak sekali asteroid.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Di Sabuk Asteroid ada lebih dari satu juta batu besar!
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Asteroid adalah batu sisa saat planet-planet terbentuk.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Kalau semua asteroid digabung, beratnya masih kalah dari Bulan.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Ada asteroid yang sangat besar. Ada juga yang sekecil kerikil!
+    source: https://spaceplace.nasa.gov/asteroid/en/
+  - text: Kebanyakan asteroid tidak bulat. Bentuknya seperti batu biasa.
+    source: https://spaceplace.nasa.gov/asteroid/en/
+  - text: Tidak ada dua asteroid yang bentuknya persis sama.
+    source: https://spaceplace.nasa.gov/asteroid/en/
+  - text: Kebanyakan asteroid terbuat dari batu.
+    source: https://spaceplace.nasa.gov/asteroid/en/
+  - text: Ada asteroid yang mengandung logam, seperti besi.
+    source: https://spaceplace.nasa.gov/asteroid/en/
+  - text: Asteroid juga berputar, sama seperti planet.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Ada asteroid yang berguling-guling di luar angkasa!
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Ada asteroid yang punya satelit kecil sendiri!
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Ada asteroid yang punya dua satelit kecil.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Ada asteroid kembar. Dua batu itu saling mengelilingi!
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Batu di Sabuk Asteroid tidak bisa menjadi planet karena terus ditarik oleh Jupiter.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Banyak asteroid berwarna gelap.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Asteroid sudah sangat tua. Umurnya hampir sama dengan Matahari.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Dulu ada asteroid besar yang menabrak Bumi. Setelah itu, dinosaurus punah.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Bekas tabrakan asteroid di zaman dinosaurus ada di negara Meksiko.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Di Amerika ada lubang besar bekas jatuhnya asteroid.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Tahun 2013, sebuah asteroid meledak di langit Rusia. Banyak kaca jendela pecah!
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Pesawat luar angkasa DART pernah sengaja menabrak asteroid.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Setelah ditabrak pesawat DART, jalur asteroid itu berubah. Berhasil!
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Ilmuwan terus mengawasi asteroid yang lewat di dekat Bumi.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Ada asteroid yang namanya diambil dari nama seekor kucing!
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Asteroid yang sudah dikenal diberi nomor, seperti nomor absen.
+    source: https://science.nasa.gov/solar-system/asteroids/facts/
+  - text: Meteorit adalah batu luar angkasa yang jatuh sampai ke tanah Bumi.
+    source: https://spaceplace.nasa.gov/asteroid/en/
+  - text: Pernah ada pesawat luar angkasa yang mendarat di asteroid.
+    source: https://spaceplace.nasa.gov/asteroid/en/
+  - text: Ada pesawat luar angkasa yang mengambil debu dan batu dari asteroid.
+    source: https://spaceplace.nasa.gov/asteroid/en/
+  - text: Benda terbesar di Sabuk Asteroid bernama Ceres.
+    source: https://science.nasa.gov/dwarf-planets/ceres/facts/
+  - text: Ceres berbentuk bulat, tetapi terlalu kecil untuk disebut planet.
+    source: https://science.nasa.gov/dwarf-planets/ceres/facts/
+  - text: Ceres disebut planet katai. Katai artinya sangat kecil.
+    source: https://science.nasa.gov/dwarf-planets/ceres/facts/
+  - text: Dulu Ceres disebut asteroid. Sekarang Ceres disebut planet katai.
+    source: https://science.nasa.gov/dwarf-planets/ceres/facts/
+  - text: Ceres adalah benda pertama yang ditemukan di Sabuk Asteroid.
+    source: https://science.nasa.gov/dwarf-planets/ceres/facts/
+  - text: Satu hari di Ceres hanya sekitar 9 jam. Cepat sekali, ya!
+    source: https://science.nasa.gov/dwarf-planets/ceres/facts/
+  - text: Ceres butuh lebih dari 4 tahun untuk mengelilingi Matahari.
+    source: https://science.nasa.gov/dwarf-planets/ceres/facts/
+  - text: Cahaya Matahari butuh sekitar 22 menit untuk sampai ke Ceres.
+    source: https://science.nasa.gov/dwarf-planets/ceres/facts/
+  - text: Di dalam Ceres mungkin ada banyak es.
+    source: https://science.nasa.gov/dwarf-planets/ceres/facts/
+  - text: Kalau Bumi sebesar uang koin, Ceres hanya sebesar biji wijen!
+    source: https://science.nasa.gov/dwarf-planets/ceres/facts/
+  - text: Pesawat luar angkasa yang mengunjungi Ceres bernama Dawn.
+    source: https://science.nasa.gov/dwarf-planets/ceres/facts/
+  - text: Ceres tidak punya satelit.
+    source: https://science.nasa.gov/dwarf-planets/ceres/facts/
+  - text: Ceres tidak punya cincin.
+    source: https://science.nasa.gov/dwarf-planets/ceres/facts/
+  - text: Di Ceres ada titik-titik terang. Titik itu adalah garam!
+    source: https://en.wikipedia.org/wiki/Ceres_(dwarf_planet)
+  - text: Ceres punya satu gunung yang tinggi dan sendirian.
+    source: https://en.wikipedia.org/wiki/Ceres_(dwarf_planet)
+  - text: Vesta adalah asteroid besar yang hampir bulat.
+    source: https://science.nasa.gov/solar-system/asteroids/4-vesta/
+  - text: Di Vesta ada kawah raksasa. Lebarnya hampir selebar Vesta!
+    source: https://science.nasa.gov/solar-system/asteroids/4-vesta/
+  - text: Beberapa batu dari Vesta pernah jatuh sampai ke Bumi.
+    source: https://science.nasa.gov/solar-system/asteroids/4-vesta/
+  - text: Batu di Sabuk Asteroid butuh 3 sampai 6 tahun untuk mengelilingi Matahari.
+    source: Dokumen "profil planet.docx"

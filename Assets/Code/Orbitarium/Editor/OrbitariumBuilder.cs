@@ -15,8 +15,11 @@ namespace Ethrakidz.Orbitarium.EditorTools
     /// sehingga angka yang Anda edit di Inspector setelahnya tetap aman.
     /// Dipanggil lewat Unity CLI: unity command script eval --file (return OrbitariumBuilder.BuildStage3();).
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Unity 7 siap: statis di sini aman/di-reset sendiri (lihat README)
     public static class OrbitariumBuilder
     {
+        // Catatan Des 2026: permukaan v7 (relief LOLA/MOLA, regolit, detail dekat, bayangan relief) diterapkan lewat
+        // ApplySurfaceLookAll (script eval) TANPA menaikkan versi, agar setelan material lain tidak dikembalikan ke bawaan.
         public const int LayoutVersion = 6;
 
         public const string ScenePath = "Assets/Scenes/Orbitarium (testing).unity";
@@ -87,7 +90,7 @@ namespace Ethrakidz.Orbitarium.EditorTools
                 atmo = new Color(0.4f, 0.6f, 1.0f), atmoStrength = 0.7f, atmoScale = 1.04f,
                 ringTex = "Neptune_Ring_1k.png", ringInner = 1.65f, ringOuter = 2.60f, ringOpacity = 0.35f, ringBrightness = 0.9f },
             // Inti komet Halley: prosedural (gelap, albedo asli 0,04; dicerahkan agar tampak), relief kuat.
-            ["Halley"] = new Look { color = "Halley_Color_1k.jpg", normal = "Halley_Normal_1k.png", normalStrength = 2.0f, wrap = 0.04f },
+            ["Halley"] = new Look { color = "Halley_Color_1k.jpg", normal = "Halley_Normal_2k.png", normalStrength = 1.2f, wrap = 0.04f },
         };
 
         // ---------- Entry point ----------
@@ -106,6 +109,9 @@ namespace Ethrakidz.Orbitarium.EditorTools
             var mats = EnsureMaterials(data, settings, upgrade, log);
             var volume = EnsureVolumeProfile(log);
             var sats = EnsureSatellites(log);
+            if (upgrade) ApplyEffectDefaults(log);
+            if (upgrade) ApplySurfaceLookAll(log);
+            foreach (var kv in EnsureShapeMeshes(log)) mats.shapes[kv.Key] = kv.Value;
             mats.asteroid = EnsureMaterial(MaterialDir + "/AsteroidBelt.mat", "Ethrakidz/Orbitarium/AsteroidBelt", false, null, log);
             mats.cometTail = EnsureMaterial(MaterialDir + "/CometTail.mat", "Ethrakidz/Orbitarium/CometTail", false, null, log);
             mats.cometComa = EnsureMaterial(MaterialDir + "/CometComa.mat", "Ethrakidz/Orbitarium/CometComa", false, null, log);
@@ -122,10 +128,13 @@ namespace Ethrakidz.Orbitarium.EditorTools
 
         private static void ApplyLayoutDefaults(SimulationSettings s, StringBuilder log)
         {
-            // Skala v6: planet dalam linear (126 unit/SA = 3,5× v5, proporsi asli), di luar Mars dikompres pangkat 0,55.
+            // Skala v7 (2026-12-10, komentar dosen: masih terlalu dekat): semua jarak heliosentris ×2,5 → 315 unit/SA
+            // (v6 = 126). Planet dalam linear (proporsi asli), di luar Mars dikompres pangkat 0,75 (v6 = 0,55; dinaikkan
+            // agar jarak planet luar lebih mendekati asli: Neptunus ±14× jarak Bumi, asli 30×). Jarak satelit
+            // (dari radius induk) dan bayangan gerhana (km asli) tidak terpengaruh.
             // Ruang antarorbit lebar agar orbit tidak tampak berdempetan dan cukup untuk satelit di masa depan.
             s.planetRadiusBase = 0.8f; s.planetRadiusExponent = 0.5f;
-            s.innerUnitsPerAU = 126f; s.linearLimitAU = 1.524f; s.outerExponent = 0.55f;
+            s.innerUnitsPerAU = 315f; s.linearLimitAU = 1.524f; s.outerExponent = 0.75f;
             s.sunDisplayRadius = 7f; s.sunLightRange = 400f;
             s.orbitWidthPixels = 2.4f; s.orbitGlowPixels = 9f; s.orbitBaseAlpha = 0.55f; s.orbitGlowAlpha = 0.35f;
             s.orbitTrailLength = 0.3f; s.orbitPlanetFadeRadii = 4f;
@@ -243,16 +252,16 @@ namespace Ethrakidz.Orbitarium.EditorTools
 
         public static Mesh EnsureSphereMesh(StringBuilder log)
         {
-            string path = MeshDir + "/OrbitariumSphere_128x64.asset";
+            string path = MeshDir + "/OrbitariumSphere_256x128.asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (mesh != null) return mesh;
-            mesh = SphereMeshBuilder.Build(128, 64, "OrbitariumSphere_128x64");
+            mesh = SphereMeshBuilder.Build(256, 128, "OrbitariumSphere_256x128");
             AssetDatabase.CreateAsset(mesh, path);
             log.AppendLine("Dibuat: " + path);
             return mesh;
         }
 
-        /// <summary>Bola low-poly untuk tingkat Low (64×32 ≈ 4.096 segitiga; versi penuh 128×64 ≈ 16.384).</summary>
+        /// <summary>Bola low-poly untuk tingkat Low (64×32 ≈ 4.096 segitiga; versi penuh 256×128 ≈ 65.536).</summary>
         public static Mesh EnsureSphereMeshLow(StringBuilder log)
         {
             string path = MeshDir + "/OrbitariumSphere_64x32.asset";
@@ -338,6 +347,8 @@ namespace Ethrakidz.Orbitarium.EditorTools
             public readonly Dictionary<string, Material> atmosphere = new Dictionary<string, Material>();
             public readonly Dictionary<string, Material> ring = new Dictionary<string, Material>();
             public readonly Dictionary<string, Mesh> ringMesh = new Dictionary<string, Mesh>();
+            /// <summary>Mesh bentuk tak beraturan (penuh, low-poly) per id benda.</summary>
+            public readonly Dictionary<string, (Mesh full, Mesh low)> shapes = new Dictionary<string, (Mesh full, Mesh low)>();
             public Mesh quad;
         }
 
@@ -374,15 +385,25 @@ namespace Ethrakidz.Orbitarium.EditorTools
             m.sun = EnsureMaterial(MaterialDir + "/Sun.mat", "Ethrakidz/Orbitarium/SunSurface", upgrade, mat =>
             {
                 mat.SetTexture("_BaseMap", LoadTex("Sun", "Sun_Color_2k.jpg"));
-                mat.SetFloat("_Intensity", 2.2f);
-                mat.SetFloat("_LimbDarkening", 0.55f);
-                mat.SetColor("_ColorDark", new Color(1.0f, 0.62f, 0.22f));
-                mat.SetColor("_ColorBright", new Color(1.0f, 0.96f, 0.82f));
+                // Dijaga agar tidak terpotong putih: hanya kanal merah sedikit > 1 (granulasi/bintik tetap terlihat).
+                mat.SetColor("_Tint", Color.white);
+                mat.SetFloat("_Intensity", 1.3f);
+                mat.SetFloat("_LimbDarkening", 0.5f);
+                mat.SetFloat("_Contrast", 0.5f);
+                mat.SetColor("_ColorDark", new Color(1.0f, 0.55f, 0.16f));
+                mat.SetColor("_ColorBright", new Color(1.0f, 0.9f, 0.68f));
+                mat.SetColor("_LimbColor", new Color(1.0f, 0.45f, 0.12f));
+                mat.SetFloat("_GranScale", 34f); mat.SetFloat("_GranMix", 0.6f); mat.SetFloat("_BoilSpeed", 0.12f);
+                mat.SetFloat("_Spots", 0.55f); mat.SetFloat("_Faculae", 0.5f);
             }, log);
             m.corona = EnsureMaterial(MaterialDir + "/SunCorona.mat", "Ethrakidz/Orbitarium/SunCorona", upgrade, mat =>
             {
                 mat.SetColor("_CoronaColor", new Color(1.0f, 0.72f, 0.38f));
-                mat.SetFloat("_Intensity", 1.6f); mat.SetFloat("_Extent", 3.2f); mat.SetFloat("_Falloff", 4.5f);
+                mat.SetFloat("_Intensity", 1.4f); mat.SetFloat("_Extent", 3.2f); mat.SetFloat("_Falloff", 5f);
+                mat.SetFloat("_Rays", 0.7f); mat.SetFloat("_RaySpeed", 0.05f); mat.SetFloat("_OuterGlow", 0.35f);
+                mat.SetColor("_ChromoColor", new Color(1.0f, 0.32f, 0.14f)); mat.SetFloat("_Chromo", 1.6f);
+                mat.SetColor("_PromColor", new Color(1.0f, 0.3f, 0.12f)); mat.SetFloat("_Prominence", 2.5f);
+                mat.SetFloat("_PromSpeed", 1f);
             }, log);
             if (m.corona != null) { m.corona.SetFloat("_SunRadius", settings.sunDisplayRadius); EditorUtility.SetDirty(m.corona); }
 
@@ -417,6 +438,7 @@ namespace Ethrakidz.Orbitarium.EditorTools
                         mat.SetColor("_NightColor", new Color(1.3f, 0.92f, 0.55f));
                         mat.SetFloat("_RimStrength", 0.5f);
                     }
+                    ApplySurfaceLook(mat, id, id, null);
                 }, log);
                 m.surface[id] = surf;
                 if (data[id].surfaceMaterial != surf) { data[id].surfaceMaterial = surf; EditorUtility.SetDirty(data[id]); }
@@ -495,8 +517,9 @@ namespace Ethrakidz.Orbitarium.EditorTools
                     d.semiMajorAxisKm = r.aKm; d.eccentricity = r.e; d.inclinationDeg = r.i; d.ascendingNodeDeg = r.node;
                     d.argumentOfPeriapsisDeg = r.argPeri; d.meanAnomalyJ2000Deg = r.m0; d.orbitalPeriodDays = r.periodDays;
                     d.referencePlane = r.plane; d.orbitColor = r.orbit;
+                    d.lunarEphemeris = r.id == "Moon";
                     d.sourceNotes = "Ukuran/periode: dokumen profil planet (Archinal dkk. 2018, dkk.). Elemen orbit rata-rata: JPL SSD. " +
-                                    (r.id == "Moon" ? "Fase: elemen rata-rata J2000 (Meeus)." : "Fase awal: ilustrasi.");
+                                    (r.id == "Moon" ? "Posisi: teori Bulan Meeus bab 47 (gerhana sesuai tanggal); elemen J2000 untuk garis orbit." : "Fase awal: ilustrasi.");
                     AssetDatabase.CreateAsset(d, path);
                     log.AppendLine("Dibuat: " + path);
                 }
@@ -513,6 +536,7 @@ namespace Ethrakidz.Orbitarium.EditorTools
                         m.SetFloat("_UseNormal", 1); m.EnableKeyword("_NORMALMAP");
                         m.SetFloat("_NormalStrength", 1.5f);
                     }
+                    ApplySurfaceLook(m, r.id, "Moons", null);
                 }, log);
                 if (d.surfaceMaterial != mat) { d.surfaceMaterial = mat; EditorUtility.SetDirty(d); }
 
@@ -528,6 +552,206 @@ namespace Ethrakidz.Orbitarium.EditorTools
                 list.Add(d);
             }
             return list;
+        }
+
+        // ---------- Efek visual planet (Des 2026): awan mengalir, aurora, kabut, kilau cincin ----------
+
+        /// <summary>
+        /// Nilai efek pada material yang SUDAH ada (dipanggil saat LayoutVersion naik, atau manual lewat script eval).
+        /// Pusat bintik: diukur dari tekstur (Jupiter_Color_2k: Bintik Merah Besar u 0,365 v 0,395;
+        /// Neptune_Color_2k: Bintik Gelap u 0,557 v 0,414). Kecepatan aliran = ilustrasi (bukan skala waktu simulasi).
+        /// </summary>
+        public static void ApplyEffectDefaults(StringBuilder log)
+        {
+            void Surf(string id, System.Action<Material> f)
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>(MaterialDir + "/" + id + ".mat");
+                if (m == null) { log?.AppendLine("PERINGATAN: material " + id + " tidak ada"); return; }
+                f(m); EditorUtility.SetDirty(m);
+            }
+            void Flow(Material m, Vector4 flow, float bands, Vector4 spot)
+            {
+                m.SetFloat("_UseFlow", 1f); m.EnableKeyword("_FLOW");
+                m.SetVector("_FlowParams", flow); m.SetFloat("_FlowBands", bands); m.SetFloat("_FlowPeriod", 10f);
+                m.SetVector("_SpotParams", spot);
+            }
+            void Aurora(Material m, float strength, Color low, Color high, float oval, float width)
+            {
+                m.SetFloat("_Aurora", strength); m.SetColor("_AuroraColor", low); m.SetColor("_AuroraColor2", high);
+                m.SetFloat("_AuroraOval", oval); m.SetFloat("_AuroraWidth", width);
+            }
+            // 1. Pita awan planet gas (jet bergantian; Neptunus: angin ekuator berlawanan arah rotasi).
+            Surf("Jupiter", m => { Flow(m, new Vector4(0.0008f, 0f, 0f, 1f), 12f, new Vector4(0.365f, 0.395f, 0.035f, 0.04f));
+                Aurora(m, 0.9f, new Color(0.85f, 0.35f, 1.0f), new Color(0.35f, 0.55f, 1.0f), 15f, 3.5f); });
+            Surf("Saturn", m => { Flow(m, new Vector4(0.0005f, 0f, 0f, 1f), 10f, Vector4.zero);
+                Aurora(m, 0.6f, new Color(0.9f, 0.4f, 1.0f), new Color(0.4f, 0.5f, 1.0f), 15f, 3f); });
+            Surf("Neptune", m => Flow(m, new Vector4(0.0008f, 0f, -1f, 0.3f), 6f, new Vector4(0.557f, 0.414f, 0.04f, 0.05f)));
+            // 4. Venus: super-rotasi awan (seragam) + ekuator lebih cepat → pola "Y".
+            Surf("Venus", m => Flow(m, new Vector4(0.002f, 1f, 0.5f, 0f), 6f, Vector4.zero));
+            // 6. Aurora Bumi: oval hijau (oksigen) dengan tepi atas ungu-merah.
+            Surf("Earth", m => Aurora(m, 1.0f, new Color(0.25f, 1.0f, 0.5f), new Color(0.8f, 0.3f, 0.9f), 20f, 4f));
+
+            // 3 & 5. Atmosfer: senja Bumi, hamburan maju kabut (Pluto biru, Mars, Venus, Titan).
+            void Atmo(string path, System.Action<Material> f)
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (m == null) return;
+                f(m); EditorUtility.SetDirty(m);
+            }
+            Atmo(MaterialDir + "/Earth_Atmosphere.mat", m => { m.SetFloat("_Sunset", 1f); m.SetFloat("_Forward", 0.5f); });
+            Atmo(MaterialDir + "/Pluto_Atmosphere.mat", m => { m.SetFloat("_Strength", 0.8f); m.SetFloat("_Forward", 2.0f); });
+            // Senja di Mars justru kebiruan (debu halus menghamburkan biru ke depan).
+            Atmo(MaterialDir + "/Mars_Atmosphere.mat", m => { m.SetFloat("_Forward", 0.8f); m.SetFloat("_Sunset", 0.6f);
+                m.SetColor("_SunsetColor", new Color(0.45f, 0.65f, 1.0f)); });
+            Atmo(MaterialDir + "/Venus_Atmosphere.mat", m => m.SetFloat("_Forward", 0.6f));
+            Atmo(MaterialDir + "/Moons/Titan_Atmosphere.mat", m => m.SetFloat("_Forward", 1.5f));
+
+            // 7. Cincin Saturnus: kilau butiran es dari dekat (hamburan maju aktif di semua cincin, bawaan shader).
+            Atmo(MaterialDir + "/Saturn_Ring.mat", m => { m.SetFloat("_Sparkle", 0.8f); m.SetFloat("_SparkleScale", 150f); });
+            log?.AppendLine("Efek visual planet diterapkan (aliran awan, aurora, kabut, kilau cincin).");
+        }
+
+        // ---------- Permukaan benda padat (Des 2026, v7): relief, regolit, detail dekat, bayangan relief ----------
+
+        private class SurfaceLook
+        {
+            public string normal;              // normal map (null = biarkan yang ada)
+            public float normalStrength = 1f;
+            public float lunarLambert, opposition;
+            public float detail, detailScale = 16f;   // detail = 0 → mati
+            public string height; public float heightScale;
+        }
+
+        /// <summary>
+        /// Nilai permukaan per benda. Relief Bulan = NASA LRO LOLA, Mars = MGS MOLA (peta ketinggian asli);
+        /// satelit berkawah = relief TURUNAN dari peta warna. Pluto & Charon = peta ketinggian New Horizons (46% permukaan yang terpotret).
+        /// Io/Europa/Enceladus/Triton sengaja tanpa relief turunan
+        /// dan tanpa detail kawah (belang warnanya bukan relief; permukaannya muda dan hampir tanpa kawah).
+        /// Rentang ketinggian (× R) = (maks − min) / radius × 3 (pembesaran vertikal agar bayangan terlihat).
+        /// Lommel–Seeliger: regolit gelap ±0,9; es terang lebih Lambert (0,3); Mars 0,3 (debu + atmosfer tipis).
+        /// </summary>
+        private static Dictionary<string, SurfaceLook> SurfaceLooks() => new Dictionary<string, SurfaceLook>
+        {
+            ["Moon"] = new SurfaceLook { normal = "Moon_Normal_2k.png", lunarLambert = 0.9f, opposition = 0.3f, detail = 0.7f, detailScale = 24f,
+                                         height = "Moon_Height_2k.png", heightScale = 19152f / 1737400f * 3f },   // LOLA: −8,66 … +10,49 km
+            ["Mars"] = new SurfaceLook { normal = "Mars_Normal_2k.png", lunarLambert = 0.3f, opposition = 0.1f, detail = 0.45f, detailScale = 24f,
+                                         height = "Mars_Height_2k.png", heightScale = 29266f / 3396000f * 3f },   // MOLA: −8,12 … +21,15 km
+            ["Mercury"] = new SurfaceLook { normalStrength = 1.2f, lunarLambert = 0.9f, opposition = 0.3f, detail = 0.7f, detailScale = 24f },
+            ["Ceres"] = new SurfaceLook { normalStrength = 1.3f, lunarLambert = 0.8f, opposition = 0.25f, detail = 0.6f },
+            ["Halley"] = new SurfaceLook { normal = "Halley_Normal_2k.png", normalStrength = 1.2f, lunarLambert = 0.9f, opposition = 0.2f, detail = 0.6f, detailScale = 12f },
+            ["Pluto"] = new SurfaceLook { normal = "Pluto_Normal_2k.png", detail = 0.25f, detailScale = 24f, lunarLambert = 0.4f, opposition = 0.1f },
+            ["Phobos"] = new SurfaceLook { normal = "Phobos_Normal_2k.png", normalStrength = 1.3f, lunarLambert = 0.9f, opposition = 0.3f, detail = 0.6f, detailScale = 12f },
+            ["Deimos"] = new SurfaceLook { normal = "Deimos_Normal_2k.png", normalStrength = 1.3f, lunarLambert = 0.9f, opposition = 0.3f, detail = 0.5f, detailScale = 12f },
+            ["Mimas"] = new SurfaceLook { normal = "Mimas_Normal_1k.png", lunarLambert = 0.6f, opposition = 0.15f, detail = 0.5f },
+            ["Ganymede"] = new SurfaceLook { normal = "Ganymede_Normal_1k.png", lunarLambert = 0.6f, opposition = 0.15f, detail = 0.5f },
+            ["Charon"] = new SurfaceLook { normal = "Charon_Normal_2k.png", lunarLambert = 0.6f, opposition = 0.15f, detail = 0.5f },
+            ["Oberon"] = new SurfaceLook { normal = "Oberon_Normal_1k.png", lunarLambert = 0.6f, opposition = 0.15f, detail = 0.5f },
+            ["Titania"] = new SurfaceLook { normal = "Titania_Normal_1k.png", lunarLambert = 0.6f, opposition = 0.15f, detail = 0.5f },
+            ["Proteus"] = new SurfaceLook { normal = "Proteus_Normal_2k.png", normalStrength = 1.2f, lunarLambert = 0.8f, opposition = 0.2f, detail = 0.5f, detailScale = 12f },
+            ["Nereid"] = new SurfaceLook { normal = "Nereid_Normal_2k.png", normalStrength = 1.2f, lunarLambert = 0.8f, opposition = 0.2f, detail = 0.5f, detailScale = 12f },
+            ["Io"] = new SurfaceLook { lunarLambert = 0.6f, opposition = 0.1f },
+            ["Miranda"] = new SurfaceLook { lunarLambert = 0.6f, opposition = 0.1f },
+            ["Europa"] = new SurfaceLook { lunarLambert = 0.3f, opposition = 0.1f },
+            ["Enceladus"] = new SurfaceLook { lunarLambert = 0.3f, opposition = 0.1f },
+            ["Triton"] = new SurfaceLook { lunarLambert = 0.3f, opposition = 0.1f },
+        };
+
+        /// <summary>Terapkan nilai permukaan ke satu material (folder tekstur: id planet, atau "Moons" untuk satelit).</summary>
+        private static void ApplySurfaceLook(Material m, string id, string folder, StringBuilder log)
+        {
+            if (m == null || !SurfaceLooks().TryGetValue(id, out var s)) return;
+            if (s.normal != null)
+            {
+                var nt = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex(folder, s.normal));
+                if (nt != null)
+                {
+                    m.SetTexture("_NormalMap", nt);
+                    m.SetFloat("_UseNormal", 1f); m.EnableKeyword("_NORMALMAP");
+                    m.SetFloat("_NormalStrength", s.normalStrength);
+                }
+                else log?.AppendLine("PERINGATAN: normal map tidak ada: " + Tex(folder, s.normal));
+            }
+            else if (m.IsKeywordEnabled("_NORMALMAP")) m.SetFloat("_NormalStrength", s.normalStrength);
+            m.SetFloat("_LunarLambert", s.lunarLambert);
+            m.SetFloat("_Opposition", s.opposition);
+
+            bool hasNormal = m.IsKeywordEnabled("_NORMALMAP");
+            var detailTex = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex("Detail", "Rock_Detail_1k.png"));
+            if (s.detail > 0f && hasNormal && detailTex != null)
+            {
+                m.SetTexture("_DetailMap", detailTex);
+                m.SetFloat("_DetailScale", s.detailScale);
+                m.SetFloat("_DetailStrength", s.detail);
+                m.SetVector("_DetailFade", new Vector4(8f, 3.5f, 0f, 0f));
+                m.SetFloat("_UseDetail", 1f); m.EnableKeyword("_DETAIL");
+            }
+            else { m.SetFloat("_UseDetail", 0f); m.DisableKeyword("_DETAIL"); }
+
+            var ht = s.height != null ? AssetDatabase.LoadAssetAtPath<Texture2D>(Tex(folder, s.height)) : null;
+            if (ht != null && hasNormal)
+            {
+                m.SetTexture("_HeightMap", ht);
+                m.SetFloat("_HeightScale", s.heightScale);
+                m.SetFloat("_ShadowReach", 0.03f);
+                m.SetFloat("_TerrainShadow", 0.85f);
+                m.SetFloat("_UseTerrainShadow", 1f); m.EnableKeyword("_TERRAINSHADOW");
+            }
+            else
+            {
+                if (s.height != null) log?.AppendLine("PERINGATAN: peta ketinggian tidak ada: " + Tex(folder, s.height));
+                m.SetFloat("_UseTerrainShadow", 0f); m.DisableKeyword("_TERRAINSHADOW");
+            }
+            EditorUtility.SetDirty(m);
+        }
+
+        /// <summary>Terapkan nilai permukaan ke semua planet & satelit yang terdaftar (saat LayoutVersion naik, atau manual).</summary>
+        public static void ApplySurfaceLookAll(StringBuilder log)
+        {
+            int n = 0;
+            foreach (var id in SurfaceLooks().Keys)
+            {
+                bool planet = System.Array.IndexOf(AllPlanets, id) >= 0;
+                string path = planet ? MaterialDir + "/" + id + ".mat" : MaterialDir + "/Moons/" + id + ".mat";
+                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (m == null) { log?.AppendLine("PERINGATAN: material " + path + " tidak ada"); continue; }
+                ApplySurfaceLook(m, id, planet ? id : "Moons", log);
+                n++;
+            }
+            var belt = AssetDatabase.LoadAssetAtPath<Material>(MaterialDir + "/AsteroidBelt.mat");
+            if (belt != null) { belt.SetFloat("_Facet", 0.7f); belt.SetFloat("_LunarLambert", 0.9f); EditorUtility.SetDirty(belt); }
+            log?.AppendLine("Permukaan benda padat diterapkan: " + n + " material (relief LOLA/MOLA, regolit, detail, bayangan relief).");
+        }
+
+        /// <summary>Mesh bentuk tak beraturan (penuh 320×160 dan low 48×24); isi disegarkan tiap build mengikuti ShapeMeshBuilder.</summary>
+        public static Dictionary<string, (Mesh full, Mesh low)> EnsureShapeMeshes(StringBuilder log)
+        {
+            var dict = new Dictionary<string, (Mesh full, Mesh low)>();
+            foreach (string id in ShapeMeshBuilder.Ids)
+            {
+                string n = "Shape_" + id, radius = MeshDir + "/Radius_" + id + ".bytes";
+                var full = EnsureGeneratedMesh(MeshDir + "/" + n + ".asset", ShapeMeshBuilder.Build(radius, 320, 160, n), log);
+                var low = EnsureGeneratedMesh(MeshDir + "/" + n + "_Low.asset", ShapeMeshBuilder.Build(radius, 48, 24, n + "_Low"), log);
+                dict[id] = (full, low);
+            }
+            return dict;
+        }
+
+        private static Mesh EnsureGeneratedMesh(string path, Mesh fresh, StringBuilder log)
+        {
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh == null)
+            {
+                AssetDatabase.CreateAsset(fresh, path);
+                log.AppendLine("Dibuat: " + path);
+                return fresh;
+            }
+            mesh.Clear();
+            mesh.vertices = fresh.vertices; mesh.normals = fresh.normals; mesh.tangents = fresh.tangents; mesh.uv = fresh.uv;
+            mesh.triangles = fresh.triangles;
+            mesh.RecalculateBounds();
+            EditorUtility.SetDirty(mesh);
+            Object.DestroyImmediate(fresh);
+            return mesh;
         }
 
         public static VolumeProfile EnsureVolumeProfile(StringBuilder log)
@@ -594,13 +818,13 @@ namespace Ethrakidz.Orbitarium.EditorTools
                 var pGo = FindOrCreate(planetsRoot.transform, id);
                 var tilt = FindOrCreate(pGo.transform, "Tilt");
                 var body = FindOrCreate(tilt.transform, "Body");
-                SetupMesh(body, sphere, p.surfaceMaterial);
+                SetupMesh(body, mats.shapes.TryGetValue(id, out var pShape) ? pShape.full : sphere, p.surfaceMaterial);
 
                 if (id == "Earth" && mats.earthClouds != null)
                 {
                     var clouds = FindOrCreate(body.transform, "Clouds");
                     SetupMesh(clouds, sphere, mats.earthClouds);
-                    GetOrAdd<PlanetCloudLayer>(pGo).Configure(clock, clouds.transform);
+                    GetOrAdd<PlanetCloudLayer>(pGo).Configure(clouds.transform);
                 }
                 if (p.atmosphereMaterial != null)
                 {
@@ -654,7 +878,7 @@ namespace Ethrakidz.Orbitarium.EditorTools
                 var moonsRoot = FindOrCreate(parentBody.transform, "Moons");
                 var frame = FindOrCreate(moonsRoot.transform, sd.satelliteId);
                 var mBody = FindOrCreate(frame.transform, "Body");
-                SetupMesh(mBody, sphere, sd.surfaceMaterial);
+                SetupMesh(mBody, mats.shapes.TryGetValue(sd.satelliteId, out var sShape) ? sShape.full : sphere, sd.surfaceMaterial);
                 var rends = new List<Renderer> { mBody.GetComponent<MeshRenderer>() };
                 if (sd.atmosphereMaterial != null)
                 {
@@ -746,28 +970,47 @@ namespace Ethrakidz.Orbitarium.EditorTools
                 }
                 var applier = GetOrAdd<TierContentApplier>(root);
                 applier.Configure(switcher, optional, ringSwaps, earthBody);
+                GetOrAdd<EclipseShadowSystem>(root);   // gerhana Bumi–Bulan (ukuran asli) + transit satelit
                 var sphereFilters = new List<MeshFilter> { sunBodyGo.GetComponent<MeshFilter>() };
+                var shapeSwaps = new List<TierContentApplier.ShapeSwap>();
+                void AddBodyFilter(MeshFilter f, string bodyId)
+                {
+                    if (f == null) return;
+                    if (mats.shapes.TryGetValue(bodyId, out var shp))
+                        shapeSwaps.Add(new TierContentApplier.ShapeSwap { filter = f, fullMesh = shp.full, lowMesh = shp.low });
+                    else sphereFilters.Add(f);
+                }
                 foreach (var s in satellites)
                 {
-                    sphereFilters.Add(s.FocusTransform.GetComponent<MeshFilter>());
+                    AddBodyFilter(s.FocusTransform.GetComponent<MeshFilter>(), s.Data.satelliteId);
                     var a = s.FocusTransform.Find("Atmosphere");
                     if (a != null) sphereFilters.Add(a.GetComponent<MeshFilter>());
                 }
+                var highRes = new List<TierContentApplier.HighResSwap>();
                 foreach (var b in bodies)
                 {
                     var bt = b.transform.Find("Tilt/Body");
                     if (bt == null) continue;
-                    sphereFilters.Add(bt.GetComponent<MeshFilter>());
+                    AddBodyFilter(bt.GetComponent<MeshFilter>(), b.Data.bodyId);
                     foreach (var n in new[] { "Clouds", "Atmosphere" })
                     {
                         var c = bt.Find(n);
                         if (c != null) sphereFilters.Add(c.GetComponent<MeshFilter>());
                     }
+                    // Peta warna 4K khusus High (Solar System Scope, sama dengan peta 2K, hanya lebih tajam).
+                    if (b.Data.bodyId == "Jupiter" || b.Data.bodyId == "Saturn")
+                        highRes.Add(new TierContentApplier.HighResSwap
+                        {
+                            renderer = bt.GetComponent<MeshRenderer>(), resourcePath = "Orbitarium/" + b.Data.bodyId + "_Color_4k",
+                        });
                 }
                 applier.ConfigureSpheres(sphereFilters, sphere, EnsureSphereMeshLow(log));
-                log.AppendLine("Grafis adaptif: " + optional.Count + " objek opsional, " + ringSwaps.Count + " cincin berlapis");
+                applier.ConfigureShapes(shapeSwaps);
+                applier.ConfigureHighRes(highRes);
+                log.AppendLine("Grafis adaptif: " + optional.Count + " objek opsional, " + ringSwaps.Count + " cincin berlapis, "
+                               + shapeSwaps.Count + " bentuk tak beraturan, " + highRes.Count + " tekstur 4K tambahan");
 
-                OrbitariumUIBuilder.Build(clock, controller, bodies, satellites, graphics, log);
+                OrbitariumUIBuilder.Connect(clock, controller, bodies, graphics, GetOrAdd<BodyIsolation>(root), log);
             }
             else log.AppendLine("PERINGATAN: Main Camera tidak ditemukan");
 

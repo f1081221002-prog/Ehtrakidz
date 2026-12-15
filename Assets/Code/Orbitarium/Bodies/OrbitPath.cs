@@ -5,20 +5,24 @@ namespace Ethrakidz.Orbitarium
 {
     /// <summary>
     /// Garis orbit elips 3D sebagai pita (ribbon) dengan ketebalan konstan di layar.
-    /// Mesh berisi ±256 titik yang disebar rata pada anomali eksentrik E (eksentrisitas & inklinasi asli);
-    /// shader OrbitLine mengekstrusi pita di ruang layar, memberi pendar, ekor terang di belakang benda,
-    /// dan memudarkan garis di sekitar benda.
+    /// Mesh hanya berisi pecahan putaran dari letak benda (-0,5..0,5), paling rapat di dekat benda; shader OrbitLine menghitung
+    /// titik elipsnya RELATIF terhadap benda. Jadi garis selalu tepat melewati benda, mulus dari dekat, dan tidak bergetar
+    /// walaupun benda bergerak cepat atau berada ribuan unit dari Matahari.
     /// Sumber orbit: planet/planet katai (PlanetData, heliosentris) ATAU satelit (SatelliteBody, kerangka planet induk).
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
+    [DefaultExecutionOrder(120)]   // setelah kamera (100) dan mode AR (110): tata surya sudah di letak akhirnya
     public class OrbitPath : MonoBehaviour
     {
         private static readonly int ColorId = Shader.PropertyToID("_OrbitColor");
         private static readonly int PlanetPosId = Shader.PropertyToID("_PlanetPos");
         private static readonly int PlanetRadiusId = Shader.PropertyToID("_PlanetRadius");
-        private static readonly int PlanetUId = Shader.PropertyToID("_PlanetU");
         private static readonly int StyleId = Shader.PropertyToID("_OrbitStyle");
         private static readonly int StyleBId = Shader.PropertyToID("_OrbitStyleB");
+        private static readonly int AxisAId = Shader.PropertyToID("_OrbitA");
+        private static readonly int AxisBId = Shader.PropertyToID("_OrbitB");
+        private static readonly int AnomalyId = Shader.PropertyToID("_OrbitAnomaly");
+        private static readonly int RadialId = Shader.PropertyToID("_OrbitRadial");
 
         [SerializeField] private PlanetData data;
         [SerializeField] private SatelliteBody satellite;
@@ -30,11 +34,13 @@ namespace Ethrakidz.Orbitarium
         private MeshRenderer meshRenderer;
         private MaterialPropertyBlock block;
         private Mesh mesh;
+        private Vector3 axisA, axisB;       // sumbu elips (setengah sumbu panjang & pendek) dalam ruang lokal
 
         public PlanetData Data => data;
         public SatelliteBody Satellite => satellite;
         public Mesh RibbonMesh => mesh;
-        public float CurrentU { get; private set; }
+        /// <summary>0 = garis tidak terlihat, 1 = penuh; dipakai untuk memunculkan garis perlahan.</summary>
+        public float Fade { get; set; } = 1f;
 
         public void Configure(PlanetData planetData, SimulationSettings simulationSettings, SimulationClock simulationClock, Material material)
         {
@@ -76,19 +82,18 @@ namespace Ethrakidz.Orbitarium
             if (!Valid) return;
             if (satellite != null) satellite.ApplyStatic();
             // Orbit sangat lonjong (komet) perlu titik lebih rapat agar tikungan perihelion tetap mulus.
-            int n = Mathf.Max(32, satellite != null ? 128 : data.eccentricity > 0.5 ? 1024 : settings.orbitSegments);
+            ReadAxes();
+            int n = Mathf.Max(512, data != null && data.eccentricity > 0.5 ? 1024 : settings.orbitSegments);
             var pos = new List<Vector3>((n + 1) * 2);
-            var next = new List<Vector3>((n + 1) * 2);
             var uv = new List<Vector2>((n + 1) * 2);
             for (int i = 0; i <= n; i++)
             {
-                Vector3 p = PointAt(2.0 * System.Math.PI * i / n);
-                Vector3 q = PointAt(2.0 * System.Math.PI * (i + 1) / n);
+                float x = 2f * i / n - 1f;
+                float s = 0.5f * x * (0.1f + 0.9f * x * x);
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    pos.Add(p);
-                    next.Add(q);
-                    uv.Add(new Vector2((float)i / n, side));
+                    pos.Add(Vector3.zero);
+                    uv.Add(new Vector2(s, side));
                 }
             }
             var tris = new int[n * 6];
@@ -104,11 +109,11 @@ namespace Ethrakidz.Orbitarium
             mesh.Clear();
             mesh.SetVertices(pos);
             mesh.SetUVs(0, uv);
-            mesh.SetUVs(1, next);
             mesh.SetTriangles(tris, 0);
-            mesh.RecalculateBounds();
-            var bounds = mesh.bounds;
-            bounds.Expand(2f);
+            // Titiknya dihitung di GPU, jadi batas mesh diisi dari elipsnya.
+            var bounds = new Bounds(PointAt(0.0), Vector3.zero);
+            for (int i = 1; i < 64; i++) bounds.Encapsulate(PointAt(2.0 * System.Math.PI * i / 64));
+            bounds.Expand(2f + bounds.size.magnitude * 0.01f);
             mesh.bounds = bounds;
             GetComponent<MeshFilter>().sharedMesh = mesh;
             meshRenderer = GetComponent<MeshRenderer>();
@@ -119,11 +124,32 @@ namespace Ethrakidz.Orbitarium
             PushProperties(clock != null ? clock.DaysSinceJ2000 : SimulationClock.InitialDays(settings));
         }
 
+        /// <summary>Elips = pusat + axisA·cos E + axisB·sin E. Orbit RadialMapped (komet) disimpan dalam SA, dipetakan di shader.</summary>
+        private void ReadAxes()
+        {
+            double a, e, inc, node, peri;
+            if (satellite != null)
+            {
+                var d = satellite.Data;
+                a = satellite.OrbitDisplayRadius; e = d.eccentricity;
+                inc = d.inclinationDeg; node = d.ascendingNodeDeg; peri = d.argumentOfPeriapsisDeg;
+            }
+            else
+            {
+                a = data.distanceMode == DisplayDistanceMode.RadialMapped ? data.semiMajorAxisAU : settings.DisplaySemiMajorAxis(data);
+                e = data.eccentricity;
+                inc = data.inclinationDeg * settings.inclinationMultiplier;
+                node = data.longitudeAscendingNodeDeg; peri = data.longitudePerihelionDeg - data.longitudeAscendingNodeDeg;
+            }
+            axisA = KeplerOrbit.PositionFromElements(a, 0.0, inc, node, peri, 0.0);
+            axisB = KeplerOrbit.PositionFromElements(a * System.Math.Sqrt(1.0 - e * e), 0.0, inc, node, peri, System.Math.PI * 0.5);
+        }
+
         private void LateUpdate()
         {
             if (clock == null || !Valid) return;
             if (meshRenderer != null && !meshRenderer.enabled) return;   // disembunyikan (satelit jauh)
-            PushProperties(clock.DaysSinceJ2000);
+            PushProperties(satellite != null ? satellite.DisplayDays : clock.DaysSinceJ2000);
         }
 
         private void PushProperties(double days)
@@ -131,18 +157,21 @@ namespace Ethrakidz.Orbitarium
             if (meshRenderer == null || !Valid) return;
             block ??= new MaterialPropertyBlock();
             double E = satellite != null ? satellite.EccentricAnomalyAt(days) : KeplerOrbit.EccentricAnomalyAt(data, days);
-            double u = E / (2.0 * System.Math.PI);
-            CurrentU = (float)(u - System.Math.Floor(u));
             Vector3 body = transform.TransformPoint(PointAt(E));
             Color c = satellite != null ? satellite.Data.orbitColor : data.orbitColor;
             float radius = satellite != null ? satellite.DisplayRadius : settings.DisplayRadius(data);
             block.SetColor(ColorId, c);
             block.SetVector(PlanetPosId, body);
             block.SetFloat(PlanetRadiusId, radius);
-            block.SetFloat(PlanetUId, CurrentU);
+            bool radial = data != null && data.distanceMode == DisplayDistanceMode.RadialMapped;
+            float ecc = (float)(satellite != null ? satellite.Data.eccentricity : data.eccentricity);
+            block.SetVector(AxisAId, axisA);
+            block.SetVector(AxisBId, axisB);
+            block.SetVector(AnomalyId, new Vector4((float)System.Math.Sin(E), (float)System.Math.Cos(E), ecc, radial ? 1f : 0f));
+            block.SetVector(RadialId, new Vector4(settings.innerUnitsPerAU, Mathf.Max(0.01f, settings.linearLimitAU), settings.outerExponent, 0f));
             block.SetVector(StyleId, new Vector4(settings.orbitWidthPixels * Mathf.Lerp(0.75f, 1f, styleScale), settings.orbitGlowPixels * styleScale,
                 settings.orbitBaseAlpha * Mathf.Lerp(0.8f, 1f, styleScale), settings.orbitGlowAlpha * styleScale));
-            block.SetVector(StyleBId, new Vector4(settings.orbitTrailLength, settings.orbitPlanetFadeRadii, 0f, 0f));
+            block.SetVector(StyleBId, new Vector4(settings.orbitTrailLength, settings.orbitPlanetFadeRadii, 1f - Fade, 0f));
             meshRenderer.SetPropertyBlock(block);
         }
     }

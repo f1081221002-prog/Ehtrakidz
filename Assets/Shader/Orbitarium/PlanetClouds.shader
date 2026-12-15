@@ -1,5 +1,6 @@
 // Lapisan awan (sphere kedua, sedikit lebih besar dari permukaan).
 // Alpha dari kanal B tekstur mask Bumi; diterangi dari posisi Matahari.
+// Ikut gelap di bayangan Bulan saat gerhana Matahari (OrbitariumEclipse.hlsl).
 Shader "Ethrakidz/Orbitarium/PlanetClouds"
 {
     Properties
@@ -24,6 +25,7 @@ Shader "Ethrakidz/Orbitarium/PlanetClouds"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "OrbitariumEclipse.hlsl"
 
             TEXTURE2D(_MaskMap); SAMPLER(sampler_MaskMap);
             float4 _OrbitariumSunPosition;
@@ -54,7 +56,8 @@ Shader "Ethrakidz/Orbitarium/PlanetClouds"
                 half3 N = normalize(i.normalWS);
                 half3 L = normalize(_OrbitariumSunPosition.xyz - i.positionWS);
                 half day = saturate((dot(N, L) + _Wrap) / (1.0h + _Wrap));
-                half3 col = _CloudColor.rgb * (day + _Ambient);
+                float3 ecl = OrbEclipseLight(i.positionWS, TransformObjectToWorld(float3(0, 0, 0)));
+                half3 col = _CloudColor.rgb * (day * ecl + _Ambient);
                 return half4(col, saturate(a));
             }
             ENDHLSL

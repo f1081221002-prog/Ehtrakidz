@@ -1,6 +1,6 @@
-id: 14
-version: 5-r.5
-created: 20260401T171416+0900
+id: 4
+version: 5-r.6.2
+created: 20261119T120109+0900
 hash:
-  core: d96fa37f45ab8448936200c16a090ca9c2dc2945
-  components: bb88ca6450d7aaedfbf70f714e83f02dbdcd9209
+  core: 8e68266c60217f6da6c1e0b93173e74f2d2bfa0e
+  components: 50f6ce08886b4d4a0e49140ca0bfc14a8a63a024
