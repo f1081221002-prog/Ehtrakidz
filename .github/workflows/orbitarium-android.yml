@@ -91,6 +91,9 @@ jobs:
           androidKeyaliasPass: android
           allowDirtyBuild: true
 
+      - name: Ukuran APK
+        run: find build -name '*.apk' -printf '[BUILD] APK final %f %s byte\n'
+
       - name: Unggah APK
         uses: actions/upload-artifact@v7
         with:

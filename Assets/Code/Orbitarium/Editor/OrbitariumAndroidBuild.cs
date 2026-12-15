@@ -75,8 +75,14 @@ namespace Ethrakidz.Orbitarium.EditorTools
                 foreach (var m in step.messages.Where(m => m.type == LogType.Error || m.type == LogType.Exception))
                     Debug.Log("[BUILD] GALAT (" + step.name + "): " + m.content);
             var s = report.summary;
-            Debug.Log($"[BUILD] hasil={s.result} ukuran={s.totalSize / 1048576f:F1} MB waktu={s.totalTime:hh\\:mm\\:ss} galat={s.totalErrors} berkas={path}");
-            return s.result == BuildResult.Succeeded;
+            Debug.Log($"[BUILD] hasil={s.result} semua berkas termasuk simbol debug={s.totalSize / 1048576f:F1} MB waktu={s.totalTime:hh\\:mm\\:ss} galat={s.totalErrors} berkas={path}");
+            bool ok = s.result == BuildResult.Succeeded && System.IO.File.Exists(path);
+            if (ok)
+            {
+                Debug.Log($"[BUILD] APK {new System.IO.FileInfo(path).Length / 1048576f:F1} MB");
+                Debug.Log("Build succeeded!");   // tanda sukses yang dicari GameCI
+            }
+            return ok;
         }
 
         /// <summary>
